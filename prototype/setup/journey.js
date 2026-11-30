@@ -4,7 +4,7 @@
 window.JR=(function(){
 const money=n=>'$'+(Math.round(n*100)%100?(+n).toFixed(2):Math.round(n));
 const nm=id=>id==='all'?(OUTLETS[0]||{}).short:((ON(id)||{}).short||id);
-const SO=()=>/^[567]$/.test(window.TS_JOURNEY)?false:OUTLETS.length<2;
+const SO=()=>/^[5678]$/.test(window.TS_JOURNEY)?false:OUTLETS.length<2;
 const jr=d=>d.jr||(d.jr={started:false,outl:{}});
 const J=()=>jr(TS.get().d);
 const mut=fn=>TS.set(x=>fn(jr(x.d),x));
@@ -81,7 +81,7 @@ function ordersPage(fn){if(anyLive()&&!(H4()&&S.outlet==='all'&&!SO()&&OUTLETS.s
 /* ───── Settings › Ordering ───── */
 const chip=(cls,t)=>'<span class="jr-st '+cls+'">'+t+'</span>';
 const done=d=>chip(d?'d':'',d?'Done':'To do');
-const H5=()=>/^[34567]$/.test(window.TS_JOURNEY);
+const H5=()=>/^[345678]$/.test(window.TS_JOURNEY);
 const doneS=d=>(H4()||H5())&&S.outlet!=='all'&&!SO()&&d?chip('d','Same as all outlets'):done(d);
 const top=labels=>{const m=new Map();labels.forEach(l=>m.set(l,(m.get(l)||0)+1));const a=[...m.entries()];
  if(a.length===1)return labels.length===1||labels.length<OUTLETS.length?a[0][0]:a[0][0]+' at all outlets';return a.map(e=>e[0]+' at '+e[1]+' outlet'+(e[1]>1?'s':'')).join(' · ');};
@@ -114,7 +114,7 @@ function page(){const one=S.outlet!=='all'&&!SO(),I_=ids(),set=I_.filter(svcSet)
 /* sidebar */
 function badge(){if(S.menu&&S.menu.flow==='extracting')return '<span class="bdg imp" title="Menu import in progress"><i></i></span>';return DB.menuState==='draft'?'<span class="bdg new">Review</span>':'';}
 const chipX=0;
-const canAdd=()=>H5()&&typeof isOwner==='function'&&isOwner();
+const canAdd=()=>H5()&&!H10()&&typeof isOwner==='function'&&isOwner();
 function renderAdd(){let el=document.getElementById('jradd');if(!S.addO){if(el)el.remove();return;}
  if(!el){el=document.createElement('div');el.id='jradd';el.style.cssText='position:relative;z-index:150';document.body.appendChild(el);}
  const src=OUTLETS[0],has=svcSet(src.id)&&menuDone();
@@ -124,8 +124,8 @@ function renderAdd(){let el=document.getElementById('jradd');if(!S.addO){if(el)e
 function addOutlet(){S.dd=false;renderRail();if(H9()){parent.postMessage({tringg:'addoutlet'},'*');return;}S.addO={name:'ROSSA ',area:''};renderAdd();}
 function addClose(){S.addO=null;renderAdd();}
 function addCreate(){const n=(document.getElementById('jra-n').value||'').trim(),a=(document.getElementById('jra-a').value||'').trim();if(!n){toast('Add a name');return;}S.addO=null;renderAdd();makeOutlet(n,a);}
-function makeOutlet(n,a){
- const sp=OUTLETS_ALL.find(o=>!OUTLETS.some(x=>x.id===o.id)&&!o.isNew);if(!sp){toast('No more outlets in this demo');return;}
+function makeOutlet(n,a,idHint){
+ const sp=idHint?OUTLETS_ALL.find(o=>o.id===idHint):OUTLETS_ALL.find(o=>!OUTLETS.some(x=>x.id===o.id)&&!o.isNew&&!LOCKED.some(l=>l.id===o.id));if(!sp){toast('No more outlets in this demo');return;}
  const src=OUTLETS[0].id,id=sp.id,cl=x=>JSON.parse(JSON.stringify(x));
  sp.name=n;sp.short=a||n.replace(/^ROSSA\s+/i,'');OUTLETS.push(sp);ROLE_OUT.owner=[...(ROLE_OUT.owner||[]),id];
  if(svcSet(src)){DB.svc[id]=cl(DB.svc[src]);DB.svc[id].own=false;DB.deliveryMode[id]=null;DB.zones[id]=[];if(H8()){const v=DB.svc[src],jj=jr(TS.get().d);if(!jj.def)jj.def={pick:v.pick,del:v.del,prep:v.prep,mi:v.rad?v.rad.mi:3,fee:v.rad?v.rad.fee:3,min:v.rad?v.rad.min:15};const dd=jj.def,s2=DB.svc[id];s2.pick=dd.pick;s2.prep=dd.prep;s2.del=dd.del;s2.rad=dd.del?{mi:dd.mi,fee:dd.fee,min:dd.min}:null;}}
@@ -138,7 +138,7 @@ function makeOutlet(n,a){
  S.outlet=id;S.dd=false;S.route=H6()?'overview':'orders';render();toast(sp.short+' added.'+(inherited?' It inherits the setup from '+nm(src)+'.':''));}
 
 /* ───── H6: reservations and answers are set up in Settings ───── */
-const H6=()=>/^[4567]$/.test(window.TS_JOURNEY);
+const H6=()=>/^[45678]$/.test(window.TS_JOURNEY);
 const CATS_=[['general','General'],['res','Reservation'],['ord','Ordering'],['catering','Catering'],['music','Music events']];
 const cats=()=>CATS_.concat(TS.get().d.fcats||[]);
 const stF=()=>{const j=J();return j.st||(j.st={});};
@@ -244,7 +244,9 @@ function osSvcBody(page,saveLabel){if(!H8()&&isOne()&&!svcDone())return osNote('
  const d=osSvcDef(),pick=osg('pick',d.pick?'1':'0')==='1',del=osg('del',d.del?'1':'0')==='1';
  let h=osField('Pickup','Customers can order for pickup.',osSw('pick',pick))+(pick?osField('Ready in','Callers hear this time once the order is accepted.',osNum('prep',d.prep,'min',5)):'')+
   osField('Delivery','Customers can order for delivery.',osSw('del',del));
- if(del)h+='<div class="os-r os-r3"><label>Distance'+osNum('mi',d.mi,'mi',.5)+'</label><label>Delivery fee'+osNum('fee',d.fee,'',.5,'$')+'</label><label>Minimum order'+osNum('min',d.min,'',1,'$')+'</label></div>';
+
+ if(del&&H10()&&S.outlet==='all'&&OUTLETS.length>1)h+=osDelTable(d);
+ else if(del)h+='<div class="os-r os-r3"><label>Distance'+osNum('mi',d.mi,'mi',.5)+'</label><label>Delivery fee'+osNum('fee',d.fee,'',.5,'$')+'</label><label>Minimum order'+osNum('min',d.min,'',1,'$')+'</label></div>';
  if(OUTLETS.length>1&&S.outlet==='all'){const sc=osg('scope','all'),pk=osv().picks||[];
   h+='<div class="os-r os-scope"><div><b>Apply to</b></div><div class="os-c"><div class="os-seg"><button class="'+(sc==='all'?'on':'')+'" onclick="JR.osSet(\'scope\',\'all\')">All '+OUTLETS.length+' outlets</button><button class="'+(sc==='pick'?'on':'')+'" onclick="JR.osSet(\'scope\',\'pick\')">Only some</button></div></div></div>'+(sc==='pick'?'<div class="os-chips">'+OUTLETS.map(o=>'<button class="ch-chip '+(pk.includes(o.id)?'on':'')+'" onclick="JR.osPickO(\''+o.id+'\')">'+esc(o.short)+'</button>').join('')+'</div>':'');}
  else if(isOne()&&!page)h+='<p class="os-hint">Changes here apply to <b>'+esc(nm(S.outlet))+'</b> only.</p>';
@@ -255,6 +257,7 @@ function osSaveSvc(){osKeep();const d=osSvcDef(),g=(id,x)=>osg(id,x),pick=g('pic
  const own=H8()&&isOne()&&OUTLETS.length>1,kept=[];
  if(H8()&&!isOne()){const v=jr(TS.get().d);v.def={pick,del,prep:pick?Math.max(5,+g('prep',d.prep)||20):null,mi:+g('mi',d.mi)||3,fee:+g('fee',d.fee)||0,min:+g('min',d.min)||0};}
  t.forEach(i=>{const s=DB.svc[i];if(H8()&&!own&&s.own&&s.set){kept.push(i);return;}s.own=own;s.set=true;s.pick=pick;s.prep=pick?Math.max(5,+g('prep',d.prep)||20):null;s.del=del;s.rad=del?{mi:+g('mi',d.mi)||3,fee:+g('fee',d.fee)||0,min:+g('min',d.min)||0}:null;if(del&&!DB.deliveryMode[i])DB.deliveryMode[i]='radius';});
+ if(H10()&&!isOne()&&OUTLETS.length>1&&del)OUTLETS.forEach(o=>{const s=DB.svc[o.id];if(!s||!s.set||!s.del)return;s.rad={mi:+g('mi-'+o.id,3)||3,fee:+g('fee-'+o.id,3)||0,min:+g('min-'+o.id,15)||0};});
  toast(isOne()&&OUTLETS.length>1?'Saved for '+nm(S.outlet)+' only.':kept.length?'Saved. '+kept.map(nm).join(', ')+(kept.length>1?' keep their own settings.':' keeps its own settings.'):'Pickup and delivery saved.');S.osOpen=undefined;S.osv=null;if(H7())afterShared('svc');else render();}
 const TAXSUG={n:'Chicago restaurant tax',v:10.25};
 function osTaxBody(){const list=isOne()?DB.taxes.filter(t=>t.outs.includes(S.outlet)):DB.taxes;
@@ -307,9 +310,10 @@ function page6(){const one=isOne(),st=OS_STEPS(),done=st.filter(x=>osDone(x[0]))
 
 
 /* ───── H7: Ordering pages under Settings. Created and changed in All outlets; one outlet can only change it ───── */
-const H7=()=>/^[567]$/.test(window.TS_JOURNEY);
-const H8=()=>/^[67]$/.test(window.TS_JOURNEY);
+const H7=()=>/^[5678]$/.test(window.TS_JOURNEY);
+const H8=()=>/^[678]$/.test(window.TS_JOURNEY);
 const H9=()=>window.TS_JOURNEY==='7';
+const H10=()=>window.TS_JOURNEY==='8';
 const SHARED=['svc','tax','pay'];
 function afterShared(k){const nx=SHARED.find(x=>x!==k&&!osDone(x));S.osv=null;
  if(nx){S.set='ord-'+nx;render();return;}
@@ -372,6 +376,61 @@ function payPage8(){const all=S.outlet==='all',multi=OUTLETS.length>1;
  const list=ow.length?'<div class="scard"><div class="os-r" style="border:0;padding:0 0 6px"><div><b>Outlets with their own payment settings</b><span>They keep these when you save above.</span></div></div>'+ow.map(o=>{const v=DB.payOv[o.id];return '<div class="os-r"><div><b>'+esc(o.short)+'</b><span>'+(v.pick==='both'?'Card link or cash':v.pick==='online'?'Card link by text':'Cash')+(v.cod&&v.cod.capOn?' · cash up to '+money(v.cod.cap):'')+'</span></div><div class="os-c"><button class="btn btn-line btn-sm" onclick="JR.osResetPay(\''+o.id+'\')">Use all outlets</button></div></div>';}).join('')+'</div>':'';
  return sH('Payments',all?'How customers pay. Applies to every outlet that has not set its own.':(multi?'How customers pay at '+esc(nm(S.outlet))+'. Changes here apply to '+esc(nm(S.outlet))+' only.':'How customers pay.'),all?'all':'')+'<div class="scard">'+osPayBody()+'</div>'+list;}
 
+
+/* ───── H10: all brand outlets are added locked; delivery numbers live on each outlet; import checks; menu list and grid ───── */
+const IC_LK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const LOCKED_SEED=[{id:'wp',name:'ROSSA Wicker Park',short:'Wicker Park',region:'Chicago'},{id:'nv',name:'ROSSA Naperville',short:'Naperville',region:'Suburbs'},{id:'ev',name:'Rossa Trattoria South Congress',short:'South Congress',region:'Austin'},{id:'op',name:'Rossa Pizza & Pasta Park Slope',short:'Park Slope',region:'Brooklyn'}];
+let LOCKED=[];
+function lockedList(){if(!LOCKED.length)return '';return '<div class="odd-reg">Added, not set up yet</div>'+LOCKED.map(l=>'<div class="odi odi-lock"><span class="lk">'+IC_LK+'</span><span class="odl-n">'+esc(l.short||l.name)+'</span><button class="odl-b" onclick="event.stopPropagation();JR.unlockAsk(\''+l.id+'\')">Set up</button></div>').join('');}
+function lockedChip(){if(!LOCKED.length||S.dd)return '';return '<button class="lk-chip" onclick="S.dd=true;renderRail()">'+IC_LK+'<span><b>'+LOCKED.length+' more outlets found</b><small>Locked. Set up the ones you want.</small></span></button>';}
+function unlockAsk(id){S.dd=false;S.unlock={id};render();}
+function unlockNo(){S.unlock=null;render();}
+function unlockGo(){const id=S.unlock&&S.unlock.id,l=LOCKED.find(x=>x.id===id);S.unlock=null;if(!l){render();return;}LOCKED=LOCKED.filter(x=>x.id!==id);makeOutlet(l.name,l.short,id);}
+function renderUnlock(){let el=document.getElementById('jrunlock');if(!S.unlock){if(el)el.remove();return;}
+ const l=LOCKED.find(x=>x.id===S.unlock.id);if(!l){S.unlock=null;return;}
+ if(!el){el=document.createElement('div');el.id='jrunlock';el.style.cssText='position:relative;z-index:160';document.body.appendChild(el);}
+ const row=(t,d)=>'<li class="'+(d?'d':'')+'"><i>'+(d?IC_CK:'')+'</i>'+t+'</li>';
+ const h='<div class="ch-bk" onmousedown="if(event.target===this)JR.unlockNo()"><div class="ch jr" role="dialog" aria-modal="true" aria-label="Set up '+esc(l.name)+'"><div class="ch-h"><div><small>Locked outlet</small><h3>Set up '+esc(l.name)+'</h3></div><button class="sd-x2" aria-label="Close" onclick="JR.unlockNo()">✕</button></div><div class="ch-b"><p class="xf-p">It uses your agent and copies these from your other outlets. You then only add its delivery area. You can change any of it for this outlet later.</p><ul class="xf-l">'+row('Menu',menuDone())+row('Pickup & delivery',svcDone())+row('Taxes',taxDone())+row('Payments',payDone())+'</ul></div><div class="ch-ft"><button class="btn btn-line" onclick="JR.unlockNo()">Keep locked</button><button class="btn btn-dark" onclick="JR.unlockGo()">Set up outlet</button></div></div></div>';
+ if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}}
+/* delivery distance, fee and minimum belong to each outlet */
+function osDelTable(d){const rows=OUTLETS.map(o=>{const v=DB.svc[o.id]||{},r=v.rad||{};return '<div class="os-dr"><span class="os-dn">'+esc(o.short)+'</span>'+osNum('mi-'+o.id,r.mi||d.mi,'mi',.5)+osNum('fee-'+o.id,r.fee==null?d.fee:r.fee,'',.5,'$')+osNum('min-'+o.id,r.min==null?d.min:r.min,'',1,'$')+'</div>';}).join('');
+ return '<div class="os-dt"><div class="os-dh"><span>Outlet</span><span>Distance</span><span>Delivery fee</span><span>Minimum order</span></div>'+rows+'</div><p class="os-hint">Distance, fee and minimum order are set for each outlet. Draw the delivery area from the outlet itself.</p>';}
+/* what we check when a menu is imported */
+const CRIT={
+ pos:{n:'POS',who:'Toast, Square, Clover and other POS systems',list:[
+  ['P1','Every variation has its POS id, because orders are injected by that id','block'],['P2','Items with no visible size still keep their default variation id','block'],
+  ['P3','Only fixed prices. Variable or open prices are skipped and listed','block'],['P4','Prices convert correctly for the currency (cents to dollars; zero-decimal currencies are held for review)','block'],
+  ['P5','Archived items are not imported. Deleted or missing items are only deactivated after every page has been read','warn'],['P6','All pages are read with no gaps or duplicates. A failed sync keeps the last good menu','block'],
+  ['P7','Categories come from the item’s category list. An item in two categories appears in both with one SKU','warn'],['P8','Modifier groups keep min and max. Shared groups are created once and linked to each item','warn'],
+  ['P9','Outlet prices and availability follow the POS. Where none are given, every outlet gets the default','warn'],['P10','Out of stock is a separate, per-outlet sync, at most 100 items per call','warn'],
+  ['P11','Items hidden from online ordering in the POS stay hidden','warn'],['P12','Each outlet reports Success, Partial success or Failed, with the POS item id for every error','warn']]},
+ gbp:{n:'Google Business Profile',who:'The menu on your Google listing',list:[
+  ['G1','The Google location matches this outlet','block'],['G2','The profile has menu items, not only a menu link','block'],['G3','Every item has one price. Ranges and “from” prices are flagged','block'],
+  ['G4','Google has no sizes or add-ons, so items that usually come in sizes are flagged to add them','warn'],['G5','Dietary labels are read only when Google has them. Otherwise veg / non-veg is flagged','warn'],
+  ['G6','Items without a description are flagged','warn'],['G7','A menu not updated on Google for 90 days is flagged as possibly out of date','warn'],['G8','Items repeated across sections are merged or flagged','warn']]},
+ web:{n:'Restaurant website',who:'A menu page, PDF or photos we read',list:[
+  ['W1','The page can be opened and has a menu. We report pages read against pages found','block'],['W2','Each item name and price is read with a confidence score. Low confidence is flagged to check','block'],
+  ['W3','Price ranges, “from”, market price and size ladders (12”, 14”, 18”) are flagged to confirm','warn'],['W4','Near-duplicates (Garlic Knot and Garlic Knots) are flagged','warn'],
+  ['W5','Categories are taken from headings. Items without a heading go to Uncategorised','warn'],['W6','Allergens and diets we infer are always flagged for you to confirm','warn'],
+  ['W7','“Choice of” wording with no options listed is flagged','warn'],['W8','A page or PDF that looks old is flagged','warn']]}};
+const CRIT_COMMON=[['C1','Item has a name, unique in its category','block'],['C2','At least one variant has a price above $0','block'],['C3','Item is in a category','block'],['C4','Veg / non-veg is set','warn'],['C5','Item has a description','warn'],['C6','Modifier groups have min no higher than max, and options priced $0 or more','warn']];
+const srcType=()=>{const s=DB.menuSource||'';if(/Google/i.test(s))return 'gbp';if(/Website|Web page|Photos|Uploaded|PDF/i.test(s))return 'web';if(typeof POS_LIST!=='undefined'&&(POS_LIST.includes(s)||/Square|Toast|Clover|POS/i.test(s)))return 'pos';return 'web';};
+function importBadge(){const k=srcType(),c=CRIT[k],flagged=DB.items.filter(i=>i.chk||!i.desc||i.type==='none').length;
+ return '<div class="ib-bar"><div><b>Checked against '+c.n+' rules</b><span>'+(c.list.length+CRIT_COMMON.length)+' checks · '+flagged+' item'+(flagged===1?'':'s')+' flagged</span></div><button class="u-link" onclick="S.menu.tab=\'sources\';S.menu.ck=\''+k+'\';render()">See the checks</button></div>';}
+function importChecks(){const cur=S.menu.ck||srcType(),c=CRIT[cur];
+ const row=x=>'<div class="ck-r"><span class="ck-id">'+x[0]+'</span><span class="ck-t">'+x[1]+'</span><span class="stk '+(x[2]==='block'?'out':'part')+'">'+(x[2]==='block'?'Blocks selling':'Warns')+'</span></div>';
+ const known=[['POS-01','Square: an item without its variation id cannot be ordered, so orders are rejected'],['POS-02','Square: deleted items do not appear in a normal sync, so they can keep selling'],['POS-03','Square: a sync without an explicit type list can change output after a version bump'],['POS-10','Rista: an out-of-stock update can fail inside LT while the partner is told it worked'],['POS-11','Burger King: the same POS item ids mapped as children caused wrong prices. Use Menu Import Exclusion']];
+ return '<div class="scard ck"><div class="ck-h"><div><div class="h2">What we check on import</div><div class="fh">Each source has its own checks, then every item gets the common ones. “Blocks selling” keeps the item off the agent until fixed.</div></div></div>'+
+  '<div class="jr-tabs">'+Object.keys(CRIT).map(k=>'<button class="'+(k===cur?'on':'')+'" onclick="S.menu.ck=\''+k+'\';render()">'+CRIT[k].n+'<i>'+CRIT[k].list.length+'</i></button>').join('')+'</div>'+
+  '<p class="small muted" style="margin:0 0 8px">'+c.who+'</p>'+c.list.map(row).join('')+'<div class="ck-g">Common to every source</div>'+CRIT_COMMON.map(row).join('')+'</div>'+
+  '<div class="scard ck"><div class="ck-h"><div><div class="h2">Known POS import issues</div><div class="fh">Documented for the team. Each one is also a check above.</div></div><a class="btn btn-line btn-sm" href="__DOCURL__" target="_blank" rel="noopener">Open the shared document</a></div>'+known.map(x=>'<div class="ck-r"><span class="ck-id">'+x[0]+'</span><span class="ck-t">'+x[1]+'</span></div>').join('')+'</div>';}
+/* menu: list or grid, with quick filters */
+function viewToggle(){const v=S.menu.view||'list';return '<div class="os-seg mv-seg" role="group" aria-label="View"><button class="'+(v==='list'?'on':'')+'" aria-pressed="'+(v==='list')+'" onclick="S.menu.view=\'list\';render()">List</button><button class="'+(v==='grid'?'on':'')+'" aria-pressed="'+(v==='grid')+'" onclick="S.menu.view=\'grid\';render()">Grid</button></div>';}
+function menuChips(pool,F,fl,draft){const c=k=>pool.filter(fl[k]).length,items=[['all','All',pool.length],['info','Needs attention',c('info')],['oos','Out of stock',c('oos')],['pop','Popular',c('pop')]];if(draft||c('check'))items.splice(1,0,['check','Needs a check',c('check')]);
+ return '<div class="mv-chips" role="group" aria-label="Quick filters">'+items.map(x=>'<button class="'+(F===x[0]?'on':'')+'" aria-pressed="'+(F===x[0])+'" onclick="S.menu.f=\''+x[0]+'\';render()">'+x[1]+'<i>'+x[2]+'</i></button>').join('')+'</div>';}
+function menuGrid(list,brand,o,sel){const price=i=>{const g=i.pg[0];const ps=g?g.p.filter(has):[];if(!ps.length)return '<span class="muted">No price</span>';const a=Math.min.apply(null,ps),b=Math.max.apply(null,ps);return '$'+a.toFixed(2)+(a!==b?' – $'+b.toFixed(2):'');};
+ return '<div class="mg-c">'+list.map(i=>{const sold=soldAt(i);return '<div class="mg-i'+(sel.includes(i.id)?' sel':'')+'"><div class="mg-t">'+thumb(i)+'<div class="mg-n"><button class="iname" onclick="openItem(\''+i.id+'\')">'+esc(i.n)+'</button><div class="xs muted">'+(i.v.length>1?i.v.length+' sizes':esc((i.v[0]||{}).n||'Regular'))+(i.groups.length?' · '+i.groups.length+' choice'+(i.groups.length>1?'s':''):'')+'</div></div>'+tdot(i.type)+'</div><div class="mg-p">'+price(i)+(i.pop?' <span class="pill p-mint">Popular</span>':'')+'</div><div class="mg-f">'+(brand?statusCell(i):(sold.includes(o)?'<button class="tog '+(i.oos[o]?'':'on')+'" aria-label="In stock" onclick="stockHere(\''+i.id+'\',\''+o+'\')"></button><span class="xs muted">In stock</span>':'<span class="stk na">Not sold here</span>'))+'<button class="ib" aria-label="Edit '+esc(i.n)+'" onclick="openItem(\''+i.id+'\')">'+icoS('pen',15)+'</button></div></div>';}).join('')+'</div>';}
+
 function init(){
  if(H6()){TS.on(()=>{const x=TS.get(),v=x.d.svc,jj=jr(x.d);if(v&&v.ob&&!jj.onbDone&&TS.sel('ord')){jj.onbDone=true;OUTLETS.forEach(o=>{DB.svc[o.id]={set:true,pick:v.pick!==false,prep:v.pick!==false?v.prep:null,del:!!v.del,rad:v.del?{mi:v.mi,fee:v.fee,min:v.min}:null};if(v.del)DB.deliveryMode[o.id]='radius';});render();}});const sc=window.sdClose;window.sdClose=function(){S.osOpen=undefined;S.osv=null;sc();};SET['res-set']=()=>resPage();SET.faq=()=>faqPage();window.ordRows=()=>page6();document.addEventListener('click',e=>{if(S.rsOpen&&!e.target.closest('.rs')){S.rsOpen=false;renderRail();}});}
  TS.beforeOutlet=()=>{};
@@ -379,6 +438,7 @@ function init(){
  Object.keys(DB.svc).forEach(k=>{DB.svc[k]={set:false,del:false,pick:false,prep:null,rad:null};DB.deliveryMode[k]=null;});DB.taxes=[];DB.taxOk=false;DB.payOk=false;
  const o0=VIEWS.orders;VIEWS.orders=()=>DB.mods.ord?ordersPage(o0):o0();
  if(!H6())window.ordRows=()=>page();
+ if(H10()){LOCKED=LOCKED_SEED.map(l=>{const e=OUTLETS_ALL.find(o=>o.id===l.id);if(e)Object.assign(e,{name:l.name,short:l.short,region:l.region});return l;}).filter(l=>!OUTLETS.some(o=>o.id===l.id));}
  if(H9())window.addEventListener('message',e=>{const m=e.data;if(m&&m.tringg==='enter'&&m.newOutlet)makeOutlet(m.newOutlet.name,m.newOutlet.short);});
  if(H7()){SET['ord-svc']=()=>H8()?svcPage8():svcPage();SET['ord-tax']=()=>H8()?taxPage8():taxPage();SET['ord-pay']=()=>H8()?payPage8():payPage();window.ordRows=()=>morePage();}
  const bd=window.buildDraft;window.buildDraft=function(src){bd(src);toast('Your menu is ready to review.');};
@@ -386,4 +446,4 @@ function init(){
  const st=window.saveTaxW;window.saveTaxW=function(){const was=S.menu.drawer;st();if(was==='tax'&&S.menu.drawer!=='tax'&&S.sdlg&&!H6()){S.set='ord';chOpen('tax');}};
  const zs=window.zedSave;window.zedSave=function(){const o=S.zed&&S.zed.o;zs();if(o&&!S.zed){mut(j=>{ensure(j,o).area=true;});S.set='ord';S.sdlg=true;render();toast('Delivery area saved for '+nm(o)+'.');}};
  const zc=window.zedCancel;window.zedCancel=function(){zc();S.set='ord';S.sdlg=true;render();};}
-return {init,sync,osResetSvc,osResetPay,osTaxOverride,osToggle,osTog,osSet,osPickO,osToAll,osSaveSvc,osTaxUse,osNoTax,osTaxOk,osConnect,osSavePay,menuStatus,lensSel,varPrice,statusCell,nextStep,menuNote,menuAll,lens,catSel,railSetup,resume,goSvc,faqOk,faqEdit,resEdit,dlg,saveRes,saveFaq,faqDel,canAdd,addOutlet,addClose,addCreate,anyLiveAny:()=>OUTLETS.some(o=>O(o.id).live),ordersPage,page,go,start,area,open,badge,confirmTax,confirmPay,bar:()=>{const e=document.getElementById('jrbar');if(e)e.remove();renderXfer();},xferGo,xferNo,xferOpen,navBadge};})();
+return {init,sync,osResetSvc,osResetPay,osTaxOverride,osToggle,osTog,osSet,osPickO,osToAll,osSaveSvc,osTaxUse,osNoTax,osTaxOk,osConnect,osSavePay,menuStatus,lensSel,varPrice,statusCell,nextStep,menuNote,menuAll,lens,catSel,railSetup,resume,goSvc,faqOk,faqEdit,resEdit,dlg,saveRes,saveFaq,faqDel,canAdd,addOutlet,addClose,addCreate,anyLiveAny:()=>OUTLETS.some(o=>O(o.id).live),ordersPage,page,go,start,area,open,badge,confirmTax,confirmPay,bar:()=>{const e=document.getElementById('jrbar');if(e)e.remove();renderXfer();renderUnlock();},lockedList,lockedChip,unlockAsk,unlockNo,unlockGo,importBadge,importChecks,viewToggle,menuChips,menuGrid,xferGo,xferNo,xferOpen,navBadge};})();
