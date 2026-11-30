@@ -19,7 +19,7 @@
    var live=TS.active(),fwd=TS.get().done['go.fwd'],rdy=['enq','res','ord'].filter(function(k){return TS.sel(k)&&TS.stat(k).complete;});
    if(!live&&!rdy.length)return 'db.review';if(!live)return 'db.golive';if(!fwd)return 'db.fwd';return 'db.done';}
   return null;}
- function ob(){if(typeof STEPS==='undefined'||typeof GI==='undefined'||typeof S==='undefined'||typeof S.i!=='number')return null;return 'ob.'+STEPS[S.i];}
+ function ob(){if(typeof STEPS==='undefined'||typeof GI==='undefined'||typeof S==='undefined'||typeof S.i!=='number')return null;return (window.NEWO?'ob2.':'ob.')+STEPS[S.i];}
  function key(){try{return (typeof TS!=='undefined'&&typeof DB!=='undefined')?dash():ob();}catch(e){return null;}}
  function tick(){var k=key();if(k&&k!==last){last=k;parent.postMessage({tringg:'ctx',key:k},'*');}}
  window.addEventListener('message',function(e){if(e.data&&e.data.tringg==='ctxreq'){last='';tick();}});

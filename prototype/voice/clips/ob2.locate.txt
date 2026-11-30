@@ -1,0 +1,1 @@
+Which outlet are you adding? Pick the new location. Outlets you already set up are greyed out.
