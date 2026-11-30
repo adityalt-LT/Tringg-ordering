@@ -4,7 +4,7 @@
 window.JR=(function(){
 const money=n=>'$'+(Math.round(n*100)%100?(+n).toFixed(2):Math.round(n));
 const nm=id=>id==='all'?(OUTLETS[0]||{}).short:((ON(id)||{}).short||id);
-const SO=()=>OUTLETS.length<2;
+const SO=()=>window.TS_JOURNEY==='5'?false:OUTLETS.length<2;
 const jr=d=>d.jr||(d.jr={started:false,outl:{}});
 const J=()=>jr(TS.get().d);
 const mut=fn=>TS.set(x=>fn(jr(x.d),x));
@@ -30,6 +30,7 @@ function nextStep(){const f=S.menu&&S.menu.flow==='extracting',dr=DB.menuState==
  if(!menuDone()&&!f&&!dr&&!J().started)return 'menu';
  if(!svcDone())return 'svc';if(!taxDone())return 'tax';if(!payDone())return 'pay';
  if(!menuDone())return 'menu';
+ if(H7()&&S.outlet==='all')return OUTLETS.some(o=>delOn(o.id)&&!O(o.id).area)?'outlet':'live';
  if(needArea().length)return 'area';return 'live';}
 
 /* ───── moving around ───── */
@@ -38,6 +39,12 @@ function openSettings(){S.set='ord';S.sdlg=true;S.ch=null;S.nav=false;render();}
 function open(k){toAll();openSettings();setTimeout(()=>chOpen(k),60);}
 function area(id){if(id==='all')id=null;id=id||needArea()[0]||ids().filter(delOn)[0];if(!id)return;S.zoneOutlet=id;S.sdlg=false;S.ch=null;render();openZed();}
 function go(id){id=id||nextStep();mut(j=>{j.started=true;});
+ if(H7()){
+  if(id==='menu'){S.sdlg=false;S.ch=null;S.xfer=null;window.go('menu');return;}
+  if(id==='svc'||id==='tax'||id==='pay'){if(S.outlet!=='all'){S.xfer={k:id};render();return;}S.set='ord-'+id;S.sdlg=true;S.ch=null;S.nav=false;S.osv=null;render();return;}
+  if(id==='outlet'){const t=S.origin&&OUTLETS.some(o=>o.id===S.origin)?S.origin:(OUTLETS.find(o=>delOn(o.id)&&!O(o.id).area)||OUTLETS[0]).id;S.origin=null;S.outlet=t;S.sdlg=false;S.ch=null;S.route='orders';render();return;}
+  if(id==='area'){S.set='ord-svc';S.sdlg=true;S.ch=null;S.nav=false;render();setTimeout(()=>{const e=document.getElementById('os-area');if(e)e.scrollIntoView({block:'center'});},120);return;}
+  if(id==='live'){start();return;}}
  if(id==='menu'){toAll();S.sdlg=false;S.ch=null;window.go('menu');return;}
  if(id==='svc'||id==='tax'||id==='pay'){if(H6()){toAll();S.osOpen=id;S.osv=null;openSettings();return;}open(id==='svc'?'pick':id==='pay'?'payx':id);return;}
  if(id==='area'){area();return;}
@@ -59,19 +66,20 @@ function outletCards(){const shared=OUTLETS.every(o=>svcSet(o.id))&&menuDone()&&
 function ordersPage(fn){if(anyLive()&&!(H4()&&S.outlet==='all'&&!SO()&&OUTLETS.some(o=>!O(o.id).live)))return fn();
  const ns=nextStep(),m=S.menu&&S.menu.flow==='extracting'?' · importing':DB.menuState==='draft'?' · ready to review':'';
  const list=[['menu','Menu'+m,menuDone()],['svc','Pickup & delivery',svcDone()],['tax','Taxes',taxDone()],['pay','Payments',payDone()]];
- if(hasDel())list.push(['area','Delivery area',needArea().length===0]);
+ if(hasDel()&&!(H7()&&S.outlet==='all'))list.push(['area','Delivery area',needArea().length===0]);
+ if(H7()&&S.outlet==='all'&&OUTLETS.some(o=>delOn(o.id)))list.push(['outlet','Delivery area',!OUTLETS.some(o=>delOn(o.id)&&!O(o.id).area)]);
  const steps=list.map(s=>[s[2]?'done':(s[0]===ns?'on':''),s[1],s[0]]),n=list.filter(s=>s[2]).length,r=ns==='live';
  const where=S.outlet==='all'||SO()?'':' at '+esc(nm(S.outlet));
  const inh=S.outlet!=='all'&&!SO()&&O(S.outlet).inherited&&!O(S.outlet).live,srcN=inh?nm(O(S.outlet).inherited):'';
- const h=r?'Ordering is ready'+where+'. *Start taking orders*.':inh?nm(S.outlet)+' inherited your *ordering setup*.':'Set up ordering so Emma can *take orders* for you.';
- const sub=inh&&!r?'It uses the menu, pickup and delivery, taxes and payments from '+esc(srcN)+'. Only its delivery area is left.':r?(act()?'Everything is set. Press start and Emma takes orders.':'Everything is set. Go live, then start taking orders.'):(S.outlet!=='all'&&!SO()&&!sharedDone()?'The menu and settings are created once, in All outlets.':'Add your menu, then set pickup, delivery, taxes and payments.');
- const cta=r?(act()?'Start taking orders':'Go live'):(!J().started?(S.outlet!=='all'&&!SO()?'Set up in all outlets':'Set up ordering'):'Continue setup');
+ const h=r?'Ordering is ready'+where+'. *Start taking orders*.':ns==='outlet'?'The shared steps are done. *Finish '+esc(nm(S.origin||(OUTLETS.find(o=>delOn(o.id)&&!O(o.id).area)||OUTLETS[0]).id))+'* next.':inh?nm(S.outlet)+' inherited your *ordering setup*.':'Set up ordering so Emma can *take orders* for you.';
+ const sub=ns==='outlet'?'Draw its delivery area, then start taking orders.':H7()&&S.outlet!=='all'&&!sharedDone()?'The menu, pickup and delivery, taxes and payments are set once, for all outlets.':inh&&!r?'It uses the menu, pickup and delivery, taxes and payments from '+esc(srcN)+'. Only its delivery area is left.':r?(act()?'Everything is set. Press start and Emma takes orders.':'Everything is set. Go live, then start taking orders.'):(S.outlet!=='all'&&!SO()&&!sharedDone()?'The menu and settings are created once, in All outlets.':'Add your menu, then set pickup, delivery, taxes and payments.');
+ const cta=r?(act()?'Start taking orders':'Go live'):ns==='outlet'?'Continue in '+esc(nm(S.origin||(OUTLETS.find(o=>delOn(o.id)&&!O(o.id).area)||OUTLETS[0]).id)):(!J().started?(S.outlet!=='all'&&!SO()&&!H7()?'Set up in all outlets':'Set up ordering'):'Continue setup');
  return '<div class="scroll"><div class="page" style="max-width:1120px">'+TS.dhPage({k:'ord',pill:n+' of '+list.length+' steps done',tick:n>0,h:h,sub:sub,steps:steps,cta:'<button class="ts-btn ts-pulse dh-b" onclick="JR.go()">'+cta+'</button>'})+(H4()&&S.outlet==='all'&&!SO()?outletCards():'')+'</div></div>';}
 
 /* ───── Settings › Ordering ───── */
 const chip=(cls,t)=>'<span class="jr-st '+cls+'">'+t+'</span>';
 const done=d=>chip(d?'d':'',d?'Done':'To do');
-const H5=()=>/^[34]$/.test(window.TS_JOURNEY);
+const H5=()=>/^[345]$/.test(window.TS_JOURNEY);
 const doneS=d=>(H4()||H5())&&S.outlet!=='all'&&!SO()&&d?chip('d','Same as all outlets'):done(d);
 const top=labels=>{const m=new Map();labels.forEach(l=>m.set(l,(m.get(l)||0)+1));const a=[...m.entries()];
  if(a.length===1)return labels.length===1||labels.length<OUTLETS.length?a[0][0]:a[0][0]+' at all outlets';return a.map(e=>e[0]+' at '+e[1]+' outlet'+(e[1]>1?'s':'')).join(' · ');};
@@ -127,7 +135,7 @@ function addCreate(){const n=(document.getElementById('jra-n').value||'').trim()
  S.outlet=id;S.dd=false;S.route=H6()?'overview':'orders';render();toast(sp.short+' added.'+(inherited?' It inherits the setup from '+nm(src)+'.':''));}
 
 /* ───── H6: reservations and answers are set up in Settings ───── */
-const H6=()=>window.TS_JOURNEY==='4';
+const H6=()=>/^[45]$/.test(window.TS_JOURNEY);
 const CATS_=[['general','General'],['res','Reservation'],['ord','Ordering'],['catering','Catering'],['music','Music events']];
 const cats=()=>CATS_.concat(TS.get().d.fcats||[]);
 const stF=()=>{const j=J();return j.st||(j.st={});};
@@ -168,7 +176,7 @@ function saveFaq(){let c=gv_('c')||'general';const q=gv_('q').trim(),a=gv_('a').
  mut((j,x)=>{if(i>=0){const f=x.d.faqs[i];f[0]=q;f[1]=a;f[2]=c;}else x.d.faqs.push([q,a,c]);});S.faqCat=c;S.ch=null;render();toast('Saved.');}
 function faqDel(){const i=S.ch.i;mut((j,x)=>{x.d.faqs.splice(i,1);});S.ch=null;render();toast('Removed.');}
 /* the sidebar: what is left, one card for every journey that was started and not finished */
-function ordLeft(){const l=[menuDone(),svcDone(),taxDone(),payDone()];if(hasDel())l.push(needArea().length===0);return {done:l.filter(Boolean).length,total:l.length};}
+function ordLeft(){const l=[menuDone(),svcDone(),taxDone(),payDone()];if(hasDel()&&!(H7()&&S.outlet==='all'))l.push(needArea().length===0);else if(H7()&&OUTLETS.some(o=>delOn(o.id)&&!O(o.id).area))l.push(false);return {done:l.filter(Boolean).length,total:l.length};}
 function lefts(){const o=[],s=TS.get();
  if(TS.sel('res')&&stF().res&&!TS.stat('res').complete){const x=TS.stat('res');o.push({k:'res',n:'Reservations',done:x.done,total:x.total});}
  if(TS.sel('enq')&&stF().enq&&!TS.stat('enq').complete){const x=TS.stat('enq');o.push({k:'enq',n:'Review answers',done:x.done,total:x.total});}
@@ -224,25 +232,25 @@ function osSet(id,v){osKeep();osv()[id]=v;render();}
 function osPickO(id){osKeep();const p=osv().picks||[];osv().picks=p.includes(id)?p.filter(x=>x!==id):p.concat(id);render();}
 const isOne=()=>S.outlet!=='all'&&!SO();
 const osNote=(k)=>'<div class="os-note"><div><b>This is set up once, for all outlets.</b><span>Go to All outlets to set it up. Every outlet then inherits it.</span></div><button class="ts-btn sm" onclick="JR.osToAll(\''+k+'\')">Go to All outlets</button></div>';
-function osToAll(k){S.outlet='all';S.osOpen=k;S.osv=null;render();}
+function osToAll(k){if(H7()){S.xfer={k};render();return;}S.outlet='all';S.osOpen=k;S.osv=null;render();}
 const osSvcDef=()=>{const d=TS.get().d.svc||{},c=ids().filter(svcSet)[0],v=c?DB.svc[c]:null;return {pick:v?!!v.pick:d.pick!==false,prep:v&&v.prep?v.prep:d.prep||20,del:v?!!v.del:!!d.del,mi:v&&v.rad?v.rad.mi:(d.mi||3),fee:v&&v.rad?v.rad.fee:(d.fee==null?3:d.fee),min:v&&v.rad?v.rad.min:(d.min==null?15:d.min)};};
 function osField(l,n,c){return '<div class="os-r"><div><b>'+l+'</b>'+(n?'<span>'+n+'</span>':'')+'</div><div class="os-c">'+c+'</div></div>';}
 const osSw=(id,on)=>'<button class="tog '+(on?'on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+id+'" onclick="JR.osTog(\''+id+'\')"></button>';
 const osNum=(id,v,u,st,pre)=>'<span class="os-num">'+(pre?'<em>'+pre+'</em>':'')+'<input id="os-'+id+'" type="number" min="0" step="'+(st||1)+'" value="'+osg(id,v)+'" aria-label="'+id+'">'+(u?'<em>'+u+'</em>':'')+'</span>';
-function osSvcBody(){if(isOne()&&!svcDone())return osNote('svc');
+function osSvcBody(page,saveLabel){if(isOne()&&!svcDone())return osNote('svc');
  const d=osSvcDef(),pick=osg('pick',d.pick?'1':'0')==='1',del=osg('del',d.del?'1':'0')==='1';
  let h=osField('Pickup','Customers can order for pickup.',osSw('pick',pick))+(pick?osField('Ready in','Callers hear this time once the order is accepted.',osNum('prep',d.prep,'min',5)):'')+
   osField('Delivery','Customers can order for delivery.',osSw('del',del));
  if(del)h+='<div class="os-r os-r3"><label>Distance'+osNum('mi',d.mi,'mi',.5)+'</label><label>Delivery fee'+osNum('fee',d.fee,'',.5,'$')+'</label><label>Minimum order'+osNum('min',d.min,'',1,'$')+'</label></div>';
- if(!SO()&&S.outlet==='all'){const sc=osg('scope','all'),pk=osv().picks||[];
+ if(OUTLETS.length>1&&S.outlet==='all'){const sc=osg('scope','all'),pk=osv().picks||[];
   h+='<div class="os-r os-scope"><div><b>Apply to</b></div><div class="os-c"><div class="os-seg"><button class="'+(sc==='all'?'on':'')+'" onclick="JR.osSet(\'scope\',\'all\')">All '+OUTLETS.length+' outlets</button><button class="'+(sc==='pick'?'on':'')+'" onclick="JR.osSet(\'scope\',\'pick\')">Only some</button></div></div></div>'+(sc==='pick'?'<div class="os-chips">'+OUTLETS.map(o=>'<button class="ch-chip '+(pk.includes(o.id)?'on':'')+'" onclick="JR.osPickO(\''+o.id+'\')">'+esc(o.short)+'</button>').join('')+'</div>':'');}
- else if(isOne())h+='<p class="os-hint">Changes here apply to <b>'+esc(nm(S.outlet))+'</b> only.</p>';
- return h+'<div class="os-f"><button class="ts-btn" onclick="JR.osSaveSvc()">Save</button><button class="ts-link" onclick="JR.osToggle(\'svc\')">Cancel</button></div>';}
+ else if(isOne()&&!page)h+='<p class="os-hint">Changes here apply to <b>'+esc(nm(S.outlet))+'</b> only.</p>';
+ return h+'<div class="os-f"><button class="ts-btn" onclick="JR.osSaveSvc()">'+(saveLabel||'Save')+'</button>'+(page?'':'<button class="ts-link" onclick="JR.osToggle(\'svc\')">Cancel</button>')+'</div>';}
 function osSaveSvc(){osKeep();const d=osSvcDef(),g=(id,x)=>osg(id,x),pick=g('pick',d.pick?'1':'0')==='1',del=g('del',d.del?'1':'0')==='1';
  if(!pick&&!del){toast('Turn on pickup or delivery');return;}
  const t=isOne()||SO()?ids():(osg('scope','all')==='all'?OUTLETS.map(o=>o.id):(osv().picks||[]));if(!t.length){toast('Choose at least one outlet');return;}
  t.forEach(i=>{const s=DB.svc[i];s.set=true;s.pick=pick;s.prep=pick?Math.max(5,+g('prep',d.prep)||20):null;s.del=del;s.rad=del?{mi:+g('mi',d.mi)||3,fee:+g('fee',d.fee)||0,min:+g('min',d.min)||0}:null;if(del&&!DB.deliveryMode[i])DB.deliveryMode[i]='radius';});
- toast(isOne()?'Saved for '+nm(S.outlet)+' only.':'Pickup and delivery saved.');S.osOpen=undefined;S.osv=null;render();}
+ toast(isOne()?'Saved for '+nm(S.outlet)+' only.':'Pickup and delivery saved.');S.osOpen=undefined;S.osv=null;if(H7()&&S.outlet==='all')afterShared('svc');else render();}
 const TAXSUG={n:'Chicago restaurant tax',v:10.25};
 function osTaxBody(){const list=isOne()?DB.taxes.filter(t=>t.outs.includes(S.outlet)):DB.taxes;
  if(isOne()&&!taxDone()&&!list.length)return osNote('tax');
@@ -250,9 +258,9 @@ function osTaxBody(){const list=isOne()?DB.taxes.filter(t=>t.outs.includes(S.out
  if(!list.length)return '<div class="os-sug"><div><small>Suggested for Chicago, IL</small><b>'+TAXSUG.n+' · '+TAXSUG.v+'%</b><span>Added on top of each item. You can edit it any time.</span></div><button class="ts-btn" onclick="JR.osTaxUse()">Use this tax</button></div>'+
   '<div class="os-f"><button class="btn btn-line" onclick="openTax()">Add a different tax</button><button class="ts-link" onclick="JR.osNoTax()">We charge no tax</button></div>';
  return list.map(row).join('')+'<div class="os-f"><button class="ts-btn" onclick="JR.osTaxOk()">Taxes look right</button><button class="btn btn-line" onclick="openTax()">+ Add tax</button></div>'+(isOne()?'<p class="os-hint">A tax you add here applies to <b>'+esc(nm(S.outlet))+'</b> only.</p>':'');}
-function osTaxUse(){DB.taxes.push({id:'t'+Date.now(),type:'Tax',n:TAXSUG.n,on:'Item',base:'Subtotal − discount',calc:'Additive',vt:'%',v:TAXSUG.v,ch:'both',delfee:false,outs:OIDS()});DB.taxOk=true;toast('Tax added.');S.osOpen=undefined;S.osv=null;render();}
-function osNoTax(){DB.taxOk=true;toast('No tax will be added.');S.osOpen=undefined;S.osv=null;render();}
-function osTaxOk(){DB.taxOk=true;toast('Taxes confirmed.');S.osOpen=undefined;S.osv=null;render();}
+function osTaxUse(){DB.taxes.push({id:'t'+Date.now(),type:'Tax',n:TAXSUG.n,on:'Item',base:'Subtotal − discount',calc:'Additive',vt:'%',v:TAXSUG.v,ch:'both',delfee:false,outs:OIDS()});DB.taxOk=true;toast('Tax added.');S.osOpen=undefined;S.osv=null;if(H7())afterShared('tax');else render();}
+function osNoTax(){DB.taxOk=true;toast('No tax will be added.');S.osOpen=undefined;S.osv=null;if(H7())afterShared('tax');else render();}
+function osTaxOk(){DB.taxOk=true;toast('Taxes confirmed.');S.osOpen=undefined;S.osv=null;if(H7())afterShared('tax');else render();}
 function osPayBody(){if(isOne()&&!payDone())return osNote('pay');
  const pk=DB.payPick,cur=pk.call&&pk.store?'both':pk.call?'online':'store',mode=osg('mode',payDone()?cur:'both'),conn=DB.stripe==='active';
  const seg='<div class="os-seg">'+[['online','Card link by text'],['store','Cash'],['both','Both']].map(x=>'<button class="'+(mode===x[0]?'on':'')+'" onclick="JR.osSet(\'mode\',\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
@@ -264,7 +272,7 @@ function osConnect(){osKeep();DB.stripe='active';toast('Stripe connected (protot
 function osSavePay(){osKeep();const pk=DB.payPick,cur=pk.call&&pk.store?'both':pk.call?'online':'store',mode=osg('mode',DB.payOk?cur:'both');
  if(mode!=='store'&&DB.stripe!=='active'){toast('Connect Stripe to take card payments.');return;}
  DB.payPick={call:mode!=='store',store:mode!=='online'};if(mode!=='online'){DB.cod.cap=+osg('cap',DB.cod.cap||30)||0;DB.cod.capOn=true;}DB.payOk=true;
- toast('Payments saved.');S.osOpen=undefined;S.osv=null;render();}
+ toast('Payments saved.');S.osOpen=undefined;S.osv=null;if(H7())afterShared('pay');else render();}
 function osAreaBody(){const dl=ids().filter(delOn);
  return '<p class="os-hint" style="margin:0 0 10px">Draw how far each outlet delivers. Callers outside the area are offered pickup.</p><div class="jr-chips">'+dl.map(id=>'<button class="jr-oc '+(O(id).area?'d':'')+'" onclick="JR.area(\''+id+'\')"><b>'+esc(nm(id))+'</b><span>'+(O(id).area?'Drawn. Change':'Draw area')+'</span></button>').join('')+'</div>';}
 function osSum(k){
@@ -290,16 +298,62 @@ function page6(){const one=isOne(),st=OS_STEPS(),done=st.filter(x=>osDone(x[0]))
   optRow('Pre-orders',A?'Choose if customers can order for later at your outlets.':((DB.pre[S.outlet]||{}).on?'Customers can order for later.':'Pre-orders are off.'),'Change',"chOpen('pre')")+
   (one&&svcSet(S.outlet)?optRow('Large orders and menu link','Hand big orders to your team, and share a link to your menu.','Change',"chOpen('lgx')"):'')+'</div>';}
 
+
+/* ───── H7: Ordering pages under Settings. Created and changed in All outlets; one outlet can only change it ───── */
+const H7=()=>window.TS_JOURNEY==='5';
+const SHARED=['svc','tax','pay'];
+function afterShared(k){const nx=SHARED.find(x=>x!==k&&!osDone(x));S.osv=null;
+ if(nx){S.set='ord-'+nx;render();return;}
+ S.sdlg=false;S.ch=null;S.route='orders';render();}
+function xferGo(){const k=S.xfer&&S.xfer.k;S.xfer=null;if(S.outlet!=='all'){S.origin=S.outlet;S.outlet='all';}
+ S.osv=null;if(k==='area'||!k){render();return;}S.set='ord-'+k;S.sdlg=true;S.ch=null;S.nav=false;render();}
+function xferNo(){S.xfer=null;render();}
+function renderXfer(){let el=document.getElementById('jrxfer');if(!S.xfer){if(el)el.remove();return;}
+ if(!el){el=document.createElement('div');el.id='jrxfer';el.style.cssText='position:relative;z-index:160';document.body.appendChild(el);}
+ const row=(t,d)=>'<li class="'+(d?'d':'')+'"><i>'+(d?IC_CK:'')+'</i>'+t+'</li>';
+ const h='<div class="ch-bk" onmousedown="if(event.target===this)JR.xferNo()"><div class="ch jr" role="dialog" aria-modal="true" aria-label="Set up for all outlets"><div class="ch-h"><div><h3>Ordering is set up once, for all outlets</h3></div><button class="sd-x2" aria-label="Close" onclick="JR.xferNo()">✕</button></div><div class="ch-b"><p class="xf-p">These are shared by every outlet, so you set them in <b>All outlets</b>. Then each outlet only needs its delivery area.</p><ul class="xf-l">'+row('Menu',menuDone())+row('Pickup & delivery',svcDone())+row('Taxes',taxDone())+row('Payments',payDone())+'</ul></div><div class="ch-ft"><button class="btn btn-line" onclick="JR.xferNo()">Not now</button><button class="btn btn-dark" onclick="JR.xferGo()">Continue to All outlets</button></div></div></div>';
+ if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}}
+function navBadge(k){if(!H7())return null;const tag='<span class="b">Set up</span>';
+ if(k==='ord-svc')return svcDone()?' ':tag;if(k==='ord-tax')return taxDone()?' ':tag;if(k==='ord-pay')return payDone()?' ':tag;if(k==='ord')return ' ';return null;}
+const diffSvc=()=>{if(OUTLETS.length<2||!svcSet(S.outlet))return false;const m={};OUTLETS.filter(o=>svcSet(o.id)).forEach(o=>{m[sig(o.id)]=(m[sig(o.id)]||0)+1;});const top=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];return sig(S.outlet)!==top;};
+function svcPage(){const all=S.outlet==='all';
+ const head=sH('Pickup & delivery',all?'How customers get their order. Set once; every outlet inherits it.':'How customers get their order at '+esc(nm(S.outlet))+'.',all?'all':'');
+ if(!all&&!svcDone())return head+'<div class="scard">'+osNote('svc')+'</div>';
+ const nx=SHARED.find(x=>x!=='svc'&&!osDone(x));
+ let h=head+'<div class="scard os-form">'+(!all?'<div class="os-state">'+(diffSvc()?'<span class="stk part">Different from all outlets</span><span>Changes here apply to '+esc(nm(S.outlet))+' only.</span>':'<span class="stk ok">Same as all outlets</span><span>Changes here apply to '+esc(nm(S.outlet))+' only.</span>')+'</div>':'')+osSvcBody(true,nx?'Save and continue':'Save')+'</div>';
+ if(!all&&delOn(S.outlet))h+='<div class="scard" id="os-area"><div class="os-r" style="border:0;padding:0"><div><b>Delivery area</b><span>'+(O(S.outlet).area?'Drawn. Callers outside it are offered pickup.':'Draw how far '+esc(nm(S.outlet))+' delivers. Callers outside it are offered pickup.')+'</span></div><div class="os-c">'+(O(S.outlet).area?'<span class="stk ok">Drawn</span>':'<span class="stk na">To do</span>')+'<button class="'+(O(S.outlet).area?'btn btn-line':'ts-btn')+'" onclick="JR.area(\''+S.outlet+'\')">'+(O(S.outlet).area?'Change area':'Draw area')+'</button></div></div></div>';
+ return h;}
+function taxPage(){const all=S.outlet==='all';
+ const head=sH('Taxes',all?'What is added to an order. Set once; every outlet inherits it.':'What is added to an order at '+esc(nm(S.outlet))+'.',all?'all':'');
+ if(!all){const list=DB.taxes.filter(t=>t.outs.includes(S.outlet));
+  if(!taxDone()&&!list.length)return head+'<div class="scard">'+osNote('tax')+'</div>';
+  return head+'<div class="scard">'+(list.length?list.map(t=>'<div class="os-r"><div><b>'+esc(t.n)+'</b><span>'+(t.vt==='%'?t.v+'%':money(t.v))+' · '+esc(t.type)+'</span></div></div>').join(''):'<div class="os-r"><div><b>No tax is added</b></div></div>')+'<div class="os-hint">Taxes are created and changed in All outlets.</div><div class="os-f"><button class="btn btn-line" onclick="JR.xferOpen(\'tax\')">Manage in All outlets</button></div></div>';}
+ return head+'<div class="scard">'+osTaxBody()+'</div>';}
+function payPage(){const all=S.outlet==='all';
+ const head=sH('Payments',all?'How customers pay. Set once; every outlet inherits it.':'How customers pay at '+esc(nm(S.outlet))+'.',all?'all':'');
+ if(!all){if(!payDone())return head+'<div class="scard">'+osNote('pay')+'</div>';
+  const pk=DB.payPick;return head+'<div class="scard">'+osField('How customers pay','Set in All outlets.','<b>'+(pk.call&&pk.store?'Card link or cash':pk.call?'Card link by text':'Cash')+'</b>')+osField('Stripe',DB.stripe==='active'?'Your Stripe account is connected.':'Not connected.',DB.stripe==='active'?'<span class="stk ok">Connected</span>':'<span class="stk na">Not connected</span>')+'<div class="os-f"><button class="btn btn-line" onclick="chOpen(\'payx\')">Change for '+esc(nm(S.outlet))+' only</button></div></div>';}
+ return head+'<div class="scard">'+osPayBody()+'</div>';}
+function morePage(){const A=S.outlet==='all';
+ const aaOn=A?DB.aaDefault:!!DB.autoAccept[S.outlet];
+ const optRow=(t,d,btn,on)=>'<div class="sr"><div class="sr-t"><b>'+t+'</b><span>'+d+'</span></div><button class="btn btn-soft sr-b" onclick="'+on+'">'+btn+'</button></div>';
+ return sH('Ordering','',A?'all':'')+'<div class="jr-g">More settings</div><div class="scard sr-c">'+
+  optRow('Accepting orders',A?'Choose if orders are accepted automatically at your outlets.':(aaOn?'Orders are accepted automatically.':'You accept each order yourself.'),'Change',"chOpen('accx')")+
+  optRow('Pre-orders',A?'Choose if customers can order for later at your outlets.':((DB.pre[S.outlet]||{}).on?'Customers can order for later.':'Pre-orders are off.'),'Change',"chOpen('pre')")+
+  (!A&&svcSet(S.outlet)?optRow('Large orders and menu link','Hand big orders to your team, and share a link to your menu.','Change',"chOpen('lgx')"):'')+'</div>';}
+function xferOpen(k){S.xfer={k};render();}
+
 function init(){
  if(H6()){TS.on(()=>{const x=TS.get(),v=x.d.svc,jj=jr(x.d);if(v&&v.ob&&!jj.onbDone&&TS.sel('ord')){jj.onbDone=true;OUTLETS.forEach(o=>{DB.svc[o.id]={set:true,pick:v.pick!==false,prep:v.pick!==false?v.prep:null,del:!!v.del,rad:v.del?{mi:v.mi,fee:v.fee,min:v.min}:null};if(v.del)DB.deliveryMode[o.id]='radius';});render();}});const sc=window.sdClose;window.sdClose=function(){S.osOpen=undefined;S.osv=null;sc();};SET['res-set']=()=>resPage();SET.faq=()=>faqPage();window.ordRows=()=>page6();document.addEventListener('click',e=>{if(S.rsOpen&&!e.target.closest('.rs')){S.rsOpen=false;renderRail();}});}
  TS.beforeOutlet=()=>{};
- if(H4()&&!SO()||H5())S.outlet='all';
+ if(H4()&&!SO()||(H5()&&!H7()))S.outlet='all';
  Object.keys(DB.svc).forEach(k=>{DB.svc[k]={set:false,del:false,pick:false,prep:null,rad:null};DB.deliveryMode[k]=null;});DB.taxes=[];DB.taxOk=false;DB.payOk=false;
  const o0=VIEWS.orders;VIEWS.orders=()=>DB.mods.ord?ordersPage(o0):o0();
  if(!H6())window.ordRows=()=>page();
+ if(H7()){SET['ord-svc']=()=>svcPage();SET['ord-tax']=()=>taxPage();SET['ord-pay']=()=>payPage();window.ordRows=()=>morePage();}
  const bd=window.buildDraft;window.buildDraft=function(src){bd(src);toast('Your menu is ready to review.');};
  const ot=window.openTax;window.openTax=function(id){ot(id);if(!id&&S.outlet!=='all'&&!SO()&&S.menu.tw)S.menu.tw.outs=[S.outlet];};
  const st=window.saveTaxW;window.saveTaxW=function(){const was=S.menu.drawer;st();if(was==='tax'&&S.menu.drawer!=='tax'&&S.sdlg&&!H6()){S.set='ord';chOpen('tax');}};
  const zs=window.zedSave;window.zedSave=function(){const o=S.zed&&S.zed.o;zs();if(o&&!S.zed){mut(j=>{ensure(j,o).area=true;});S.set='ord';S.sdlg=true;render();toast('Delivery area saved for '+nm(o)+'.');}};
  const zc=window.zedCancel;window.zedCancel=function(){zc();S.set='ord';S.sdlg=true;render();};}
-return {init,sync,osToggle,osTog,osSet,osPickO,osToAll,osSaveSvc,osTaxUse,osNoTax,osTaxOk,osConnect,osSavePay,menuStatus,lensSel,varPrice,statusCell,nextStep,menuNote,menuAll,lens,catSel,railSetup,resume,goSvc,faqOk,faqEdit,resEdit,dlg,saveRes,saveFaq,faqDel,canAdd,addOutlet,addClose,addCreate,anyLiveAny:()=>OUTLETS.some(o=>O(o.id).live),ordersPage,page,go,start,area,open,badge,confirmTax,confirmPay,bar:()=>{const e=document.getElementById('jrbar');if(e)e.remove();}};})();
+return {init,sync,osToggle,osTog,osSet,osPickO,osToAll,osSaveSvc,osTaxUse,osNoTax,osTaxOk,osConnect,osSavePay,menuStatus,lensSel,varPrice,statusCell,nextStep,menuNote,menuAll,lens,catSel,railSetup,resume,goSvc,faqOk,faqEdit,resEdit,dlg,saveRes,saveFaq,faqDel,canAdd,addOutlet,addClose,addCreate,anyLiveAny:()=>OUTLETS.some(o=>O(o.id).live),ordersPage,page,go,start,area,open,badge,confirmTax,confirmPay,bar:()=>{const e=document.getElementById('jrbar');if(e)e.remove();renderXfer();},xferGo,xferNo,xferOpen,navBadge};})();
