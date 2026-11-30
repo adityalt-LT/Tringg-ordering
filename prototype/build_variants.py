@@ -218,8 +218,13 @@ VIEWS.done=()=>{const n=TS.get().d.agent.name,o=TS.get().d.outlet||{},nm=(o.name
  </ol></div>`,foot:footer({next:'Go to dashboard'})}};
 /* 03 · set up: Reservations and Ordering */
 const agentName=()=>TS.get().d.agent.name;
+/* ordering basics: the same fields Settings › Ordering opens with, pre-filled */
+const ordBasics=()=>{const q=TS.get().d.svc;if(!q.ob)setTimeout(()=>TS.set(x=>{x.d.svc.ob=true}),0);
+ return`<div class="sec" style="margin-top:28px"><div class="cap" style="margin-bottom:10px">Ordering basics</div><div class="card pad" style="padding:8px 24px"><div class="full"><div class="tg" style="border-top:0"><div><b>Pickup</b><span class="oi">Ready in <input class="in" type="number" min="5" step="5" value="${q.prep}" aria-label="Pickup ready in minutes" onchange="TS.set(x=>{x.d.svc.prep=Math.max(5,+this.value||20)})"/> min</span></div><button class="sw" role="switch" aria-checked="${q.pick!==false}" aria-label="Pickup" onclick="TS.set(x=>{x.d.svc.pick=x.d.svc.pick===false})"></button></div>
+ <div class="tg"><div><b>Delivery</b>${q.del?`<span class="oi" style="flex-wrap:wrap">Within <input class="in" type="number" min="0.5" step="0.5" value="${q.mi}" aria-label="Delivery distance in miles" onchange="TS.set(x=>{x.d.svc.mi=Math.max(.5,+this.value||3)})"/> mi · fee $<input class="in" type="number" min="0" step="0.5" value="${q.fee}" aria-label="Delivery fee" onchange="TS.set(x=>{x.d.svc.fee=Math.max(0,+this.value||0)})"/> · minimum $<input class="in" type="number" min="0" value="${q.min}" aria-label="Minimum order" onchange="TS.set(x=>{x.d.svc.min=Math.max(0,+this.value||0)})"/></span>`:`<span>Off. Callers are offered pickup.</span>`}</div><button class="sw" role="switch" aria-checked="${!!q.del}" aria-label="Delivery" onclick="TS.set(x=>{x.d.svc.del=!x.d.svc.del})"></button></div></div>
+ <p class="hint" style="margin:10px 0 6px">You will add your menu, taxes and payments next, in Settings › Ordering.</p></div></div>`};
 VIEWS.services=()=>({body:`<div class="body fade">${head(`What should ${esc(agentName())} do?`)}
- <div class="ts-stk">${TS.variant==='A'?TS.list({toggle:true,go:false}):TS.pick()}</div></div>`,
+ <div class="ts-stk">${TS.variant==='A'?TS.list({toggle:true,go:false}):TS.pick()}</div>${window.TS_JOURNEY==='4'&&TS.sel('ord')?ordBasics():''}</div>`,
  foot:footer({next:'__SVCNEXT__'})});
 /* 05 · go live */
 function openDash(){try{parent.postMessage({tringg:'handoff'},'*')}catch(e){}}
@@ -236,9 +241,9 @@ TS.hello();
 '''
 
 
-def build_onboarding(v, w='1', su='', sd='', dash='', enq='', flow='', voice=''):
+def build_onboarding(v, w='1', su='', sd='', dash='', enq='', flow='', voice='', jr=''):
     t = OB
-    t = must(t, '<div id="app"></div>\n<script>', '<div id="app"></div>\n' + engine_tag(v, w, su, sd, dash, enq, flow) + '<script>')
+    t = must(t, '<div id="app"></div>\n<script>', '<div id="app"></div>\n' + engine_tag(v, w, su, sd, dash, enq, flow, jr) + '<script>')
     t = must(t, '</style>', OB_CSS)
     t = cut(t, 'const OUTLETS=[', 'const CUISINES', '''const RFAQS=[['Do you have gluten-free crusts?','Yes, on any 12-inch pizza.','general'],['Is there parking nearby?','Yes, street parking and a garage next door.','general'],['Do you have vegan options?','Yes, a vegan cheese pizza and several pastas.','general'],['Can you host a private party?','Yes, up to 40 guests.','general'],
  ['Do you take walk-ins?','Yes, subject to availability. Booking is recommended on weekends.','res'],['How far ahead can I book?','Up to 30 days ahead.','res'],['Can I book for a large group?','Yes, up to 12 guests by phone.','res'],
@@ -641,7 +646,7 @@ if __name__ == '__main__':
         flow = rest[4] if len(rest) > 4 else ''
         jr = rest[5] if len(rest) > 5 else ''
         voice = rest[6] if len(rest) > 6 else ''
-        page = wrapper(label, build_onboarding(v, w, su, sd, dash, enq, flow, voice), build_dashboard(v, w, su, sd, dash, enq, flow, jr, voice), 'db' if ((sd or dash) and not voice) else '')
+        page = wrapper(label, build_onboarding(v, w, su, sd, dash, enq, flow, voice, jr), build_dashboard(v, w, su, sd, dash, enq, flow, jr, voice), 'db' if ((sd or dash) and not voice) else '')
         if voice:
             page = page.replace('</body></html>', voice_block() + '</body></html>')
         (here / fn).write_text(page, encoding='utf-8')
