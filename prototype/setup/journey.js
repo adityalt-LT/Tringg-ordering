@@ -156,19 +156,33 @@ function faqPage(){const s=TS.get(),cat=S.faqCat||'general',d=s.d,list=d.faqs.ma
  return sH('FAQ / Knowledge','Answers the agent can use on calls.')+chips+banner+'<div class="scard sr-c">'+rows+'</div><div style="margin-top:14px"><button class="btn btn-line" onclick="JR.faqEdit(-1)">+ Add an answer</button></div>';}
 function faqEdit(i,nc){const f=i>=0?TS.get().d.faqs[i]:['','',S.faqCat||'general'];S.ch={k:'faqe',jr:1,i,vals:{q:f[0],a:f[1],c:nc?'__new':(f[2]||'general'),nc:''}};render();}
 function catSel(v){const e=document.getElementById('jr-ncr');if(e)e.style.display=v==='__new'?'flex':'none';}
-function resPage(){const r=TS.get().d.res;
+const NOTICE_={0:'no',30:'30 min',60:'1 hour',120:'2 hours',240:'4 hours',1440:'1 day'};
+const resOv=()=>DB.resOv||(DB.resOv={});
+function resOf(id){return Object.assign({},TS.get().d.res,resOv()[id]||{});}
+const resTxt=r=>r.perDay+' a day · '+r.minP+' to '+r.maxP+' guests · '+r.dur+' min tables · '+r.win+' days ahead · '+(NOTICE_[r.notice]||r.notice+' min')+(r.notice?' notice':' notice needed');
+function resPage(){const all=S.outlet==='all',multi=OUTLETS.length>1,id=outletNow(),r=all?TS.get().d.res:resOf(id),own=!all&&multi&&!!resOv()[id];
  const fld=(l,c)=>'<div class="rr-f"><label>'+l+c+'</label></div>';
- const num=(id,v)=>'<input id="rr-'+id+'" class="inp" type="number" min="1" value="'+(v==null?'':v)+'">';
- const sel=(id,o,v)=>'<select id="rr-'+id+'" class="inp">'+o.map(a=>'<option value="'+a[0]+'" '+(String(a[0])===String(v)?'selected':'')+'>'+a[1]+'</option>').join('')+'</select>';
- return sH('Reservations','How the agent takes table bookings at '+esc(nm(outletNow()))+'.')+'<div class="scard rr-c"><div><div class="h2">Booking rules</div><div class="fh">Capacity and timing constraints the AI agent uses when taking reservations.</div></div><div class="rr-g">'+
+ const num=(i,v)=>'<input id="rr-'+i+'" class="inp" type="number" min="1" value="'+(v==null?'':v)+'">';
+ const sel=(i,o,v)=>'<select id="rr-'+i+'" class="inp">'+o.map(a=>'<option value="'+a[0]+'" '+(String(a[0])===String(v)?'selected':'')+'>'+a[1]+'</option>').join('')+'</select>';
+ const chip=(!all&&multi)?'<div class="os-state">'+(own?'<span class="stk part">Own setting</span><span>Different from all outlets. It stays when you change all outlets.</span>':'<span class="stk ok">Same as all outlets</span><span>Saving here makes it this outlet\'s own setting.</span>')+'</div>':'';
+ let h=sH('Reservations',all?'Booking rules for every outlet that has not set its own.':(multi?'How the agent takes table bookings at '+esc(nm(id))+'. Changes here apply to '+esc(nm(id))+' only.':'How the agent takes table bookings.'),all?'all':'')+
+ '<div class="scard rr-c">'+chip+'<div><div class="h2">Booking rules</div><div class="fh">Capacity and timing constraints the AI agent uses when taking reservations.</div></div><div class="rr-g">'+
   fld('Max reservations / day',num('perDay',r.perDay))+fld('Advance booking window',sel('win',[[7,'7 days'],[14,'14 days'],[30,'30 days'],[60,'60 days'],[90,'90 days']],r.win))+
   fld('Min party size',num('minP',r.minP))+fld('Max party size',num('maxP',r.maxP))+
   fld('Reservation duration',sel('dur',[[60,'60 min'],[90,'90 min'],[120,'120 min'],[150,'150 min']],r.dur))+fld('Minimum notice',sel('notice',[[0,'No notice'],[30,'30 min'],[60,'1 hour'],[120,'2 hours'],[240,'4 hours'],[1440,'1 day']],r.notice))+
-  '</div><div class="os-f"><button class="ts-btn" onclick="JR.saveResPage()">Save</button></div></div>';}
-function saveResPage(){const g=id=>{const e=document.getElementById('rr-'+id);return e?e.value:'';};
+  '</div><div class="os-f"><button class="ts-btn" onclick="JR.saveResPage()">Save</button></div></div>';
+ if(all&&multi){const d=TS.get().d.res,diff=(x,k)=>x[k]!==d[k]?' class="rr-d"':'';
+  h+='<div class="scard rr-o"><div class="h2">Booking rules by outlet</div><div class="fh">What each outlet follows today. Outlets with their own setting keep it when you save above.</div>'+
+   OUTLETS.map(o=>{const x=resOf(o.id),ow=!!resOv()[o.id];return '<div class="rr-row"><div class="rr-n"><b>'+esc(o.short)+'</b>'+(ow?'<span class="stk part">Own setting</span>':'<span class="stk ok">Same as all outlets</span>')+'</div><div class="rr-v"><span'+diff(x,'perDay')+'>'+x.perDay+' a day</span><span'+diff(x,'minP')+'>'+x.minP+' to '+x.maxP+' guests</span><span'+diff(x,'dur')+'>'+x.dur+' min tables</span><span'+diff(x,'win')+'>'+x.win+' days ahead</span><span'+diff(x,'notice')+'>'+(x.notice?(NOTICE_[x.notice]||x.notice+' min')+' notice':'no notice')+'</span></div><div class="rr-a">'+(ow?'<button class="btn btn-line btn-sm" onclick="JR.resReset(\''+o.id+'\')">Use all outlets</button>':'')+'</div></div>';}).join('')+'</div>';}
+ return h;}
+function resReset(id){delete resOv()[id];toast(nm(id)+' now follows all outlets.');render();}
+function saveResPage(){const g=i=>{const e=document.querySelector('#sdlg #rr-'+i)||document.getElementById('rr-'+i);return e?e.value:'';};
  const v={perDay:+g('perDay')||1,win:+g('win'),minP:+g('minP')||1,maxP:+g('maxP')||1,dur:+g('dur'),notice:+g('notice')};
  if(v.minP>v.maxP){toast('Min party size is above the max');return;}
- mut((j,x)=>{Object.assign(x.d.res,v);x.done['res.rules']=true;});toast('Booking rules saved.');render();}
+ const one=S.outlet!=='all'&&OUTLETS.length>1;
+ if(one)resOv()[S.outlet]=v;else mut((j,x)=>{Object.assign(x.d.res,v);});
+ mut((j,x)=>{x.done['res.rules']=true;});
+ toast(one?'Saved for '+nm(S.outlet)+' only.':(Object.keys(resOv()).length&&OUTLETS.length>1?'Saved. Outlets with their own setting keep it.':'Booking rules saved.'));render();}
 function resEdit(){const r=TS.get().d.res;S.ch={k:'resr',jr:1,vals:Object.assign({},r)};render();}
 function dlg(){const c=S.ch,V=c.vals,k=c.k,where=nm(outletNow());
  const f=(l,ctl,n)=>'<div class="ch-f"><div><b>'+l+'</b>'+(n?'<span>'+n+'</span>':'')+'</div>'+ctl+'</div>';
@@ -466,4 +480,4 @@ function init(){
  const st=window.saveTaxW;window.saveTaxW=function(){const was=S.menu.drawer;st();if(was==='tax'&&S.menu.drawer!=='tax'&&S.sdlg&&!H6()){S.set='ord';chOpen('tax');}};
  const zs=window.zedSave;window.zedSave=function(){const o=S.zed&&S.zed.o;zs();if(o&&!S.zed){mut(j=>{ensure(j,o).area=true;});S.set=H8()?'ord-svc':'ord';S.sdlg=true;render();toast('Delivery area saved for '+nm(o)+'.');}};
  const zc=window.zedCancel;window.zedCancel=function(){zc();S.set=H8()?'ord-svc':'ord';S.sdlg=true;render();};}
-return {init,sync,saveResPage,osTogDel,osToPay,osResetSvc,osResetPay,osTaxOverride,osToggle,osTog,osSet,osPickO,osToAll,osSaveSvc,osTaxUse,osNoTax,osTaxOk,osConnect,osSavePay,menuStatus,lensSel,varPrice,statusCell,nextStep,menuNote,menuAll,lens,catSel,railSetup,resume,goSvc,faqOk,faqEdit,resEdit,dlg,saveRes,saveFaq,faqDel,canAdd,addOutlet,addClose,addCreate,anyLiveAny:()=>OUTLETS.some(o=>O(o.id).live),ordersPage,page,go,start,area,open,badge,confirmTax,confirmPay,bar:()=>{const e=document.getElementById('jrbar');if(e)e.remove();renderXfer();renderUnlock();},lockedList,lockedChip,unlockAsk,unlockNo,unlockGo,importBadge,importChecks,viewToggle,menuChips,menuGrid,xferGo,xferNo,xferOpen,navBadge};})();
+return {init,sync,saveResPage,resReset,resOf,osTogDel,osToPay,osResetSvc,osResetPay,osTaxOverride,osToggle,osTog,osSet,osPickO,osToAll,osSaveSvc,osTaxUse,osNoTax,osTaxOk,osConnect,osSavePay,menuStatus,lensSel,varPrice,statusCell,nextStep,menuNote,menuAll,lens,catSel,railSetup,resume,goSvc,faqOk,faqEdit,resEdit,dlg,saveRes,saveFaq,faqDel,canAdd,addOutlet,addClose,addCreate,anyLiveAny:()=>OUTLETS.some(o=>O(o.id).live),ordersPage,page,go,start,area,open,badge,confirmTax,confirmPay,bar:()=>{const e=document.getElementById('jrbar');if(e)e.remove();renderXfer();renderUnlock();},lockedList,lockedChip,unlockAsk,unlockNo,unlockGo,importBadge,importChecks,viewToggle,menuChips,menuGrid,xferGo,xferNo,xferOpen,navBadge};})();
