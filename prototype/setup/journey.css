@@ -124,3 +124,17 @@
 
 .rr-o{display:flex;flex-direction:column;gap:4px}.rr-row{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--border)}.rr-o .h2+.fh{margin-bottom:6px}
 .rr-n{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.rr-v{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--ink-70)}.rr-v .rr-d{color:var(--ink);font-weight:600;background:var(--cream-50);border-radius:6px;padding:0 6px}
+
+/* H11 · menu by outlet (split view) */
+.sp{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18px;align-items:start}
+.sp-l{background:var(--panel);border:1px solid var(--border);border-radius:var(--r-card);padding:8px;max-height:620px;overflow:auto}
+.sp-cat{display:flex;justify-content:space-between;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-50);padding:12px 10px 6px}.sp-cat i{font-style:normal}
+.sp-i{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;font:inherit;padding:9px 10px;border-radius:12px;cursor:pointer;flex-wrap:wrap}.sp-i:hover{background:var(--sunken)}.sp-i.on{background:var(--ink);color:#fff}
+.sp-n{font-weight:600;font-size:14px;flex:1;min-width:120px}.sp-p{font-size:13px;color:var(--ink-50)}.sp-i.on .sp-p{color:#cfcfcf}
+.sp-r{background:var(--panel);border:1px solid var(--border);border-radius:var(--r-card);padding:20px 22px;position:sticky;top:8px}
+.sp-h{display:flex;justify-content:space-between;align-items:center;gap:12px}.sp-t{display:flex;align-items:center;gap:14px}.sp-d{font-size:13.5px;color:var(--ink-70);margin:10px 0 0}
+.sp-s{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-50);margin:18px 0 4px}
+.sp-o{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--border)}.sp-on{display:flex;flex-direction:column;gap:2px}.sp-on span{font-size:13.5px;color:var(--ink-70)}.sp-os{display:flex;align-items:center;gap:10px}
+@media(max-width:900px){.sp{grid-template-columns:1fr}}
+
+.mg-split{grid-template-columns:minmax(0,1fr)!important}.mg-split>.card:first-child{display:none}.mg-split>.card:last-child{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}.mg-split .lhead{display:none}

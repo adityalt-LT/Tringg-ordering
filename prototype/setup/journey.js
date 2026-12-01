@@ -4,7 +4,7 @@
 window.JR=(function(){
 const money=n=>'$'+(Math.round(n*100)%100?(+n).toFixed(2):Math.round(n));
 const nm=id=>id==='all'?(OUTLETS[0]||{}).short:((ON(id)||{}).short||id);
-const SO=()=>/^[5678]$/.test(window.TS_JOURNEY)?false:OUTLETS.length<2;
+const SO=()=>/^[56789]$/.test(window.TS_JOURNEY)?false:OUTLETS.length<2;
 const jr=d=>d.jr||(d.jr={started:false,outl:{}});
 const J=()=>jr(TS.get().d);
 const mut=fn=>TS.set(x=>fn(jr(x.d),x));
@@ -81,7 +81,7 @@ function ordersPage(fn){if(anyLive()&&!(H4()&&S.outlet==='all'&&!SO()&&OUTLETS.s
 /* ───── Settings › Ordering ───── */
 const chip=(cls,t)=>'<span class="jr-st '+cls+'">'+t+'</span>';
 const done=d=>chip(d?'d':'',d?'Done':'To do');
-const H5=()=>/^[345678]$/.test(window.TS_JOURNEY);
+const H5=()=>/^[3456789]$/.test(window.TS_JOURNEY);
 const doneS=d=>(H4()||H5())&&S.outlet!=='all'&&!SO()&&d?chip('d','Same as all outlets'):done(d);
 const top=labels=>{const m=new Map();labels.forEach(l=>m.set(l,(m.get(l)||0)+1));const a=[...m.entries()];
  if(a.length===1)return labels.length===1||labels.length<OUTLETS.length?a[0][0]:a[0][0]+' at all outlets';return a.map(e=>e[0]+' at '+e[1]+' outlet'+(e[1]>1?'s':'')).join(' · ');};
@@ -138,7 +138,7 @@ function makeOutlet(n,a,idHint){
  S.outlet=id;S.dd=false;S.route=H6()?'overview':'orders';render();toast(sp.short+' added.'+(inherited?' It inherits the setup from '+nm(src)+'.':''));}
 
 /* ───── H6: reservations and answers are set up in Settings ───── */
-const H6=()=>/^[45678]$/.test(window.TS_JOURNEY);
+const H6=()=>/^[456789]$/.test(window.TS_JOURNEY);
 const CATS_=[['general','General'],['res','Reservation'],['ord','Ordering'],['catering','Catering'],['music','Music events']];
 const cats=()=>CATS_.concat(TS.get().d.fcats||[]);
 const stF=()=>{const j=J();return j.st||(j.st={});};
@@ -339,10 +339,10 @@ function page6(){const one=isOne(),st=OS_STEPS(),done=st.filter(x=>osDone(x[0]))
 
 
 /* ───── H7: Ordering pages under Settings. Created and changed in All outlets; one outlet can only change it ───── */
-const H7=()=>/^[5678]$/.test(window.TS_JOURNEY);
-const H8=()=>/^[678]$/.test(window.TS_JOURNEY);
+const H7=()=>/^[56789]$/.test(window.TS_JOURNEY);
+const H8=()=>/^[6789]$/.test(window.TS_JOURNEY);
 const H9=()=>window.TS_JOURNEY==='7';
-const H10=()=>window.TS_JOURNEY==='8';
+const H10=()=>/^[89]$/.test(window.TS_JOURNEY),H11=()=>window.TS_JOURNEY==='9';
 const SHARED=['svc','tax','pay'];
 function afterShared(k){const nx=SHARED.find(x=>x!==k&&!osDone(x));S.osv=null;
  if(nx){S.set='ord-'+nx;render();return;}
@@ -459,7 +459,14 @@ function importChecks(){const cur=S.menu.ck||srcType(),c=CRIT[cur];
   '<p class="small muted" style="margin:0 0 8px">'+c.who+'</p>'+c.list.map(row).join('')+'<div class="ck-g">Common to every source</div>'+CRIT_COMMON.map(row).join('')+'</div>'+
   '<div class="scard ck"><div class="ck-h"><div><div class="h2">Known POS import issues</div><div class="fh">Documented for the team. Each one is also a check above.</div></div><a class="btn btn-line btn-sm" href="__DOCURL__" target="_blank" rel="noopener">Open the shared document</a></div>'+known.map(x=>'<div class="ck-r"><span class="ck-id">'+x[0]+'</span><span class="ck-t">'+x[1]+'</span></div>').join('')+'</div>';}
 /* menu: list or grid, with quick filters */
-function viewToggle(){const v=S.menu.view||'list';return '<div class="os-seg mv-seg" role="group" aria-label="View"><button class="'+(v==='list'?'on':'')+'" aria-pressed="'+(v==='list')+'" onclick="S.menu.view=\'list\';render()">List</button><button class="'+(v==='grid'?'on':'')+'" aria-pressed="'+(v==='grid')+'" onclick="S.menu.view=\'grid\';render()">Grid</button></div>';}
+function viewToggle(){const v=S.menu.view||(H11()?'split':'list'),b=(k,l)=>'<button class="'+(v===k?'on':'')+'" aria-pressed="'+(v===k)+'" onclick="S.menu.view=\''+k+'\';render()">'+l+'</button>';return '<div class="os-seg mv-seg" role="group" aria-label="View">'+b('list','List')+b('grid','Grid')+(H11()?b('split','By outlet'):'')+'</div>';}
+function ptxt(i,o){const g=groupAt(i,o);if(!g)return '<span class="muted">Not sold</span>';return i.v.map((v,k)=>(i.v.length>1?esc(v.n)+' ':'')+(has(g.p[k])?'$'+(+g.p[k]).toFixed(2):'—')).join(' · ');}
+function menuSplit(list,brand,o,sel){const cur=list.find(i=>i.id===S.menu.si)||list[0];if(!cur)return '<div class="scard"><div class="empty-t">No items match</div></div>';S.menu.si=cur.id;
+ const cats=DB.cats.filter(c=>list.some(i=>i.cat===c.id)),rng=i=>{const ps=[].concat.apply([],i.pg.map(g=>g.p.filter(has)));if(!ps.length)return '—';const a=Math.min.apply(null,ps),b=Math.max.apply(null,ps);return '$'+a.toFixed(2)+(a!==b?' – $'+b.toFixed(2):'');};
+ const left=cats.map(c=>'<div class="sp-cat">'+esc(c.n)+'<i>'+list.filter(i=>i.cat===c.id).length+'</i></div>'+list.filter(i=>i.cat===c.id).map(i=>{const s=soldAt(i).filter(x=>OUTLETS.some(z=>z.id===x)),out=s.filter(x=>i.oos[x]).length,diff=new Set(s.map(x=>ptxt(i,x))).size>1;return '<button class="sp-i'+(i.id===cur.id?' on':'')+'" onclick="S.menu.si=\''+i.id+'\';render()"><span class="sp-n">'+esc(i.n)+'</span><span class="sp-p">'+rng(i)+'</span>'+(out?'<span class="stk out">Out '+out+'</span>':'')+(diff?'<span class="stk part">Prices differ</span>':'')+(s.length<OUTLETS.length?'<span class="stk na">'+s.length+' of '+OUTLETS.length+'</span>':'')+'</button>';}).join('')).join('');
+ const rows=(brand?OUTLETS:OUTLETS.filter(x=>x.id===o)).map(x=>{const sold=soldAt(cur).includes(x.id),out=!!cur.oos[x.id];return '<div class="sp-o"><div class="sp-on"><b>'+esc(x.short)+'</b><span>'+ptxt(cur,x.id)+'</span></div><div class="sp-os">'+(sold?(out?'<span class="stk out">Out of stock</span>':'<span class="stk ok">Selling</span>'):'<span class="stk na">Not sold here</span>')+(sold?'<button class="tog '+(out?'':'on')+'" aria-label="In stock at '+esc(x.short)+'" onclick="stockHere(\''+cur.id+'\',\''+x.id+'\')"></button>':'')+'</div></div>';}).join('');
+ const nd=new Set(soldAt(cur).map(x=>ptxt(cur,x))).size>1;
+ return '<div class="sp"><div class="sp-l">'+left+'</div><div class="sp-r"><div class="sp-h"><div class="sp-t">'+thumb(cur)+'<div><div class="h2">'+esc(cur.n)+'</div><div class="fh">'+esc(catName(cur.cat))+(cur.groups.length?' · '+cur.groups.length+' choice'+(cur.groups.length>1?'s':''):'')+'</div></div></div><button class="btn btn-line btn-sm" onclick="openItem(\''+cur.id+'\')">Edit item</button></div>'+(cur.desc?'<p class="sp-d">'+esc(cur.desc)+'</p>':'')+'<div class="sp-s">'+(brand?'Price and availability at each outlet':'At '+esc(nm(o)))+(nd?'<span class="stk part">Prices differ by outlet</span>':'')+'</div>'+rows+'</div></div>';}
 function menuChips(pool,F,fl,draft){const c=k=>pool.filter(fl[k]).length,items=[['all','All',pool.length],['info','Needs attention',c('info')],['oos','Out of stock',c('oos')],['pop','Popular',c('pop')]];if(draft||c('check'))items.splice(1,0,['check','Needs a check',c('check')]);
  return '<div class="mv-chips" role="group" aria-label="Quick filters">'+items.map(x=>'<button class="'+(F===x[0]?'on':'')+'" aria-pressed="'+(F===x[0])+'" onclick="S.menu.f=\''+x[0]+'\';render()">'+x[1]+'<i>'+x[2]+'</i></button>').join('')+'</div>';}
 function menuGrid(list,brand,o,sel){const price=i=>{const g=i.pg[0];const ps=g?g.p.filter(has):[];if(!ps.length)return '<span class="muted">No price</span>';const a=Math.min.apply(null,ps),b=Math.max.apply(null,ps);return '$'+a.toFixed(2)+(a!==b?' – $'+b.toFixed(2):'');};
@@ -480,4 +487,4 @@ function init(){
  const st=window.saveTaxW;window.saveTaxW=function(){const was=S.menu.drawer;st();if(was==='tax'&&S.menu.drawer!=='tax'&&S.sdlg&&!H6()){S.set='ord';chOpen('tax');}};
  const zs=window.zedSave;window.zedSave=function(){const o=S.zed&&S.zed.o;zs();if(o&&!S.zed){mut(j=>{ensure(j,o).area=true;});S.set=H8()?'ord-svc':'ord';S.sdlg=true;render();toast('Delivery area saved for '+nm(o)+'.');}};
  const zc=window.zedCancel;window.zedCancel=function(){zc();S.set=H8()?'ord-svc':'ord';S.sdlg=true;render();};}
-return {init,sync,saveResPage,resReset,resOf,osTogDel,osToPay,osResetSvc,osResetPay,osTaxOverride,osToggle,osTog,osSet,osPickO,osToAll,osSaveSvc,osTaxUse,osNoTax,osTaxOk,osConnect,osSavePay,menuStatus,lensSel,varPrice,statusCell,nextStep,menuNote,menuAll,lens,catSel,railSetup,resume,goSvc,faqOk,faqEdit,resEdit,dlg,saveRes,saveFaq,faqDel,canAdd,addOutlet,addClose,addCreate,anyLiveAny:()=>OUTLETS.some(o=>O(o.id).live),ordersPage,page,go,start,area,open,badge,confirmTax,confirmPay,bar:()=>{const e=document.getElementById('jrbar');if(e)e.remove();renderXfer();renderUnlock();},lockedList,lockedChip,unlockAsk,unlockNo,unlockGo,importBadge,importChecks,viewToggle,menuChips,menuGrid,xferGo,xferNo,xferOpen,navBadge};})();
+return {init,sync,saveResPage,resReset,resOf,osTogDel,osToPay,osResetSvc,osResetPay,osTaxOverride,osToggle,osTog,osSet,osPickO,osToAll,osSaveSvc,osTaxUse,osNoTax,osTaxOk,osConnect,osSavePay,menuStatus,lensSel,varPrice,statusCell,nextStep,menuNote,menuAll,lens,catSel,railSetup,resume,goSvc,faqOk,faqEdit,resEdit,dlg,saveRes,saveFaq,faqDel,canAdd,addOutlet,addClose,addCreate,anyLiveAny:()=>OUTLETS.some(o=>O(o.id).live),ordersPage,page,go,start,area,open,badge,confirmTax,confirmPay,bar:()=>{const e=document.getElementById('jrbar');if(e)e.remove();renderXfer();renderUnlock();},lockedList,lockedChip,unlockAsk,unlockNo,unlockGo,importBadge,importChecks,viewToggle,menuChips,menuGrid,menuSplit,xferGo,xferNo,xferOpen,navBadge};})();
