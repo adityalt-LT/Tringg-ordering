@@ -156,11 +156,19 @@ function faqPage(){const s=TS.get(),cat=S.faqCat||'general',d=s.d,list=d.faqs.ma
  return sH('FAQ / Knowledge','Answers the agent can use on calls.')+chips+banner+'<div class="scard sr-c">'+rows+'</div><div style="margin-top:14px"><button class="btn btn-line" onclick="JR.faqEdit(-1)">+ Add an answer</button></div>';}
 function faqEdit(i,nc){const f=i>=0?TS.get().d.faqs[i]:['','',S.faqCat||'general'];S.ch={k:'faqe',jr:1,i,vals:{q:f[0],a:f[1],c:nc?'__new':(f[2]||'general'),nc:''}};render();}
 function catSel(v){const e=document.getElementById('jr-ncr');if(e)e.style.display=v==='__new'?'flex':'none';}
-function resPage(){const s=TS.get(),r=s.d.res,rd=!!s.done['res.rules'],fd=!!s.done['res.faq'],n=s.d.faqs.filter(f=>f[2]==='res').length;
- const row=(t,desc,d,btn,onc)=>'<div class="sr"><div class="sr-t"><b>'+t+' '+chip(d?'d':'',d?'Done':'To do')+'</b><span>'+desc+'</span></div><button class="'+(d?'btn btn-soft':'btn btn-soft')+' sr-b" onclick="'+onc+'">'+btn+'</button></div>';
- return sH('Reservations','How the agent takes table bookings at '+esc(nm(outletNow()))+'.')+'<div class="jr-g">Needed to take bookings</div><div class="scard sr-c">'+
-  row('Booking rules','Up to '+r.perDay+' a day · '+r.minP+' to '+r.maxP+' guests · '+r.dur+' min tables · up to '+r.win+' days ahead.',rd,rd?'Change':'Set up',"JR.resEdit()")+
-  row('Reservation answers',n+' answer'+(n===1?'':'s')+' Emma can give about bookings, like walk-ins and large parties.',fd,fd?'Review again':'Review',"S.faqCat='res';S.set='faq';render()")+'</div>';}
+function resPage(){const r=TS.get().d.res;
+ const fld=(l,c)=>'<div class="rr-f"><label>'+l+c+'</label></div>';
+ const num=(id,v)=>'<input id="rr-'+id+'" class="inp" type="number" min="1" value="'+(v==null?'':v)+'">';
+ const sel=(id,o,v)=>'<select id="rr-'+id+'" class="inp">'+o.map(a=>'<option value="'+a[0]+'" '+(String(a[0])===String(v)?'selected':'')+'>'+a[1]+'</option>').join('')+'</select>';
+ return sH('Reservations','How the agent takes table bookings at '+esc(nm(outletNow()))+'.')+'<div class="scard rr-c"><div><div class="h2">Booking rules</div><div class="fh">Capacity and timing constraints the AI agent uses when taking reservations.</div></div><div class="rr-g">'+
+  fld('Max reservations / day',num('perDay',r.perDay))+fld('Advance booking window',sel('win',[[7,'7 days'],[14,'14 days'],[30,'30 days'],[60,'60 days'],[90,'90 days']],r.win))+
+  fld('Min party size',num('minP',r.minP))+fld('Max party size',num('maxP',r.maxP))+
+  fld('Reservation duration',sel('dur',[[60,'60 min'],[90,'90 min'],[120,'120 min'],[150,'150 min']],r.dur))+fld('Minimum notice',sel('notice',[[0,'No notice'],[30,'30 min'],[60,'1 hour'],[120,'2 hours'],[240,'4 hours'],[1440,'1 day']],r.notice))+
+  '</div><div class="os-f"><button class="ts-btn" onclick="JR.saveResPage()">Save</button></div></div>';}
+function saveResPage(){const g=id=>{const e=document.getElementById('rr-'+id);return e?e.value:'';};
+ const v={perDay:+g('perDay')||1,win:+g('win'),minP:+g('minP')||1,maxP:+g('maxP')||1,dur:+g('dur'),notice:+g('notice')};
+ if(v.minP>v.maxP){toast('Min party size is above the max');return;}
+ mut((j,x)=>{Object.assign(x.d.res,v);x.done['res.rules']=true;});toast('Booking rules saved.');render();}
 function resEdit(){const r=TS.get().d.res;S.ch={k:'resr',jr:1,vals:Object.assign({},r)};render();}
 function dlg(){const c=S.ch,V=c.vals,k=c.k,where=nm(outletNow());
  const f=(l,ctl,n)=>'<div class="ch-f"><div><b>'+l+'</b>'+(n?'<span>'+n+'</span>':'')+'</div>'+ctl+'</div>';
@@ -181,9 +189,9 @@ function faqDel(){const i=S.ch.i;mut((j,x)=>{x.d.faqs.splice(i,1);});S.ch=null;r
 /* the sidebar: what is left, one card for every journey that was started and not finished */
 function ordLeft(){const l=[menuDone(),svcDone(),taxDone(),payDone()];if(hasDel()&&!(H7()&&S.outlet==='all'))l.push(needArea().length===0);else if(H7()&&!H8()&&OUTLETS.some(o=>delOn(o.id)&&!O(o.id).area))l.push(false);return {done:l.filter(Boolean).length,total:l.length};}
 function lefts(){const o=[],s=TS.get();
- if(TS.sel('res')&&stF().res&&!TS.stat('res').complete){const x=TS.stat('res');o.push({k:'res',n:'Reservations',done:x.done,total:x.total});}
+ if(DB.mods.res&&TS.sel('res')&&stF().res&&!TS.stat('res').complete){const x=TS.stat('res');o.push({k:'res',n:'Reservations',done:x.done,total:x.total});}
  if(TS.sel('enq')&&stF().enq&&!TS.stat('enq').complete){const x=TS.stat('enq');o.push({k:'enq',n:'Review answers',done:x.done,total:x.total});}
- if(TS.sel('ord')&&J().started&&!anyLive()){const x=ordLeft();if(x.done<x.total)o.push({k:'ord',n:'Ordering',done:x.done,total:x.total});}
+ if(DB.mods.ord&&TS.sel('ord')&&J().started&&!anyLive()){const x=ordLeft();if(x.done<x.total)o.push({k:'ord',n:'Ordering',done:x.done,total:x.total});}
  return o;}
 function resume(k){S.rsOpen=false;if(k==='ord')go();else goSvc(k);}
 function railSetup(){const L=lefts();if(!L.length)return '';const left=L.reduce((a,x)=>a+x.total-x.done,0),dn=L.reduce((a,x)=>a+x.done,0),tt=L.reduce((a,x)=>a+x.total,0),pct=Math.round(dn/tt*100);
@@ -369,11 +377,6 @@ function osResetSvc(id){const v=jr(TS.get().d).def;if(!v){toast('Set it in All o
 function areaDetail(id){S.zoneOutlet=id;const m=DB.deliveryMode[id],z=DB.zones[id]||[],r=(DB.svc[id]||{}).rad||{};
  const line=(c,n,fee,min,eta)=>'<div class="zl"><span class="zl-s" style="background:'+c+'"></span><b>'+esc(n)+'</b><span>'+money(fee)+' fee · '+money(min)+' minimum · '+(eta||35)+' min</span></div>';
  return '<div class="scard zd"><div class="zd-h"><b>'+(m==='zones'?'Delivery zones':'Delivery radius')+'</b><span>'+(m==='zones'?'Each zone has its own fee, minimum and time. Callers outside every zone are offered pickup.':'One circle around the outlet. Switch to zones if fees change with distance.')+'</span></div><svg class="map" viewBox="0 0 600 380" role="img" aria-label="Delivery area map">'+drawMap()+'</svg>'+(m==='zones'?z.map(q=>line(q.c,q.n,q.fee,q.min,q.eta)).join(''):line('#4FC2B4','Within '+(r.mi||'—')+' mi',r.fee||0,r.min||0,r.eta))+'</div>';}
-function hoursCard(o){const hh=DB.oh[o]||(DB.oh[o]={set:false}),v=DB.svc[o]||{};
- const head='<div class="zd-h"><b>Ordering hours</b><span>When callers can order for pickup or delivery. They default to your opening hours.</span></div>';
- if(hh.set===false)return '<div class="scard zd">'+head+'<div class="os-r" style="border:0;padding:6px 0 0"><div><span>Not set yet</span></div><div class="os-c"><button class="ts-btn" onclick="setOh(\''+o+'\')">Use opening hours</button></div></div></div>';
- const row=(k,l)=>'<div class="os-r"><div><b>'+l+'</b></div><div class="os-c"><input class="inp sm oh-i" aria-label="'+l+' opens" value="'+esc(hh[k][0])+'" onchange="DB.oh[\''+o+'\'].'+k+'[0]=this.value"><span class="oh-to">to</span><input class="inp sm oh-i" aria-label="'+l+' closes" value="'+esc(hh[k][1])+'" onchange="DB.oh[\''+o+'\'].'+k+'[1]=this.value"></div></div>';
- return '<div class="scard zd">'+head+'<div class="os-seg"><button class="'+(hh.same?'on':'')+'" onclick="setOhSame(\''+o+'\',true)">Same as opening hours</button><button class="'+(!hh.same?'on':'')+'" onclick="setOhSame(\''+o+'\',false)">Different for pickup or delivery</button></div>'+(hh.same?'<p class="os-hint">'+OPEN[0]+' to '+OPEN[1]+'. Change opening hours and special dates in Outlet hours.</p>':(v.pick?row('pick','Pickup'):'')+(v.del?row('del','Delivery'):''))+'</div>';}
 function svcPage8(){const all=S.outlet==='all',multi=OUTLETS.length>1,own=!all&&multi&&DB.svc[S.outlet]&&DB.svc[S.outlet].own,hasDef=!!jr(TS.get().d).def;
  const head=sH('Pickup & delivery',all?'How customers get their order. Applies to every outlet that has not set its own.':(multi?'How customers get their order at '+esc(nm(S.outlet))+'. Changes here apply to '+esc(nm(S.outlet))+' only.':'How customers get their order.'),all?'all':'');
  const nx=SHARED.find(x=>x!=='svc'&&!osDone(x));
@@ -383,7 +386,6 @@ function svcPage8(){const all=S.outlet==='all',multi=OUTLETS.length>1,own=!all&&
   if(ow.length)h+='<div class="scard"><div class="os-r" style="border:0;padding:0 0 6px"><div><b>Outlets with their own settings</b><span>They keep these when you save above.</span></div></div>'+ow.map(o=>{const v=DB.svc[o.id];return '<div class="os-r"><div><b>'+esc(o.short)+'</b><span>'+(v.pick?'Pickup ready in '+v.prep+' min':'Pickup off')+' · '+(v.del?'Delivery within '+v.rad.mi+' mi, '+money(v.rad.fee)+' fee':'Delivery off')+'</span></div><div class="os-c"><button class="btn btn-line btn-sm" onclick="JR.osResetSvc(\''+o.id+'\')">Use all outlets</button></div></div>';}).join('')+'</div>';}
  if(!all&&delOn(S.outlet))h+='<div class="scard" id="os-area"><div class="os-r" style="border:0;padding:0"><div><b>Delivery area</b><span>'+(O(S.outlet).area?'Drawn. Callers outside it are offered pickup.':'Draw how far '+esc(nm(S.outlet))+' delivers. Callers outside it are offered pickup.')+'</span></div><div class="os-c">'+(O(S.outlet).area?'<span class="stk ok">Drawn</span>':'<span class="stk na">To do</span>')+'<button class="'+(O(S.outlet).area?'btn btn-line':'ts-btn')+'" onclick="JR.area(\''+S.outlet+'\')">'+(O(S.outlet).area?'Change area':'Draw area')+'</button></div></div></div>';
  if(H10()&&!all&&delOn(S.outlet)&&O(S.outlet).area)h+=areaDetail(S.outlet);
- if(H10()&&!all&&svcSet(S.outlet))h+=hoursCard(S.outlet);
  return h;}
 function taxPage8(){const all=S.outlet==='all',multi=OUTLETS.length>1;
  return sH('Taxes',all?'What is added to an order. Applies to the outlets you choose.':(multi?'What is added to an order at '+esc(nm(S.outlet))+'.':'What is added to an order.'),all?'all':'')+'<div class="scard">'+osTaxBody()+'</div>';}
@@ -464,4 +466,4 @@ function init(){
  const st=window.saveTaxW;window.saveTaxW=function(){const was=S.menu.drawer;st();if(was==='tax'&&S.menu.drawer!=='tax'&&S.sdlg&&!H6()){S.set='ord';chOpen('tax');}};
  const zs=window.zedSave;window.zedSave=function(){const o=S.zed&&S.zed.o;zs();if(o&&!S.zed){mut(j=>{ensure(j,o).area=true;});S.set=H8()?'ord-svc':'ord';S.sdlg=true;render();toast('Delivery area saved for '+nm(o)+'.');}};
  const zc=window.zedCancel;window.zedCancel=function(){zc();S.set=H8()?'ord-svc':'ord';S.sdlg=true;render();};}
-return {init,sync,osTogDel,osToPay,osResetSvc,osResetPay,osTaxOverride,osToggle,osTog,osSet,osPickO,osToAll,osSaveSvc,osTaxUse,osNoTax,osTaxOk,osConnect,osSavePay,menuStatus,lensSel,varPrice,statusCell,nextStep,menuNote,menuAll,lens,catSel,railSetup,resume,goSvc,faqOk,faqEdit,resEdit,dlg,saveRes,saveFaq,faqDel,canAdd,addOutlet,addClose,addCreate,anyLiveAny:()=>OUTLETS.some(o=>O(o.id).live),ordersPage,page,go,start,area,open,badge,confirmTax,confirmPay,bar:()=>{const e=document.getElementById('jrbar');if(e)e.remove();renderXfer();renderUnlock();},lockedList,lockedChip,unlockAsk,unlockNo,unlockGo,importBadge,importChecks,viewToggle,menuChips,menuGrid,xferGo,xferNo,xferOpen,navBadge};})();
+return {init,sync,saveResPage,osTogDel,osToPay,osResetSvc,osResetPay,osTaxOverride,osToggle,osTog,osSet,osPickO,osToAll,osSaveSvc,osTaxUse,osNoTax,osTaxOk,osConnect,osSavePay,menuStatus,lensSel,varPrice,statusCell,nextStep,menuNote,menuAll,lens,catSel,railSetup,resume,goSvc,faqOk,faqEdit,resEdit,dlg,saveRes,saveFaq,faqDel,canAdd,addOutlet,addClose,addCreate,anyLiveAny:()=>OUTLETS.some(o=>O(o.id).live),ordersPage,page,go,start,area,open,badge,confirmTax,confirmPay,bar:()=>{const e=document.getElementById('jrbar');if(e)e.remove();renderXfer();renderUnlock();},lockedList,lockedChip,unlockAsk,unlockNo,unlockGo,importBadge,importChecks,viewToggle,menuChips,menuGrid,xferGo,xferNo,xferOpen,navBadge};})();
