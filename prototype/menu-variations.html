@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tringg · Menu page, 3 variations</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--canvas:#F2F1ED;--panel:#fff;--sunken:#F5F4EF;--ink:#111;--ink-70:#3F3F3F;--ink-50:#6B6B6B;--ink-30:#A3A3A0;--ink-15:#CFCDC7;--border:#E6E4DE;--border-s:#D6D4CD;--mint:#4FC2B4;--mint-700:#1F6E62;--mint-50:#DDF2EE;--coral:#E26A6A;--coral-700:#A12E2E;--coral-50:#FBE3E1;--cream-700:#7A5213;--cream-50:#F8ECD7;--deco-cream:#EDD8AE;--r:20px;--ease:cubic-bezier(.2,.7,.2,1)}
+html{scrollbar-gutter:stable}body{font:14px/1.5 "Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--canvas);color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+::selection{background:var(--mint-50)}
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#e8e8e8;padding:12px 28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.top b{font-weight:600;color:#fff}.top .sw{display:flex;gap:4px;background:#1f1f1f;border-radius:12px;padding:4px}.top .sw button{border:0;background:none;color:#bbb;padding:7px 16px;border-radius:9px;font-weight:500;font-size:13.5px;transition:background .2s var(--ease),color .2s}.top .sw button.on{background:#fff;color:#111}
+.top small{color:#9a9a9a;font-size:12.5px}
+.why{max-width:1180px;margin:22px auto 0;padding:0 28px;display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:start}
+.why h2{font-size:20px;font-weight:600;letter-spacing:-.01em}.why p{color:var(--ink-70);margin-top:6px;max-width:62ch}.why ul{margin-top:10px;padding-left:18px;color:var(--ink-70)}.why li{margin:3px 0}
+.why .src{font-size:12.5px;color:var(--ink-50)}.why .src a{color:var(--mint-700)}
+.pg{max-width:1180px;margin:20px auto 80px;padding:0 28px}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}.hd h1{font-size:28px;font-weight:600;letter-spacing:-.015em}.hd p{color:var(--ink-50);font-size:13.5px}
+.tabs{display:flex;gap:6px;margin-bottom:18px}.tabs span{padding:7px 16px;border-radius:999px;background:#EAE9E4;font-weight:500;font-size:13.5px;color:var(--ink-70)}.tabs span.on{background:var(--ink);color:#fff}
+.btn{border:1.5px solid var(--border-s);background:var(--panel);border-radius:12px;padding:8px 16px;font-weight:500;font-size:13.5px;transition:background .2s var(--ease)}.btn:hover{background:var(--sunken)}.btn.dark{background:var(--mint);border-color:var(--mint);color:#06332d;font-weight:600}.btn.sm{padding:5px 12px;font-size:12.5px;border-radius:10px}.btn.ghost{border-color:transparent;background:none}
+.bar{display:flex;gap:10px;margin-bottom:12px}.bar input{flex:1;height:42px;border:1.5px solid var(--border);border-radius:14px;padding:0 16px;background:var(--panel)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.chips button{border:1.5px solid var(--border);background:var(--panel);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:500;color:var(--ink-70);transition:border-color .2s}.chips button i{font-style:normal;color:var(--ink-50);margin-left:7px;font-variant-numeric:tabular-nums}.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.chips button.on i{color:#cfcfcf}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.cat{display:flex;align-items:center;gap:10px;padding:13px 20px;background:var(--sunken);border-bottom:1px solid var(--border);font-weight:600;font-size:15px}.cat i{font-style:normal;color:var(--ink-50);font-weight:500;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}.v{background:#3F9A4C}.nv{background:#E26A6A}
+.stk{display:inline-flex;align-items:center;gap:5px;border-radius:999px;font-size:12px;font-weight:600;padding:2px 10px;white-space:nowrap}.stk.ok{background:var(--mint-50);color:var(--mint-700)}.stk.out{background:var(--coral-50);color:var(--coral-700)}.stk.na{background:#EEEDE8;color:var(--ink-50)}.stk.part{background:var(--cream-50);color:var(--cream-700)}
+.warn{font-size:12.5px;color:var(--cream-700);margin-top:2px}
+.tog{width:38px;height:22px;border-radius:999px;border:0;background:var(--ink-15);position:relative;flex:none;transition:background .2s var(--ease)}.tog::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}.tog.on{background:var(--ink)}.tog.on::after{transform:translateX(16px)}
+.num{font-variant-numeric:tabular-nums}.muted{color:var(--ink-50)}.link{border:0;background:none;color:var(--mint-700);font-weight:600;font-size:13px;padding:0}.link:hover{text-decoration:underline}
+.note{font-size:12.5px;color:var(--ink-50);margin-top:14px;max-width:80ch}
+/* A */
+.ar{display:grid;grid-template-columns:20px minmax(200px,1.6fr) 110px minmax(190px,1fr) 34px;gap:14px;align-items:center;padding:12px 20px;border-top:1px solid var(--border)}.cat+.ar,.cat+.aw .ar{border-top:0}
+.ar:hover{background:#FAF9F6}.ar .nm{font-weight:600}.vary{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--deco-cream);background:var(--cream-50);color:var(--cream-700);border-radius:999px;padding:3px 12px;font-weight:600;font-size:12.5px;transition:background .2s}.vary:hover{background:#f3e3c2}.vary svg{transition:transform .25s var(--ease)}.vary.open svg{transform:rotate(180deg)}
+.same{color:var(--ink-30);font-size:13px}
+.ao{background:#FBFAF7;border-top:1px dashed var(--border-s);padding:6px 20px 12px 54px;display:grid;gap:0;animation:in .28s var(--ease)}@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+.aor{display:grid;grid-template-columns:minmax(150px,1fr) 150px 160px 130px;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.aor:last-child{border:0}.aor b{font-weight:600}
+.pr{display:inline-flex;align-items:center;gap:6px}.pr input{width:84px;height:32px;border:1.5px solid var(--border-s);border-radius:9px;padding:0 10px;font-variant-numeric:tabular-nums;background:#fff}.pr.chg input{border-color:#D9A441;background:var(--cream-50)}
+.delta{font-size:12px;color:var(--cream-700);font-weight:600}
+/* B */
+.lens{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.lens button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1.5px solid var(--border);background:var(--panel);border-radius:16px;padding:10px 18px;min-width:150px;transition:border-color .2s var(--ease),background .2s}.lens button b{font-weight:600;font-size:14px}.lens button span{font-size:12.5px;color:var(--ink-50)}.lens button.on{background:var(--ink);border-color:var(--ink);color:#fff}.lens button.on span{color:#cfcfcf}.lens button:not(.on):hover{border-color:var(--ink-30)}
+.ctx{display:flex;align-items:center;gap:14px;background:var(--mint-50);border:1px solid #BFE3DC;border-radius:16px;padding:12px 18px;margin-bottom:16px;color:var(--mint-700)}.ctx.brand{background:#fff;border-color:var(--border);color:var(--ink-70)}.ctx b{color:var(--ink)}.ctx .r{margin-left:auto;display:flex;gap:8px}
+.br{display:grid;grid-template-columns:20px minmax(200px,1.5fr) minmax(170px,1fr) minmax(150px,.8fr) 110px;gap:14px;align-items:center;padding:12px 20px;border-top:1px solid var(--border)}.cat+.br{border-top:0}.br.dim{opacity:.55}.br .nm{font-weight:600}
+.own{font-size:12px;font-weight:600;color:var(--cream-700);background:var(--cream-50);border-radius:999px;padding:2px 10px;margin-left:8px;white-space:nowrap}
+.minis{display:flex;gap:4px}.mini{min-width:30px;height:22px;border-radius:7px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}.mini.ok{background:var(--mint-50);color:var(--mint-700)}.mini.dv{background:var(--cream-50);color:var(--cream-700)}.mini.out{background:var(--coral-50);color:var(--coral-700)}.mini.na{border:1.5px dashed var(--ink-15);color:var(--ink-30)}
+/* C */
+.mx{width:100%;border-collapse:separate;border-spacing:0}.mx th,.mx td{padding:10px 14px;text-align:left;border-top:1px solid var(--border);vertical-align:middle}.mx thead th{background:var(--sunken);border-top:0;font-size:12.5px;font-weight:600;color:var(--ink-70);position:sticky;top:0;z-index:3}.mx th .s{display:block;font-weight:500;color:var(--ink-50);font-size:12px}
+.mx td.n{min-width:220px}.mx td.n b{font-weight:600}.mx tr.ch td{background:var(--sunken);font-weight:600;font-size:14px;border-top:1px solid var(--border)}
+.cell{width:100%;min-width:104px;border:1.5px solid transparent;background:none;border-radius:10px;padding:6px 10px;text-align:left;display:flex;flex-direction:column;gap:1px;transition:border-color .15s,background .15s}.cell:hover{border-color:var(--border-s);background:#fff}.cell.sel{border-color:var(--ink);background:#fff}
+.cell .p{font-variant-numeric:tabular-nums;font-weight:600}.cell.inh .p{color:var(--ink-30);font-weight:500}.cell.ov{background:var(--cream-50)}.cell.ov .p{color:var(--cream-700)}.cell small{font-size:11.5px;color:var(--ink-50)}.cell.out small{color:var(--coral-700);font-weight:600}.cell.na .p{color:var(--ink-30)}
+.pop{position:fixed;z-index:30;width:270px;background:#fff;border:1px solid var(--border-s);border-radius:16px;box-shadow:0 18px 40px -14px rgba(17,17,17,.28);padding:16px;animation:in .2s var(--ease)}.pop h4{font-size:14px;font-weight:600}.pop .m{font-size:12.5px;color:var(--ink-50);margin-bottom:10px}.pop .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.pop .acts{display:flex;gap:8px;justify-content:space-between;margin-top:14px}
+.bulk{position:sticky;bottom:14px;margin:14px auto 0;max-width:640px;background:var(--ink);color:#fff;border-radius:16px;padding:10px 14px 10px 20px;display:none;align-items:center;gap:14px;box-shadow:0 18px 40px -14px rgba(17,17,17,.4)}.bulk.show{display:flex}.bulk .btn{background:#262626;border-color:#333;color:#fff}.bulk .btn.dark{background:var(--mint);color:#06332d;border-color:var(--mint)}
+@media(max-width:900px){.why{grid-template-columns:1fr}.ar,.br{grid-template-columns:20px 1fr}.ar>*:nth-child(n+3),.br>*:nth-child(n+3){grid-column:2}.aor{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="top"><b>Menu page · All outlets</b>
+<div class="sw" role="tablist" aria-label="Variation"><button class="on" data-v="A">A · Varies by outlet</button><button data-v="B">B · Outlet lens</button><button data-v="C">C · Outlet grid</button></div>
+<small>Same sample menu, 3 outlets. Click around, nothing is saved.</small></div>
+<div class="why" id="why"></div>
+<div class="pg" id="pg"></div>
+<div class="pop" id="pop" hidden></div>
+<script>
+const OUT=[{id:'wl',n:'West Loop',a:'WL'},{id:'wp',n:'Wicker Park',a:'WP'},{id:'nv',n:'Naperville',a:'NV'}];
+let M=[
+ {c:'Pizzas',n:'Margherita',t:'v',p:18,ov:{wp:{p:20}}},
+ {c:'Pizzas',n:'Pepperoni',t:'nv',p:20,ov:{nv:{out:1}}},
+ {c:'Pizzas',n:'Diavola',t:'nv',p:22,ov:{nv:{off:1}}},
+ {c:'Pizzas',n:'Quattro Formaggi',t:'v',p:21,ov:{}},
+ {c:'Pasta',n:'Rigatoni alla Vodka',t:'v',p:19,ov:{}},
+ {c:'Pasta',n:'Carbonara',t:'nv',p:20,ov:{wp:{p:22},nv:{p:21}}},
+ {c:'Pasta',n:'Lasagna',t:'nv',p:21,ov:{},issue:'No description'},
+ {c:'Salads',n:'Caesar',t:'nv',p:12,ov:{}},
+ {c:'Salads',n:'Arugula & Parmesan',t:'v',p:13,ov:{wl:{out:1}},issue:'No description'},
+ {c:'Desserts',n:'Tiramisu',t:'v',p:9,ov:{}},
+ {c:'Desserts',n:'Cannoli',t:'v',p:8,ov:{wp:{off:1}}}
+];
+const cats=[...new Set(M.map(i=>i.c))];
+const $=s=>document.querySelector(s),eff=(i,o)=>{const x=i.ov[o]||{};return {p:x.p??i.p,own:x.p!=null,out:!!x.out,off:!!x.off}};
+const dollars=n=>'$'+Number(n).toFixed(2);
+const chev='<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
+const nvar=i=>Object.keys(i.ov).length;
+const dotv=i=>`<span class="dot ${i.t}" title="${i.t==='v'?'Veg':'Non-veg'}"></span>`;
+const WHY={
+A:{h:'A · Varies by outlet',p:'One clean brand menu. An item shows a single price. Only items that differ at some outlet carry an amber "Varies at 2 outlets" tag, and opening it reveals the outlet rows inline, where you edit that outlet\'s price or availability.',
+ l:['Best for: scanning and fixing the exceptions, no new concepts to learn','Overrides are the exception, so the page stays calm when nothing differs','Trade-off: comparing one outlet across many items means opening rows one at a time'],
+ s:'Pattern from Square\'s <a href="https://squareup.com/help/us/en/article/8242-create-item-price-overrides-for-multiple-locations-in-square-dashboard" target="_blank" rel="noopener">"Varies by location" indicator</a> on items with price overrides.'},
+B:{h:'B · Outlet lens',p:'The page always shows one menu through one lens. "All outlets" edits the brand default. Pick an outlet and the same list shows what that outlet really sells and charges, with overridden items marked "Own price". Edits made in a lens apply to that outlet only.',
+ l:['Best for: managers who think one outlet at a time, and for checking what an outlet will tell callers','Matches the rule you already set for ordering and reservations: All = default, outlet = own setting','Trade-off: seeing differences across all outlets at once needs the small outlet markers in All'],
+ s:'Pattern from brand default plus store-level overrides in <a href="https://doc.toasttab.com/doc/platformguide/adminLocationSpecificPriceOverview.html" target="_blank" rel="noopener">Toast location-specific pricing</a> and Shift4 / HungerRush menu managers, where local changes are never overwritten by the central menu.'},
+C:{h:'C · Outlet grid',p:'Items down the side, one column per outlet. Each cell shows that outlet\'s price. Inherited prices are grey, overrides are amber, out of stock and not sold are labelled. Click any cell to edit just that outlet, or tick rows to change several at once.',
+ l:['Best for: comparing prices and availability across outlets in one glance, and bulk edits','The only variation where every outlet is visible for every item at once','Trade-off: gets wide with many outlets, so it needs outlet filtering past about 6 columns'],
+ s:'Pattern from the Toast menu manager\'s per-location columns and bulk price editing, and Square\'s multi-location override editor.'}
+};
+let V='A',F='all',LENS='all',OPN={},sel=new Set(),cell=null;
+function chipsA(){const all=M.length,vr=M.filter(i=>nvar(i)).length,out=M.filter(i=>Object.values(i.ov).some(x=>x.out)).length,at=M.filter(i=>i.issue).length;
+ const c=(k,l,n)=>`<button class="${F===k?'on':''}" onclick="F='${k}';render()">${l}<i>${n}</i></button>`;return `<div class="chips">${c('all','All items',all)}${c('vary','Varies by outlet',vr)}${c('out','Out of stock',out)}${c('attn','Needs attention',at)}</div>`}
+function fil(i){return F==='all'||(F==='vary'&&nvar(i))||(F==='out'&&Object.values(i.ov).some(x=>x.out))||(F==='attn'&&i.issue)}
+function head(chips){return `<div class="hd"><div><h1>Menu</h1><p>Brand menu · 3 outlets · Synced from Square 4 min ago</p></div><div style="display:flex;gap:8px"><button class="btn">Sync now</button><button class="btn dark">+ Add item</button></div></div><div class="tabs"><span class="on">Items</span><span>Modifiers</span><span>Availability</span><span>Sources</span></div><div class="bar"><input placeholder="Search items or spoken names…" aria-label="Search"><button class="btn">Filter</button></div>${chips||''}`}
+function vA(){let h=head(chipsA());
+ cats.forEach(c=>{const its=M.filter(i=>i.c===c&&fil(i));if(!its.length)return;h+=`<div class="card" style="margin-bottom:16px"><div class="cat">${c}<i>${its.length}</i></div>`+its.map(i=>{const k=nvar(i),o=OPN[i.n];
+  return `<div class="aw"><div class="ar"><span>${dotv(i)}</span><div><div class="nm">${i.n}</div>${i.issue?`<div class="warn">${i.issue}</div>`:''}</div><div class="num">${dollars(i.p)}</div><div>${k?`<button class="vary ${o?'open':''}" aria-expanded="${!!o}" onclick="OPN['${i.n}']=!OPN['${i.n}'];render()">Varies at ${k} outlet${k>1?'s':''}${chev}</button>`:'<span class="same">Same at every outlet</span>'}</div><button class="btn ghost sm" aria-label="Edit ${i.n}">Edit</button></div>`+(o?`<div class="ao">${OUT.map(x=>{const e=eff(i,x.id);return `<div class="aor"><b>${x.n}</b><span class="pr ${e.own?'chg':''}"><input value="${e.p}" aria-label="${i.n} price at ${x.n}" ${e.off?'disabled':''}>${e.own?`<span class="delta">${e.p>i.p?'+':''}${dollars(e.p-i.p)}</span>`:''}</span><span style="display:flex;align-items:center;gap:8px"><button class="tog ${e.off?'':'on'}" aria-label="Sold at ${x.n}"></button><span class="muted" style="font-size:13px">${e.off?'Not sold':e.out?'Out of stock':'Selling'}</span></span><span>${e.own?'<button class="link">Use brand price</button>':e.out?'<span class="stk out">Out of stock</span>':''}</span></div>`}).join('')}</div>`:'')+`</div>`}).join('')+`</div>`});
+ return h+`<p class="note">Items that look the same everywhere stay one line. The amber tag is the only extra thing on the page.</p>`}
+function vB(){const ov=o=>M.filter(i=>i.ov[o]).length;
+ let h=head('')+`<div class="lens" role="tablist">`+`<button class="${LENS==='all'?'on':''}" onclick="LENS='all';render()"><b>All outlets</b><span>Brand menu · ${M.filter(i=>nvar(i)).length} items differ</span></button>`+OUT.map(o=>`<button class="${LENS===o.id?'on':''}" onclick="LENS='${o.id}';render()"><b>${o.n}</b><span>${ov(o.id)?ov(o.id)+' own setting'+(ov(o.id)>1?'s':''):'Same as brand'}</span></button>`).join('')+`</div>`;
+ const O=OUT.find(x=>x.id===LENS);
+ h+=O?`<div class="ctx"><span>●</span><div><b>You are viewing ${O.n}.</b> Prices and stock you change here apply to ${O.n} only. Everything else follows the brand menu.</div><div class="r"><button class="btn sm">Reset ${O.n} to brand</button></div></div>`:`<div class="ctx brand"><div><b>Brand menu.</b> Changes here apply to every outlet that has not set its own. Small badges show where an outlet differs.</div></div>`;
+ cats.forEach(c=>{const its=M.filter(i=>i.c===c);h+=`<div class="card" style="margin-bottom:16px"><div class="cat">${c}<i>${its.length}</i></div>`+its.map(i=>{
+  if(!O){return `<div class="br"><span>${dotv(i)}</span><div><div class="nm">${i.n}</div>${i.issue?`<div class="warn">${i.issue}</div>`:''}</div><div class="num">${dollars(i.p)}</div><div class="minis">${OUT.map(x=>{const e=eff(i,x.id);return `<span class="mini ${e.off?'na':e.out?'out':e.own?'dv':'ok'}" title="${x.n}: ${e.off?'Not sold':e.out?'Out of stock':e.own?'Own price '+dollars(e.p):'Same as brand'}">${x.a}</span>`}).join('')}</div><button class="btn ghost sm">Edit</button></div>`}
+  const e=eff(i,O.id);return `<div class="br ${e.off?'dim':''}"><span>${dotv(i)}</span><div><div class="nm">${i.n}${e.own?'<span class="own">Own price</span>':''}</div>${i.issue?`<div class="warn">${i.issue}</div>`:''}</div><div class="num">${e.off?'<span class="muted">Not sold here</span>':dollars(e.p)+(e.own?` <span class="muted" style="font-size:12.5px">brand ${dollars(i.p)}</span>`:'')}</div><div style="display:flex;align-items:center;gap:8px"><button class="tog ${e.off?'':'on'}" aria-label="Sold here"></button><span class="muted" style="font-size:13px">${e.off?'Add to this outlet':e.out?'Out of stock':'Selling'}</span></div><span>${e.own?'<button class="link">Use brand price</button>':e.off?'':'<button class="btn ghost sm">Set price</button>'}</span></div>`}).join('')+`</div>`});
+ return h}
+function vC(){let h=head(chipsA());
+ h+=`<div class="card"><table class="mx"><thead><tr><th style="width:28px"></th><th>Item</th><th>Brand price</th>${OUT.map(o=>`<th>${o.n}<span class="s">${M.filter(i=>i.ov[o.id]).length} own</span></th>`).join('')}</tr></thead><tbody>`;
+ cats.forEach(c=>{const its=M.filter(i=>i.c===c&&fil(i));if(!its.length)return;h+=`<tr class="ch"><td colspan="${3+OUT.length}">${c}</td></tr>`+its.map(i=>`<tr><td><input type="checkbox" aria-label="Select ${i.n}" ${sel.has(i.n)?'checked':''} onchange="tg('${i.n}')"></td><td class="n"><div style="display:flex;align-items:center;gap:8px">${dotv(i)}<b>${i.n}</b></div>${i.issue?`<div class="warn" style="margin-left:17px">${i.issue}</div>`:''}</td><td class="num">${dollars(i.p)}</td>${OUT.map(o=>{const e=eff(i,o.id),k=e.off?'na':e.out?'out':e.own?'ov':'inh';return `<td><button class="cell ${k} ${cell&&cell.i===i.n&&cell.o===o.id?'sel':''}" onclick="pick(event,'${i.n}','${o.id}')"><span class="p">${e.off?'—':dollars(e.p)}</span><small>${e.off?'Not sold':e.out?'Out of stock':e.own?'Own price':'Brand price'}</small></button></td>`}).join('')}</tr>`).join('')});
+ return h+`</tbody></table></div><div class="bulk ${sel.size?'show':''}"><b>${sel.size} selected</b><span style="margin-left:auto"></span><button class="btn">Change price at…</button><button class="btn">Mark out of stock at…</button><button class="btn dark" onclick="sel.clear();render()">Done</button></div><p class="note">Grey = inherits the brand price. Amber = this outlet charges something different. Click a cell to edit that outlet only.</p>`}
+function tg(n){sel.has(n)?sel.delete(n):sel.add(n);render()}
+function pick(ev,n,o){const i=M.find(x=>x.n===n),O=OUT.find(x=>x.id===o),e=eff(i,o);const r=ev.currentTarget.getBoundingClientRect();cell={i:n,o};render();
+ const p=$('#pop');p.hidden=false;p.innerHTML=`<h4>${n} at ${O.n}</h4><div class="m">Brand price ${dollars(i.p)}. Changes here apply to ${O.n} only.</div><div class="row"><label for="pp">Price</label><span class="pr ${e.own?'chg':''}"><input id="pp" value="${e.p}"></span></div><div class="row"><label>Sold here</label><button class="tog ${e.off?'':'on'}" onclick="this.classList.toggle('on')" aria-label="Sold here"></button></div><div class="row"><label>In stock</label><button class="tog ${e.out?'':'on'}" onclick="this.classList.toggle('on')" aria-label="In stock"></button></div><div class="acts"><button class="link" ${e.own?'':'disabled style="opacity:.4"'}>Use brand price</button><button class="btn dark sm" onclick="closePop()">Save for ${O.n}</button></div>`;
+ p.style.top=Math.min(r.bottom+6,innerHeight-300)+'px';p.style.left=Math.min(r.left,innerWidth-290)+'px'}
+function closePop(){$('#pop').hidden=true;cell=null;render()}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pop').hidden)closePop()});
+addEventListener('mousedown',e=>{const p=$('#pop');if(!p.hidden&&!p.contains(e.target)&&!e.target.closest('.cell'))closePop()});
+function render(){const w=WHY[V];$('#why').innerHTML=`<div><h2>${w.h}</h2><p>${w.p}</p><p class="src" style="margin-top:8px">${w.s}</p></div><ul>${w.l.map(x=>`<li>${x}</li>`).join('')}</ul>`;$('#pg').innerHTML=V==='A'?vA():V==='B'?vB():vC();if(V!=='C'){$('#pop').hidden=true}document.querySelectorAll('.sw button').forEach(b=>b.classList.toggle('on',b.dataset.v===V))}
+document.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{V=b.dataset.v;F='all';render()});
+render();
+</script></body></html>
