@@ -1,0 +1,55 @@
+/* Tringg design system (tringg.ai, 2 Dec 2026): black type on white, one cyan, warm pastel tags, pill buttons with a 1.5px ink outline, flat surfaces. */
+body.h10{
+ --cyan:#36d6d6;--deep-teal:#0a2e2e;--pink:#ffa6a6;--sky:#abd7ff;--peach:#ffc48e;
+ --canvas:#f2f2f2;--panel:#fff;--sunken:#f5f5f5;--sel:#ececec;--chip:#e9e9e9;
+ --ink:#000;--ink-80:#222;--ink-70:#333;--ink-50:#666;--ink-30:#999;--ink-15:#d4d4d4;
+ --border:#ebebeb;--border-s:#d9d9d9;
+ --mint-500:#36d6d6;--mint-700:#0a2e2e;--mint-50:#d6f6f6;--deco-mint:#bdf0f0;
+ --coral-500:#ffa6a6;--coral-700:#7a1f1f;--coral-50:#ffe3e3;--deco-coral:#ffa6a6;
+ --sage-500:#36d6d6;--sage-700:#0a2e2e;--sage-50:#d6f6f6;
+ --cream-500:#ffc48e;--cream-700:#5c3300;--cream-50:#ffead2;--deco-cream:#ffc48e;
+ --dust-500:#abd7ff;--dust-700:#12406b;--dust-50:#e3f1ff;
+ --rail:#000;--rail-2:#111;--rail-act:#222;--rail-line:#1b1b1b;--rail-tx:#bdbdbd;
+ --e1:none;--e2:0 8px 24px rgba(0,0,0,.12);--e3:0px -12px 40px rgba(0,0,0,.18);
+ --r-card:12px;--r-row:8px;--r-btn:100px;--r-pill:100px;
+ --tk-ink:#000;--tk-mint:#36d6d6;--tk-mint-d:#0a2e2e;--tk-mint-50:#d6f6f6;
+}
+/* Flat surfaces: colour blocks, not shadows */
+.h10 .card,.h10 .scard{box-shadow:none;border-color:transparent}
+.h10 .sd,.h10 .ch{border-radius:16px}
+/* Type */
+.h10 .h1-lg,.h10 .row-h .h1,.h10 .spage-h .h1-lg{font-weight:600;letter-spacing:-.72px}
+.h10 .h2,.h10 .h3{font-weight:600}
+/* Buttons: pills with a 1.5px ink outline. Primary = cyan. */
+.h10 .btn,.h10 .ts-btn{border-radius:100px;font-weight:700;letter-spacing:-.14px;border-width:1.5px;box-shadow:none}
+.h10 .btn-dark,.h10 .ts-btn,.h10 .btn-dark:hover:not(:disabled),.h10 .ts-btn:hover:not(:disabled),.h10 .btn-dark:active:not(:disabled),.h10 .ts-btn:active:not(:disabled){background:#36d6d6;color:#000;border:1.5px solid #000;box-shadow:none;transform:none;text-shadow:none}
+.h10 .btn-dark:hover:not(:disabled),.h10 .ts-btn:hover:not(:disabled){background:#2fc6c6}
+.h10 .btn-dark:active:not(:disabled),.h10 .ts-btn:active:not(:disabled){background:#27b5b5}
+.h10 .btn-dark:disabled,.h10 .ts-btn:disabled{background:#ececec;border-color:#d4d4d4;color:#999}
+.h10 .btn-line,.h10 .btn-soft,.h10 .ts-btn.line{background:transparent;color:#000;border:1.5px solid #000;border-radius:100px;font-weight:700}
+.h10 .btn-line:hover:not(:disabled),.h10 .btn-soft:hover:not(:disabled),.h10 .ts-btn.line:hover:not(:disabled){background:rgba(0,0,0,.06);box-shadow:none;transform:none}
+.h10 .btn-ghost{border-radius:100px;font-weight:600}
+.h10 .btn:focus-visible,.h10 .ts-btn:focus-visible{outline:2px solid #000;outline-offset:3px}
+.h10 .btn.sm,.h10 .btn-sm,.h10 .ts-btn.sm{height:36px;padding:0 16px;font-size:13px}
+/* Tags and status chips: pastel fills, ink text */
+.h10 .pill,.h10 .stk{font-weight:600;letter-spacing:.1px;color:#000}
+.h10 .stk.ok,.h10 .pill.p-green,.h10 .pill.p-mint{background:#36d6d6;color:#000}
+.h10 .stk.ok::before{display:none}
+.h10 .stk.out,.h10 .pill.p-coral,.h10 .pill.p-red{background:#ffa6a6;color:#000}
+.h10 .stk.part,.h10 .pill.p-amber{background:#ffc48e;color:#000}
+.h10 .pill.p-dust,.h10 .pill.p-sky{background:#abd7ff;color:#000}
+.h10 .stk.na,.h10 .pill.p-grey{background:#f2f2f2;color:#666}
+/* Controls */
+.h10 .tog.on{background:#36d6d6;box-shadow:inset 0 0 0 1.5px #000}.h10 .tog.on::after{background:#000}
+.h10 .inp,.h10 .lsearch,.h10 .os-num,.h10 select.lens-sel{border-radius:8px}
+.h10 .mv-chips button,.h10 .mv-seg,.h10 .os-seg{border-radius:100px}
+.h10 .mv-chips button{border:1.5px solid #000;font-weight:600}.h10 .mv-chips button.on{background:#000;color:#fff}
+.h10 ::selection{background:#d6f6f6}
+/* Table rows read like the site's comparison rows */
+.h10 .mtbl thead th{color:#666}
+.h10 .mtbl tbody tr:hover{background:#f5f5f5}
+/* Side rail */
+.h10 .rail,.h10 .sidebar{background:#000}
+
+/* quieter status in dense tables */
+.h10 .mtbl .stk.ok{background:#d6f6f6;color:#0a2e2e}

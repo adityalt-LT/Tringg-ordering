@@ -311,6 +311,8 @@ const chip=()=>''')
         t = t.replace('</body>', '<script>' + CTX_JS + '</script></body>') if '</body>' in t else t + '<script>' + CTX_JS + '</script>'
     if jr == '7':
         t = t.replace('</body>', '<script>' + NEWO_JS + '</script></body>')
+    if jr in ('8', '9'):
+        t = t.replace('</body>', '<style>' + (here / 'setup' / 'tringg-ds.css').read_text(encoding='utf-8') + '</style><script>document.body.classList.add("h10")</script></body>')
     return t
 
 
@@ -553,6 +555,7 @@ SET.phone0=SET.phone;SET.phone=()=>(window.TS_FLOW&&S.outlet!=='all')?TS.phonePa
 '''
 JR_JS = (here / 'setup' / 'journey.js').read_text(encoding='utf-8')
 JR_CSS = (here / 'setup' / 'journey.css').read_text(encoding='utf-8')
+JR_CSS += (here / 'setup' / 'tringg-ds.css').read_text(encoding='utf-8')
 AA_JS = r'''
 
 function psTiles(o,v,mode,z,pauseCtl){const r=v.rad||{};
