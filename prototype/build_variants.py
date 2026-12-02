@@ -510,7 +510,7 @@ function ovEnhance(){document.querySelectorAll('#view .ov-grid .card:not(.agent)
             t = must(t, "notype:i=>i.type==='none'};", "notype:i=>i.type==='none',nodesc:i=>!i.desc,noprice:i=>!soldAt(i).length};")
             t = must(t, "notype:'Veg / non-veg not set'};", "notype:'Veg / non-veg not set',nodesc:'Missing description',noprice:'No price'};")
             t = must(t, "<div class=\"h3\">${searching?list.length+' matching item'+(list.length===1?'':'s'):esc(catName(S.menu.cat))}</div>", "<div class=\"h3\">${searching?list.length+' matching item'+(list.length===1?'':'s'):esc(catName(S.menu.cat))}${F!=='all'?`<button class=\"u-link mhead-clear\" onclick=\"S.menu.f='all';render()\">Clear filter</button>`:''}</div>")
-            t = must(t, "'Brand menu · '+OUTLETS.length+' outlets'", "'Brand menu · '+OUTLETS.length+(OUTLETS.length===1?' outlet':' outlets')+(DB.menuSource&&!/^Built/.test(DB.menuSource)&&DB.menuState!=='none'?' · Synced '+(DB.lastSync||'4 min ago'):'')")
+            t = must(t, "'Brand menu · '+OUTLETS.length+' outlets'", "'Brand menu · '+OUTLETS.length+(OUTLETS.length===1?' outlet':' outlets')+(DB.menuSource&&!/^Built/.test(DB.menuSource)&&DB.menuState!=='none'&&window.TS_JOURNEY!=='a'?' · Synced '+(DB.lastSync||'4 min ago'):'')")
             t = must(t, "${isBrand()&&DB.menuSource&&!/^Built/.test(DB.menuSource)&&DB.menuState!=='none'?`<div class=\"xs muted\" style=\"text-align:right;margin:-10px 4px 0\">Last synced ${esc(DB.lastSync||'4 min ago')} from ${esc(DB.menuSource)}</div>`:''}", "")
             t = must(t, "if(n===N)return 'All '+N+' outlets';", "if(n===N)return N===1?'1 outlet':'All '+N+' outlets';")
             t = must(t, "grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start", "grid-template-columns:216px minmax(0,1fr);gap:16px;align-items:start")
@@ -524,9 +524,9 @@ function ovEnhance(){document.querySelectorAll('#view .ov-grid .card:not(.agent)
             t = must(t, "  h+='<nav class=\"rail-nav\" aria-label=\"Main\">'", "  h+=window.JR&&JR.lockedChip?JR.lockedChip():'';\n  h+='<nav class=\"rail-nav\" aria-label=\"Main\">'")
             t = must(t, "${brand?`<div class=\"r\"><button class=\"btn btn-dark\" onclick=\"openItem()\">${I.plus} Add item</button></div>`:''}</div>`;", "<div class=\"r\">${JR.viewToggle()}${brand?`<button class=\"btn btn-dark\" onclick=\"openItem()\">${I.plus} Add item</button>`:''}</div></div>`;")
             t = must(t, "h+=`${fbar}${brand?JR.lens(pool.length):''}\n", "h+=`${fbar}${JR.menuChips(pool,F,fl,draft)}${brand?JR.lens(pool.length):''}\n")
-            t = must(t, "const list=pool.filter(i=>(searching||i.cat===S.menu.cat)&&", "const SPL=S.menu.view==='split'||S.menu.view==='board'||(!S.menu.view&&(window.TS_JOURNEY==='9'||window.TS_JOURNEY==='a')),list=pool.filter(i=>(searching||SPL||i.cat===S.menu.cat)&&")
+            t = must(t, "const list=pool.filter(i=>(searching||i.cat===S.menu.cat)&&", "const SPL=S.menu.view==='split'||S.menu.view==='board'||(!S.menu.view&&window.TS_JOURNEY==='9'),list=pool.filter(i=>(searching||SPL||i.cat===S.menu.cat)&&")
             t = must(t, "<div class=\"mgrid\" style=\"display:grid;grid-template-columns:216px minmax(0,1fr)", "<div class=\"mgrid${SPL?' mg-split':''}\" style=\"display:grid;grid-template-columns:216px minmax(0,1fr)")
-            t = must(t, "  else h+=`<div class=\"tblw\"><table class=\"tbl mtbl\">", "  else if(S.menu.view==='board'||(!S.menu.view&&window.TS_JOURNEY==='a'))h+=JR.menuBoard(list,brand,o,sel);\n  else if(S.menu.view==='split'||(!S.menu.view&&window.TS_JOURNEY==='9'))h+=JR.menuSplit(list,brand,o,sel);\n  else if(S.menu.view==='grid')h+=JR.menuGrid(list,brand,o,sel);\n  else h+=`<div class=\"tblw\"><table class=\"tbl mtbl\">")
+            t = must(t, "  else h+=`<div class=\"tblw\"><table class=\"tbl mtbl\">", "  else if(window.TS_JOURNEY==='a')h+=JR.menuSimple(list,brand,o,sel);\n  else if(S.menu.view==='board')h+=JR.menuBoard(list,brand,o,sel);\n  else if(S.menu.view==='split'||(!S.menu.view&&window.TS_JOURNEY==='9'))h+=JR.menuSplit(list,brand,o,sel);\n  else if(S.menu.view==='grid')h+=JR.menuGrid(list,brand,o,sel);\n  else h+=`<div class=\"tblw\"><table class=\"tbl mtbl\">")
             t = must(t, "${draft?draftBanner():''}", "${draft?JR.importBadge()+draftBanner():''}")
             t = must(t, "const body={items:mItems,mods:mMods,hours:mHours,avail:mAvail,tax:mTax,sources:mSources}[S.menu.tab]();", "const body=({items:mItems,mods:mMods,hours:mHours,avail:mAvail,tax:mTax,sources:mSources}[S.menu.tab])()+(S.menu.tab==='sources'?JR.importChecks().replace('__DOCURL__','https://claude.ai/artifact/DXbPw6Vnj58i8H3wUjfj6n'):'');")
             t = must(t, '</style>', MENU_CSS + '</style>')
@@ -608,7 +608,7 @@ VARIANTS = {'C1': ('C', '1', 'C1 · Welcome header', 'proto-c1-welcome-header.ht
             'H9': ('C', '1', 'H9 · New outlet runs onboarding with voice', 'proto-h9-new-outlet-voice.html', '', '1', '2', 'Questions & answers', '1', '7', '1'),
             'H10': ('C', '1', 'H10 · All outlets added locked, outlet-level delivery, import checks', 'proto-h10-locked-outlets.html', '', '1', '2', 'Questions & answers', '1', '8', '1'),
             'H11': ('C', '1', 'H11 · Menu by outlet (split view)', 'proto-h11-menu-by-outlet.html', '', '1', '2', 'Questions & answers', '1', '9', '1'),
-            'H12': ('C', '1', 'H12 · Menu board across outlets', 'proto-h12-menu-board.html', '', '1', '2', 'Questions & answers', '1', 'a', '1'),
+            'H12': ('C', '1', 'H12 · Simplified menu table', 'proto-h12-menu-table.html', '', '1', '2', 'Questions & answers', '1', 'a', '1'),
             'E2B': ('C', '3', 'E2b · Settings dialogs: outlet grid', 'proto-e2b-settings-grid.html', 'golive', '2')}
 
 
