@@ -225,7 +225,7 @@ const ordBasics=()=>{const q=TS.get().d.svc;if(!q.ob)setTimeout(()=>TS.set(x=>{x
  <div class="tg"><div><b>Delivery</b>${q.del?`<span class="oi" style="flex-wrap:wrap">Within <input class="in" type="number" min="0.5" step="0.5" value="${q.mi}" aria-label="Delivery distance in miles" onchange="TS.set(x=>{x.d.svc.mi=Math.max(.5,+this.value||3)})"/> mi · fee $<input class="in" type="number" min="0" step="0.5" value="${q.fee}" aria-label="Delivery fee" onchange="TS.set(x=>{x.d.svc.fee=Math.max(0,+this.value||0)})"/> · minimum $<input class="in" type="number" min="0" value="${q.min}" aria-label="Minimum order" onchange="TS.set(x=>{x.d.svc.min=Math.max(0,+this.value||0)})"/></span>`:`<span>Off. Callers are offered pickup.</span>`}</div><button class="sw" role="switch" aria-checked="${!!q.del}" aria-label="Delivery" onclick="TS.set(x=>{x.d.svc.del=!x.d.svc.del})"></button></div></div>
  <p class="hint" style="margin:10px 0 6px">You will add your menu, taxes and payments next, in Settings › Ordering.</p></div></div>`};
 VIEWS.services=()=>({body:`<div class="body fade">${head(`What should ${esc(agentName())} do?`)}
- <div class="ts-stk">${TS.variant==='A'?TS.list({toggle:true,go:false}):TS.pick()}</div>${/^[456789a]$/.test(window.TS_JOURNEY)&&TS.sel('ord')?(window.NEWO?ordCopied():ordBasics()):''}</div>`,
+ <div class="ts-stk">${TS.variant==='A'?TS.list({toggle:true,go:false}):TS.pick()}</div>${/^[456789]$/.test(window.TS_JOURNEY)&&TS.sel('ord')?(window.NEWO?ordCopied():ordBasics()):''}</div>`,
  foot:footer({next:'__SVCNEXT__'})});
 /* 05 · go live */
 function openDash(){try{parent.postMessage({tringg:'handoff'},'*')}catch(e){}}
@@ -329,7 +329,7 @@ OVERVIEW_FRESH = r'''function vOverviewFresh(){const mo=DB.mods,G=h=>`<div class
 
 BOOT = r'''/* setup prototypes: one location, empty to start, driven by the shared setup state */
 (function(){
- const PRIMARY='wl';const FRESH_OUT=/^[3456789a]$/.test(window.TS_JOURNEY)?['wl']:['wl','wp','nv'];ROLE_OUT.owner=FRESH_OUT;SC.wl=.4;let FULL=false;let CUR=PRIMARY;const SNAP={};
+ const PRIMARY='wl';const FRESH_OUT=/^[3456789]$/.test(window.TS_JOURNEY)?['wl']:['wl','wp','nv'];ROLE_OUT.owner=FRESH_OUT;SC.wl=.4;let FULL=false;let CUR=PRIMARY;const SNAP={};
  const hasSvc=st=>Object.keys(st.done||{}).some(k=>/^(res|ord)\\./.test(k)&&st.done[k]);
  TS.outletSet=id=>FULL||(id===CUR?hasSvc(TS.get()):!!SNAP[id]&&hasSvc(SNAP[id]));TS.isFull=()=>FULL;
  TS.beforeOutlet=to=>{if(FULL||to==='all'||to===CUR)return;SNAP[CUR]=JSON.parse(JSON.stringify(TS.get()));const cur=TS.get(),n=SNAP[to]||(()=>{const f=TS.blank();f.d.agent=JSON.parse(JSON.stringify(cur.d.agent));f.d.brand=cur.d.brand;f.d.faqs=JSON.parse(JSON.stringify(cur.d.faqs));f.d.outlet={name:cur.d.outlet?cur.d.outlet.name:cur.d.brand,area:ON(to).short};f.sub=cur.sub;f.trial=cur.trial;if(cur.sub)f.done['go.sub']=true;return f;})();CUR=to;S.setupCollapsed=false;TS.swap(n);};
@@ -483,11 +483,11 @@ function ovEnhance(){document.querySelectorAll('#view .ov-grid .card:not(.agent)
         t = must(t, '</style>', JR_CSS + '</style>')
         t = must(t, "if(one&&v.set===false)return h+", "if(!window.TS_JOURNEY&&one&&v.set===false)return h+")
         t = must(t, "const more=['acc','pre','lg']", "window.ORD_P=P;const more=['acc','pre','lg']")
-        if jr in ('3', '4', '5', '6', '7', '8', '9', 'a'):
-            t = must(t, "${OUTLETS.length>1?`<button class=\"odi ${S.outlet==='all'?'on':''}\" onclick=\"pickOutlet('all')\">", "${(OUTLETS.length>1||/^[3456789a]$/.test(window.TS_JOURNEY))?`<button class=\"odi ${S.outlet==='all'?'on':''}\" onclick=\"pickOutlet('all')\">")
+        if jr in ('3', '4', '5', '6', '7', '8', '9'):
+            t = must(t, "${OUTLETS.length>1?`<button class=\"odi ${S.outlet==='all'?'on':''}\" onclick=\"pickOutlet('all')\">", "${(OUTLETS.length>1||/^[3456789]$/.test(window.TS_JOURNEY))?`<button class=\"odi ${S.outlet==='all'?'on':''}\" onclick=\"pickOutlet('all')\">")
             t = must(t, "const isBrand=()=>S.outlet==='all';", "const isBrand=()=>S.outlet==='all'||OUTLETS.length===1;")
             t = must(t, "${TS.outletSet(x.id)?'':'<span class=\"odd-new\">Set up</span>'}</button>`).join('')).join('')}</div>`;", "${TS.outletSet(x.id)?'':'<span class=\"odd-new\">Set up</span>'}</button>`).join('')).join('')}${window.JR&&JR.lockedList?JR.lockedList():''}${window.JR&&JR.canAdd()?'<button class=\"odi odi-add\" onclick=\"JR.addOutlet()\">+ Add new outlet</button>':''}</div>`;")
-        if jr in ('4', '5', '6', '7', '8', '9', 'a'):
+        if jr in ('4', '5', '6', '7', '8', '9'):
             t = must(t, "{id:'dr',n:'Drinks',d:'',type:'veg',parent:''}],", "{id:'dr',n:'Drinks',d:'',type:'veg',parent:''}," + menu_extra.CATS + "],")
             t = must(t, "pg:[{outs:OIDS().filter(x=>!['ev','hp'].includes(x)),ch:'p',p:[7]}]})],\n groups:[", "pg:[{outs:OIDS().filter(x=>!['ev','hp'].includes(x)),ch:'p',p:[7]}]})," + menu_extra.ITEMS + "],\n groups:[")
             t = must(t, "opt('o63','Balsamic',0)]}],", "opt('o63','Balsamic',0)]}," + menu_extra.GROUPS + "],")
@@ -524,16 +524,16 @@ function ovEnhance(){document.querySelectorAll('#view .ov-grid .card:not(.agent)
             t = must(t, "  h+='<nav class=\"rail-nav\" aria-label=\"Main\">'", "  h+=window.JR&&JR.lockedChip?JR.lockedChip():'';\n  h+='<nav class=\"rail-nav\" aria-label=\"Main\">'")
             t = must(t, "${brand?`<div class=\"r\"><button class=\"btn btn-dark\" onclick=\"openItem()\">${I.plus} Add item</button></div>`:''}</div>`;", "<div class=\"r\">${JR.viewToggle()}${brand?`<button class=\"btn btn-dark\" onclick=\"openItem()\">${I.plus} Add item</button>`:''}</div></div>`;")
             t = must(t, "h+=`${fbar}${brand?JR.lens(pool.length):''}\n", "h+=`${fbar}${JR.menuChips(pool,F,fl,draft)}${brand?JR.lens(pool.length):''}\n")
-            t = must(t, "const list=pool.filter(i=>(searching||i.cat===S.menu.cat)&&", "const SPL=S.menu.view==='split'||S.menu.view==='board'||(!S.menu.view&&(window.TS_JOURNEY==='9'||window.TS_JOURNEY==='a')),list=pool.filter(i=>(searching||SPL||i.cat===S.menu.cat)&&")
+            t = must(t, "const list=pool.filter(i=>(searching||i.cat===S.menu.cat)&&", "const SPL=S.menu.view==='split'||(!S.menu.view&&window.TS_JOURNEY==='9'),list=pool.filter(i=>(searching||SPL||i.cat===S.menu.cat)&&")
             t = must(t, "<div class=\"mgrid\" style=\"display:grid;grid-template-columns:216px minmax(0,1fr)", "<div class=\"mgrid${SPL?' mg-split':''}\" style=\"display:grid;grid-template-columns:216px minmax(0,1fr)")
-            t = must(t, "  else h+=`<div class=\"tblw\"><table class=\"tbl mtbl\">", "  else if(S.menu.view==='board'||(!S.menu.view&&window.TS_JOURNEY==='a'))h+=JR.menuBoard(list,brand,o,sel);\n  else if(S.menu.view==='split'||(!S.menu.view&&window.TS_JOURNEY==='9'))h+=JR.menuSplit(list,brand,o,sel);\n  else if(S.menu.view==='grid')h+=JR.menuGrid(list,brand,o,sel);\n  else h+=`<div class=\"tblw\"><table class=\"tbl mtbl\">")
+            t = must(t, "  else h+=`<div class=\"tblw\"><table class=\"tbl mtbl\">", "  else if(S.menu.view==='split'||(!S.menu.view&&window.TS_JOURNEY==='9'))h+=JR.menuSplit(list,brand,o,sel);\n  else if(S.menu.view==='grid')h+=JR.menuGrid(list,brand,o,sel);\n  else h+=`<div class=\"tblw\"><table class=\"tbl mtbl\">")
             t = must(t, "${draft?draftBanner():''}", "${draft?JR.importBadge()+draftBanner():''}")
             t = must(t, "const body={items:mItems,mods:mMods,hours:mHours,avail:mAvail,tax:mTax,sources:mSources}[S.menu.tab]();", "const body=({items:mItems,mods:mMods,hours:mHours,avail:mAvail,tax:mTax,sources:mSources}[S.menu.tab])()+(S.menu.tab==='sources'?JR.importChecks().replace('__DOCURL__','https://claude.ai/artifact/DXbPw6Vnj58i8H3wUjfj6n'):'');")
             t = must(t, '</style>', MENU_CSS + '</style>')
             t = must(t, "function renderChk(){if(TS.variant==='C'", "function renderChk(){if(window.JR)return JR.railSetup();if(TS.variant==='C'")
         t = must(t, "function render(){\n  syncMods();", "function render(){\n  if(window.JR)JR.sync();syncMods();")
         t = must(t, "Usually under a minute. Everything lands as a draft you can edit.</div></div>", "This can take a few minutes, and sometimes a few hours. You do not have to wait here. We will tell you when it is ready.</div><div><button class=\"btn btn-dark\" onclick=\"JR.go()\">Continue setup</button></div></div>")
-        if jr in ('5', '6', '7', '8', '9', 'a'):
+        if jr in ('5', '6', '7', '8', '9'):
             t = must(t, "['ORDERING',[['ord','Ordering'],['ord-pos','POS connection']]]", "['ORDERING',[['ord-svc','Pickup & delivery'],['ord-tax','Taxes'],['ord-pay','Payments'],['ord','Advanced settings'],['ord-pos','POS connection']]]", 2)
             t = must(t, "const SETIC={", "const SETIC={'ord-svc':'bag','ord-tax':'doc','ord-pay':'card',")
             t = must(t, "${ic(i[0])}${i[1]}${badge(i[0])}", "${ic(i[0])}${i[1]}${(window.JR&&JR.navBadge&&JR.navBadge(i[0]))||badge(i[0])}")
@@ -608,7 +608,6 @@ VARIANTS = {'C1': ('C', '1', 'C1 · Welcome header', 'proto-c1-welcome-header.ht
             'H9': ('C', '1', 'H9 · New outlet runs onboarding with voice', 'proto-h9-new-outlet-voice.html', '', '1', '2', 'Questions & answers', '1', '7', '1'),
             'H10': ('C', '1', 'H10 · All outlets added locked, outlet-level delivery, import checks', 'proto-h10-locked-outlets.html', '', '1', '2', 'Questions & answers', '1', '8', '1'),
             'H11': ('C', '1', 'H11 · Menu by outlet (split view)', 'proto-h11-menu-by-outlet.html', '', '1', '2', 'Questions & answers', '1', '9', '1'),
-            'H12': ('C', '1', 'H12 · Menu board across outlets', 'proto-h12-menu-board.html', '', '1', '2', 'Questions & answers', '1', 'a', '1'),
             'E2B': ('C', '3', 'E2b · Settings dialogs: outlet grid', 'proto-e2b-settings-grid.html', 'golive', '2')}
 
 
