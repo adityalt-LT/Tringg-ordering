@@ -62,3 +62,7 @@ body.h10{
 @media(prefers-reduced-motion:reduce){.h10 .btn-dark:active:not(:disabled),.h10 .ts-btn:active:not(:disabled){transform:none}}
 .h10 .btn-dark,.h10 .ts-btn,.h10 .btn-dark:hover:not(:disabled),.h10 .ts-btn:hover:not(:disabled),.h10 .btn-dark:active:not(:disabled),.h10 .ts-btn:active:not(:disabled){background:#6dd5d5}
 .h10 .btn-dark:disabled,.h10 .ts-btn:disabled{background:#ececec}
+
+@keyframes rsn{0%,100%{box-shadow:0 0 0 0 #000}50%{box-shadow:10px 10px 0 #000}}
+.h10 .rs-nudge{animation:rsn .9s ease-in-out 2}
+@media(prefers-reduced-motion:reduce){.h10 .rs-nudge{animation:none;box-shadow:10px 10px 0 #000}}

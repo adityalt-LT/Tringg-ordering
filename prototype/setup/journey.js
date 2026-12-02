@@ -207,10 +207,16 @@ function lefts(){const o=[],s=TS.get();
  if(TS.sel('enq')&&stF().enq&&!TS.stat('enq').complete){const x=TS.stat('enq');o.push({k:'enq',n:'Review answers',done:x.done,total:x.total});}
  if(DB.mods.ord&&TS.sel('ord')&&J().started&&!anyLive()){const x=ordLeft();if(x.done<x.total)o.push({k:'ord',n:'Ordering',done:x.done,total:x.total});}
  return o;}
-function resume(k){S.rsOpen=false;if(k==='ord')go();else goSvc(k);}
+const STEPN={menu:'Add your menu',svc:'Pickup & delivery',tax:'Taxes',pay:'Payments',area:'Delivery area',outlet:'Go live',wait:'Delivery area'};
+function resume(k){S.rsOpen=false;
+ if(k==='ord'&&H10()){const id=nextStep();
+  if(id==='menu'&&S.route==='menu'&&!S.sdlg){const b=document.querySelector('.ma-r .btn')||document.querySelector('.pubbar .btn,.row-h .btn-dark');
+   if(b){b.scrollIntoView({block:'center',behavior:'smooth'});b.focus({preventScroll:true});b.classList.add('rs-nudge');setTimeout(()=>b.classList.remove('rs-nudge'),1800);}
+   toast(DB.menuState==='none'?'Pick how to add your menu. Google is the quickest.':'Review the draft menu, then publish it.');return;}}
+ if(k==='ord')go();else goSvc(k);}
 function railSetup(){const L=lefts();if(!L.length)return '';const left=L.reduce((a,x)=>a+x.total-x.done,0),dn=L.reduce((a,x)=>a+x.done,0),tt=L.reduce((a,x)=>a+x.total,0),pct=Math.round(dn/tt*100);
  const ring='<span class="rs-ring" style="--p:'+pct+'"><i>'+left+'</i></span>';
- if(L.length===1){const x=L[0];return '<div class="rs"><button class="rs-card" onclick="JR.resume(\''+x.k+'\')">'+ring+'<span class="rs-t"><b>'+x.n+'</b><small>'+(x.total-x.done)+' step'+(x.total-x.done>1?'s':'')+' left</small></span><span class="rs-go">Continue ›</span></button></div>';}
+ if(L.length===1){const x=L[0];return '<div class="rs"><button class="rs-card" onclick="JR.resume(\''+x.k+'\')">'+ring+'<span class="rs-t"><b>'+x.n+'</b><small>'+(x.total-x.done)+' step'+(x.total-x.done>1?'s':'')+' left'+(x.k==='ord'&&H10()&&STEPN[nextStep()]?' · next: '+STEPN[nextStep()]:'')+'</small></span><span class="rs-go">Continue ›</span></button></div>';}
  const pop=S.rsOpen?'<div class="rs-pop">'+L.map(x=>'<button class="rs-row" onclick="JR.resume(\''+x.k+'\')"><span class="rs-t"><b>'+x.n+'</b><small>'+x.done+' of '+x.total+' done</small><i class="rs-bar"><u style="width:'+Math.round(x.done/x.total*100)+'%"></u></i></span><span class="rs-go">›</span></button>').join('')+'</div>':'';
  return '<div class="rs">'+pop+'<button class="rs-card" aria-expanded="'+!!S.rsOpen+'" onclick="S.rsOpen=!S.rsOpen;renderRail()">'+ring+'<span class="rs-t"><b>Finish setup</b><small>'+left+' steps left in '+L.length+' services</small></span><span class="rs-go">'+(S.rsOpen?'⌄':'⌃')+'</span></button></div>';}
 
