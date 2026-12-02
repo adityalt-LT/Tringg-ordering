@@ -97,3 +97,9 @@ body.h10 .btn-dark:active:not(:disabled),body.h10 .ts-btn:active:not(:disabled){
 .h10 .pill.p-dust,.h10 .pill.p-sky{background:#eaf4ff;color:#12406b}
 .h10 .stk.na,.h10 .pill.p-grey{background:#f2f2f2;color:#666}
 .h10 .mtbl .stk.ok,.h10 .mg-i .stk.ok{background:#e4f7f7;color:#0a4040}
+
+/* Thinner ink outlines */
+body.h10 .btn,body.h10 .ts-btn,body.h10 .btn-dark,body.h10 .btn-line,body.h10 .btn-soft,body.h10 .ts-btn.line{border-width:1px;border-style:solid;border-color:#000}
+body.h10 .btn-ghost{border-width:1px;border-color:transparent}
+body.h10 .btn:disabled,body.h10 .ts-btn:disabled{border-color:#d4d4d4}
+body.h10 .mv-chips button{border:1px solid #000}
