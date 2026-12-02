@@ -219,7 +219,7 @@ function menuNote(kind){const o=nm(S.outlet);
  if(kind==='import')return '<div class="jr-scope"><div><b>Import your menu here, then manage it in All outlets</b><span>Import from Google, a POS, your website, a delivery app or a file. After that, adding and editing items happens in All outlets.</span></div></div>';
  return '<div class="jr-scope"><div><b>You are viewing the menu for '+esc(o)+'</b><span>Here you choose what '+esc(o)+' serves. To add, edit or organise items, switch to All outlets.</span></div><button class="ts-btn" onclick="JR.menuAll()">Switch to All outlets</button></div>';}
 function menuAdd(){const brand=S.outlet==='all'||OUTLETS.length===1;
- const row=(ic,cls,t,d,b,fn,pill)=>'<div class="ma-r"><span class="ic '+cls+'">'+ic+'</span><div class="ma-t"><b>'+t+(pill?' <span class="pill p-green">'+pill+'</span>':'')+'</b><span>'+d+'</span></div><button class="btn btn-line" onclick="'+fn+'">'+b+'</button></div>';
+ const row=(ic,cls,t,d,b,fn,pill)=>'<div class="ma-r"><span class="ic '+cls+'">'+ic+'</span><div class="ma-t"><b>'+t+(pill?' <span class="pill p-green">'+pill+'</span>':'')+'</b><span>'+d+'</span></div><button class="btn btn-dark" onclick="'+fn+'">'+b+'</button></div>';
  return '<div class="ma"><div><div class="h1-lg">Add your menu</div><p class="desc" style="margin-top:6px;max-width:60ch">'+(brand?'Import it or build it here. Whatever we import lands as a draft you can edit before it goes live.':'Import it here, then manage it in All outlets. It lands as a draft you can edit before it goes live.')+'</p></div>'+
  '<div class="scard ma-c">'+
  row(icoS('store',20),'ic-mint','Google profile','31 items found on the profile you connected.','Import',"S.menu.flow='gbp';render()",'Quickest')+

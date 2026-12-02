@@ -204,3 +204,7 @@
 .ma-r .ic{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
 .ma-t b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}.ma-t span{font-size:13.5px;color:var(--ink-50)}
 @media(max-width:600px){.ma-r{grid-template-columns:40px 1fr}.ma-r .btn{grid-column:2;justify-self:start}}
+
+/* primary CTA: mint, ink border, double offset shade on hover (same as Add item) */
+.h10 .ts-btn:hover:not(:disabled),.h10 .btn-dark:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:3px 4px 0 #fff,3px 4px 0 1.5px #111}
+.h10 .ts-btn:active:not(:disabled),.h10 .btn-dark:active:not(:disabled){transform:none;box-shadow:none}
