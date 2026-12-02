@@ -66,3 +66,18 @@ body.h10{
 @keyframes rsn{0%,100%{box-shadow:0 0 0 0 #000}50%{box-shadow:10px 10px 0 #000}}
 .h10 .rs-nudge{animation:rsn .9s ease-in-out 2}
 @media(prefers-reduced-motion:reduce){.h10 .rs-nudge{animation:none;box-shadow:10px 10px 0 #000}}
+
+/* Compact CTAs: shorter pills, small offset shadow */
+.h10 .btn,.h10 .ts-btn{height:38px;padding:0 18px;font-size:14px;gap:6px}
+.h10 .btn.sm,.h10 .btn-sm,.h10 .ts-btn.sm{height:32px;padding:0 14px;font-size:13px}
+.h10 .btn svg,.h10 .ts-btn svg{width:15px;height:15px}
+.h10 .btn-dark:hover:not(:disabled),.h10 .ts-btn:hover:not(:disabled){box-shadow:4px 4px 0 #000}
+.h10 .btn-dark.sm:hover:not(:disabled),.h10 .btn-sm.btn-dark:hover:not(:disabled),.h10 .ts-btn.sm:hover:not(:disabled){box-shadow:3px 3px 0 #000}
+.h10 .btn-dark:active:not(:disabled),.h10 .ts-btn:active:not(:disabled){box-shadow:1px 1px 0 #000;transform:translate(3px,3px)}
+@keyframes rsn{0%,100%{box-shadow:0 0 0 0 #000}50%{box-shadow:4px 4px 0 #000}}
+@media(prefers-reduced-motion:reduce){.h10 .rs-nudge{animation:none;box-shadow:4px 4px 0 #000}}
+.h10 .dh-b{height:40px;padding:0 20px;font-size:14px;border-radius:100px}
+.h10 .ts-pulse{animation:none}
+.h10 .dh-a{margin-top:22px}
+body.h10 .dh2 .dh-b,body.h10 .dh-b,body.h10 .ts-btn.dh-b{height:40px;padding:0 20px;font-size:14px;border-radius:100px}
+body.h10 .ts-btn:not(.sm):not(.dh-b){height:38px;padding:0 18px;font-size:14px}
