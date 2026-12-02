@@ -53,3 +53,12 @@ body.h10{
 
 /* quieter status in dense tables */
 .h10 .mtbl .stk.ok{background:#d6f6f6;color:#0a2e2e}
+
+/* Primary CTA hover: solid ink shadow offset down and right (as the Try for Free button on tringg.ai) */
+.h10 .btn-dark,.h10 .ts-btn{transition:box-shadow .18s cubic-bezier(.2,.7,.2,1),background .15s}
+.h10 .btn-dark:hover:not(:disabled),.h10 .ts-btn:hover:not(:disabled){background:#36d6d6;box-shadow:10px 10px 0 #000}
+.h10 .btn-dark.sm:hover:not(:disabled),.h10 .btn-sm.btn-dark:hover:not(:disabled),.h10 .ts-btn.sm:hover:not(:disabled){box-shadow:6px 6px 0 #000}
+.h10 .btn-dark:active:not(:disabled),.h10 .ts-btn:active:not(:disabled){background:#36d6d6;box-shadow:3px 3px 0 #000;transform:translate(4px,4px)}
+@media(prefers-reduced-motion:reduce){.h10 .btn-dark:active:not(:disabled),.h10 .ts-btn:active:not(:disabled){transform:none}}
+.h10 .btn-dark,.h10 .ts-btn,.h10 .btn-dark:hover:not(:disabled),.h10 .ts-btn:hover:not(:disabled),.h10 .btn-dark:active:not(:disabled),.h10 .ts-btn:active:not(:disabled){background:#6dd5d5}
+.h10 .btn-dark:disabled,.h10 .ts-btn:disabled{background:#ececec}
