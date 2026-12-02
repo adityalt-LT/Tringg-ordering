@@ -205,11 +205,11 @@
 .ma-t b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}.ma-t span{font-size:13.5px;color:var(--ink-50)}
 @media(max-width:600px){.ma-r{grid-template-columns:40px 1fr}.ma-r .btn{grid-column:2;justify-self:start}}
 
-/* primary CTA: mint, ink border, double offset shade on hover (same as Add item) */
-.h10 .ts-btn:hover:not(:disabled),.h10 .btn-dark:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:3px 4px 0 #fff,3px 4px 0 1.5px #111}
-.h10 .ts-btn:active:not(:disabled),.h10 .btn-dark:active:not(:disabled){transform:none;box-shadow:none}
-
-/* Primary CTA = the dashboard's black button (as on Agents > New agent), double shade on hover */
-.h10 .btn-dark,.h10 .ts-btn,.h10 .btn-dark:hover:not(:disabled),.h10 .ts-btn:hover:not(:disabled){background:#111;color:#fff;border:1.5px solid #111;text-shadow:none}
-.h10 .btn-dark,.h10 .ts-btn{border-radius:14px}
-.h10 .btn-dark:disabled,.h10 .ts-btn:disabled{background:#CFCDC7;border-color:#CFCDC7;color:#fff}
+/* Buttons: the production Tringg design system (app.tringg.ai buttonVariantStyles) */
+.h10 .btn-dark,.h10 .ts-btn{background:#0e0e0e;color:#fff;border:1.5px solid #0e0e0e;border-radius:12px;font-weight:500;text-shadow:none;box-shadow:none;transition:background .12s var(--ease),box-shadow .12s var(--ease),transform .12s var(--ease)}
+.h10 .btn-dark:hover:not(:disabled),.h10 .ts-btn:hover:not(:disabled){background:#2a2a2a;color:#fff;transform:none;box-shadow:0 1px 2px hsla(0,0%,5%,.06)}
+.h10 .btn-dark:active:not(:disabled),.h10 .ts-btn:active:not(:disabled){background:#0e0e0e;box-shadow:4px 4px 0 #0e0e0e;transform:translate(2px,2px)}
+.h10 .btn-dark:disabled,.h10 .ts-btn:disabled{background:#c9c9c7;border-color:#c9c9c7;color:#fff;box-shadow:none}
+.h10 .btn-line,.h10 .btn-soft,.h10 .ts-btn.line{background:#fff;color:#0e0e0e;border:1px solid #0e0e0e;border-radius:12px;font-weight:500;box-shadow:none}
+.h10 .btn-line:hover:not(:disabled),.h10 .btn-soft:hover:not(:disabled),.h10 .ts-btn.line:hover:not(:disabled){background:#f7f6f1;transform:none;box-shadow:none}
+.h10 .btn.sm,.h10 .btn-sm,.h10 .ts-btn.sm{height:36px;padding:0 12px;font-size:13px}
