@@ -88,3 +88,12 @@ body.h10 .btn-dark:hover:not(:disabled),body.h10 .ts-btn:hover:not(:disabled){tr
 body.h10 .btn-dark.sm:hover:not(:disabled),body.h10 .btn-sm.btn-dark:hover:not(:disabled),body.h10 .ts-btn.sm:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:4px 4px 0 #000}
 body.h10 .btn-dark:active:not(:disabled),body.h10 .ts-btn:active:not(:disabled){transform:translate(0,0);box-shadow:2px 2px 0 #000}
 @media(prefers-reduced-motion:reduce){body.h10 .btn-dark:hover:not(:disabled),body.h10 .ts-btn:hover:not(:disabled){transform:none}}
+
+/* Quieter status chips: soft tints with dark text. Saturated cyan is kept for the primary CTA and toggles only. */
+.h10 .stk,.h10 .pill{font-weight:600;border:0}
+.h10 .stk.ok,.h10 .pill.p-green,.h10 .pill.p-mint{background:#e4f7f7;color:#0a4040}
+.h10 .stk.out,.h10 .pill.p-coral,.h10 .pill.p-red{background:#ffe9e9;color:#7a1f1f}
+.h10 .stk.part,.h10 .pill.p-amber{background:#fff0e0;color:#5c3300}
+.h10 .pill.p-dust,.h10 .pill.p-sky{background:#eaf4ff;color:#12406b}
+.h10 .stk.na,.h10 .pill.p-grey{background:#f2f2f2;color:#666}
+.h10 .mtbl .stk.ok,.h10 .mg-i .stk.ok{background:#e4f7f7;color:#0a4040}
