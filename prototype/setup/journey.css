@@ -208,3 +208,8 @@
 /* primary CTA: mint, ink border, double offset shade on hover (same as Add item) */
 .h10 .ts-btn:hover:not(:disabled),.h10 .btn-dark:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:3px 4px 0 #fff,3px 4px 0 1.5px #111}
 .h10 .ts-btn:active:not(:disabled),.h10 .btn-dark:active:not(:disabled){transform:none;box-shadow:none}
+
+/* Primary CTA = the dashboard's black button (as on Agents > New agent), double shade on hover */
+.h10 .btn-dark,.h10 .ts-btn,.h10 .btn-dark:hover:not(:disabled),.h10 .ts-btn:hover:not(:disabled){background:#111;color:#fff;border:1.5px solid #111;text-shadow:none}
+.h10 .btn-dark,.h10 .ts-btn{border-radius:14px}
+.h10 .btn-dark:disabled,.h10 .ts-btn:disabled{background:#CFCDC7;border-color:#CFCDC7;color:#fff}
