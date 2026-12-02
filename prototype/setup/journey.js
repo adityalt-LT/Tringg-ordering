@@ -215,8 +215,20 @@ function railSetup(){const L=lefts();if(!L.length)return '';const left=L.reduce(
  return '<div class="rs">'+pop+'<button class="rs-card" aria-expanded="'+!!S.rsOpen+'" onclick="S.rsOpen=!S.rsOpen;renderRail()">'+ring+'<span class="rs-t"><b>Finish setup</b><small>'+left+' steps left in '+L.length+' services</small></span><span class="rs-go">'+(S.rsOpen?'⌄':'⌃')+'</span></button></div>';}
 
 function menuNote(kind){const o=nm(S.outlet);
+ if(H10()&&kind==='import')return '';
  if(kind==='import')return '<div class="jr-scope"><div><b>Import your menu here, then manage it in All outlets</b><span>Import from Google, a POS, your website, a delivery app or a file. After that, adding and editing items happens in All outlets.</span></div></div>';
  return '<div class="jr-scope"><div><b>You are viewing the menu for '+esc(o)+'</b><span>Here you choose what '+esc(o)+' serves. To add, edit or organise items, switch to All outlets.</span></div><button class="ts-btn" onclick="JR.menuAll()">Switch to All outlets</button></div>';}
+function menuAdd(){const brand=S.outlet==='all'||OUTLETS.length===1;
+ const row=(ic,cls,t,d,b,fn,pill)=>'<div class="ma-r"><span class="ic '+cls+'">'+ic+'</span><div class="ma-t"><b>'+t+(pill?' <span class="pill p-green">'+pill+'</span>':'')+'</b><span>'+d+'</span></div><button class="btn btn-line" onclick="'+fn+'">'+b+'</button></div>';
+ return '<div class="ma"><div><div class="h1-lg">Add your menu</div><p class="desc" style="margin-top:6px;max-width:60ch">'+(brand?'Import it or build it here. Whatever we import lands as a draft you can edit before it goes live.':'Import it here, then manage it in All outlets. It lands as a draft you can edit before it goes live.')+'</p></div>'+
+ '<div class="scard ma-c">'+
+ row(icoS('store',20),'ic-mint','Google profile','31 items found on the profile you connected.','Import',"S.menu.flow='gbp';render()",'Quickest')+
+ row(I.pos,'ic-mint','POS','Toast, Square, Clover and more. Stays in sync.','Connect','openPos()')+
+ row(I.link,'ic-dust','Website','rossapizza.com/menu','Import',"S.menu.flow='web';render()")+
+ row(I.bag,'ic-coral','Delivery app','DoorDash, Uber Eats or Grubhub. Drop the store page as a PDF.','Upload',"S.menu.flow='agg';render()")+
+ row(I.cam,'ic-cream','Photos or PDF','A picture of your printed menu.','Upload',"S.menu.flow='upload';render()")+
+ (brand?row(I.pen,'ic-grey','Start from scratch','Add categories and items yourself.','Start','startScratch()'):'')+
+ '</div></div>';}
 function menuAll(){S.outlet='all';S.menu.tab='items';render();}
 function lensSel(){if(OUTLETS.length<2)return '';const lo=S.menu.lo||'all';
  return '<label class="lens-w"><span>Outlet</span><select class="lens-sel" aria-label="Show items sold at outlet" onchange="S.menu.lo=this.value;S.menu.sel=[];render()"><option value="all">All outlets</option>'+OUTLETS.map(o=>'<option value="'+o.id+'" '+(lo===o.id?'selected':'')+'>'+esc(o.short)+'</option>').join('')+'</select></label>';}
@@ -494,7 +506,7 @@ function menuGrid(list,brand,o,sel){const price=i=>{const g=i.pg[0];const ps=g?g
  return '<div class="mg-c">'+list.map(i=>{const sold=soldAt(i);return '<div class="mg-i'+(sel.includes(i.id)?' sel':'')+'"><div class="mg-t">'+thumb(i)+'<div class="mg-n"><button class="iname" onclick="openItem(\''+i.id+'\')">'+esc(i.n)+'</button><div class="xs muted">'+(i.v.length>1?i.v.length+' sizes':esc((i.v[0]||{}).n||'Regular'))+(i.groups.length?' · '+i.groups.length+' choice'+(i.groups.length>1?'s':''):'')+'</div></div>'+tdot(i.type)+'</div><div class="mg-p">'+price(i)+(i.pop?' <span class="pill p-mint">Popular</span>':'')+'</div><div class="mg-f">'+(brand?statusCell(i):(sold.includes(o)?'<button class="tog '+(i.oos[o]?'':'on')+'" aria-label="In stock" onclick="stockHere(\''+i.id+'\',\''+o+'\')"></button><span class="xs muted">In stock</span>':'<span class="stk na">Not sold here</span>'))+'<button class="ib" aria-label="Edit '+esc(i.n)+'" onclick="openItem(\''+i.id+'\')">'+icoS('pen',15)+'</button></div></div>';}).join('')+'</div>';}
 
 function init(){
- if(H10()){document.body.classList.add('h10');document.documentElement.lang='en';
+ if(H10()){const _mf=window.menuFlow;window.menuFlow=function(){return (!S.menu.flow)?menuAdd():_mf.apply(this,arguments);};document.body.classList.add('h10');document.documentElement.lang='en';
   const tt=document.getElementById('toast');if(tt){tt.setAttribute('role','status');tt.setAttribute('aria-live','polite');}
   const a11y=()=>{document.querySelectorAll('table th:not([scope])').forEach(th=>th.setAttribute('scope','col'));
    document.querySelectorAll('table.mtbl:not([aria-label])').forEach(e=>e.setAttribute('aria-label','Menu items'));
@@ -517,4 +529,4 @@ function init(){
  const st=window.saveTaxW;window.saveTaxW=function(){const was=S.menu.drawer;st();if(was==='tax'&&S.menu.drawer!=='tax'&&S.sdlg&&!H6()){S.set='ord';chOpen('tax');}};
  const zs=window.zedSave;window.zedSave=function(){const o=S.zed&&S.zed.o;zs();if(o&&!S.zed){mut(j=>{ensure(j,o).area=true;});S.set=H8()?'ord-svc':'ord';S.sdlg=true;render();toast('Delivery area saved for '+nm(o)+'.');}};
  const zc=window.zedCancel;window.zedCancel=function(){zc();S.set=H8()?'ord-svc':'ord';S.sdlg=true;render();};}
-return {init,sync,copyArea,areaGo,saveResPage,resReset,resOf,osTogDel,osToPay,osResetSvc,osResetPay,osTaxOverride,osToggle,osTog,osSet,osPickO,osToAll,osSaveSvc,osTaxUse,osNoTax,osTaxOk,osConnect,osSavePay,menuStatus,lensSel,varPrice,statusCell,nextStep,menuNote,menuAll,lens,catSel,railSetup,resume,goSvc,faqOk,faqEdit,resEdit,dlg,saveRes,saveFaq,faqDel,canAdd,addOutlet,addClose,addCreate,anyLiveAny:()=>OUTLETS.some(o=>O(o.id).live),ordersPage,page,go,start,area,open,badge,confirmTax,confirmPay,bar:()=>{const e=document.getElementById('jrbar');if(e)e.remove();renderXfer();renderUnlock();},lockedList,lockedChip,unlockAsk,unlockNo,unlockGo,importBadge,importChecks,viewToggle,menuChips,menuGrid,menuSplit,xferGo,xferNo,xferOpen,navBadge};})();
+return {init,sync,menuAdd,copyArea,areaGo,saveResPage,resReset,resOf,osTogDel,osToPay,osResetSvc,osResetPay,osTaxOverride,osToggle,osTog,osSet,osPickO,osToAll,osSaveSvc,osTaxUse,osNoTax,osTaxOk,osConnect,osSavePay,menuStatus,lensSel,varPrice,statusCell,nextStep,menuNote,menuAll,lens,catSel,railSetup,resume,goSvc,faqOk,faqEdit,resEdit,dlg,saveRes,saveFaq,faqDel,canAdd,addOutlet,addClose,addCreate,anyLiveAny:()=>OUTLETS.some(o=>O(o.id).live),ordersPage,page,go,start,area,open,badge,confirmTax,confirmPay,bar:()=>{const e=document.getElementById('jrbar');if(e)e.remove();renderXfer();renderUnlock();},lockedList,lockedChip,unlockAsk,unlockNo,unlockGo,importBadge,importChecks,viewToggle,menuChips,menuGrid,menuSplit,xferGo,xferNo,xferOpen,navBadge};})();
