@@ -70,6 +70,12 @@ document.body.appendChild(root);
 function place(){try{const f=[...document.querySelectorAll('iframe')].find(x=>!x.hidden);const d=f&&f.contentDocument;const tr=d&&d.querySelector('.top-r');const W=innerWidth;
  let right=14,top=12;
  if(tr){const r=tr.getBoundingClientRect();if(r.width&&r.left>0){right=Math.max(8,Math.round(W-r.left+10));const h=d.querySelector('#top');top=Math.round(((h?h.getBoundingClientRect().height:62)-42)/2);}}
+ let hide=false;
+ if(d){const m=[...d.querySelectorAll('.sd,.ch')].pop();if(m){const r=m.getBoundingClientRect();
+  if(r.top>=54){top=Math.round(r.top-48);right=Math.max(8,Math.round(W-r.right));}
+  else if(W-r.right>=58){right=Math.round((W-r.right-42)/2);top=Math.max(8,Math.round(r.top));}
+  else hide=true;}}
+ root.style.display=hide?'none':'flex';
  root.style.right=right+'px';root.style.top=top+'px';
  const narrow=W<=900;root.classList.toggle('nw',narrow);}catch(e){}}
 addEventListener('resize',place);setInterval(place,400);place();
