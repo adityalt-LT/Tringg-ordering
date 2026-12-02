@@ -4,7 +4,7 @@
 const CLIPS=__CLIPS__,LINES=__LINES__;
 let on=false,cur=null,audio=null,hideT=null,talking=false;const heard={};
 const css=document.createElement('style');css.textContent=`
-#kv{position:fixed;right:14px;bottom:64px;z-index:1100;display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-width:min(380px,calc(100% - 28px));font-family:Poppins,system-ui,sans-serif}
+#kv{position:fixed;right:392px;top:11px;z-index:1100;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:10px;max-width:min(380px,calc(100% - 28px));font-family:Poppins,system-ui,sans-serif}
 #kv .cd{background:#fff;border:1.5px solid #E6E4DE;border-radius:24px;padding:18px 22px;box-shadow:0 18px 44px -18px rgba(17,17,17,.35);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .25s,transform .25s}
 #kv .cd.show{opacity:1;transform:none;pointer-events:auto}
 #kv .cd b{display:block;font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#2F6F66;margin-bottom:6px}
@@ -12,9 +12,9 @@ const css=document.createElement('style');css.textContent=`
 #kv .rw{display:flex;gap:10px;align-items:center}
 #kv .rw button{font:600 16px Poppins,system-ui,sans-serif;cursor:pointer;border-radius:999px;display:inline-flex;align-items:center;gap:10px;transition:transform .15s,box-shadow .15s}
 #kv .rw button:hover{transform:translate(-1px,-1px);box-shadow:2px 3px 0 #111}
-#kv .pill{padding:13px 22px;border:1.5px solid #111;background:#fff;color:#111}
+#kv .pill{width:42px;height:42px;justify-content:center;padding:0;border:1.5px solid #E6E4DE;background:#fff;color:#111;position:relative}
 #kv .pill.on{background:#111;color:#fff;border-color:#111}
-#kv .rp{width:48px;height:48px;justify-content:center;padding:0;border:1.5px solid #111;background:#fff;color:#111}
+#kv .rp{width:42px;height:42px;justify-content:center;padding:0;border:1.5px solid #111;background:#fff;color:#111}
 #kv svg{flex-shrink:0}
 #kv .bars{display:inline-flex;gap:3px;align-items:center;height:20px}
 #kv .bars i{display:block;width:4px;border-radius:2px;background:#4FC2B4;height:16px}
@@ -30,7 +30,7 @@ const root=document.createElement('div');root.id='kv';root.innerHTML='<div class
 document.body.appendChild(root);
 const cd=document.getElementById('kv-cd'),tx=document.getElementById('kv-tx'),pill=document.getElementById('kv-pill'),re=document.getElementById('kv-re');
 function draw(){pill.className='pill'+(on?' on':'');pill.setAttribute('aria-pressed',on);
- pill.innerHTML=on?SPK+'<span class="bars'+(talking?' talk':'')+'"><i></i><i></i><i></i></span><span>Voice guide on</span>':MUTE+'<span>Turn on voice guide</span>';re.style.display=on?'inline-flex':'none';}
+ pill.innerHTML=on?SPK+(talking?'<span class="bars talk" style="position:absolute;right:-4px;top:-4px;background:#fff;border-radius:8px;padding:2px 3px;height:16px"><i style="height:10px"></i><i></i><i style="height:10px"></i></span>':''):MUTE;pill.title=on?'Voice guide is on. Click to turn off':'Turn on the voice guide';pill.setAttribute('aria-label',on?'Voice guide on':'Turn on voice guide');re.style.display=on?'inline-flex':'none';}
 function caption(k,show){clearTimeout(hideT);if(!show||!LINES[k]){cd.classList.remove('show');return;}tx.textContent=LINES[k];cd.classList.add('show');}
 function stop(){if(audio){audio.onended=null;audio.pause();audio=null;}talking=false;}
 function play(k,force){if(!on||!CLIPS[k])return;if(!force&&heard[k])return;heard[k]=1;stop();

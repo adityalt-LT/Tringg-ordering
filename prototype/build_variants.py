@@ -629,7 +629,7 @@ iframe[hidden]{{display:none}}
 </style></head><body>
 <iframe id="ob" title="Onboarding"></iframe>
 <iframe id="db" title="Dashboard" hidden></iframe>
-<div class="sw" id="sw" role="group" aria-label="Prototype screens"><button class="tgl" id="b-tg" aria-label="Hide or show the prototype bar" title="Hide the bar">\u203a</button><span>{label}</span><button id="b-ob" class="on">Onboarding</button><button id="b-db">Dashboard</button><button id="b-rd" title="Everything set up, with reservations and orders">Sample data</button><button id="b-rs" title="Clear everything and start again">Start over</button></div>
+<div class="sw c" id="sw" role="group" aria-label="Prototype screens"><button class="tgl" id="b-tg" aria-label="Hide or show the prototype bar" title="Show the bar">\u2039</button><span>{label}</span><button id="b-ob" class="on">Onboarding</button><button id="b-db">Dashboard</button><button id="b-rd" title="Everything set up, with reservations and orders">Sample data</button><button id="b-rs" title="Clear everything and start again">Start over</button></div>
 <script>
 const SRC={{ob:"{b64(ob)}",db:"{b64(dash)}"}};
 const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)));
