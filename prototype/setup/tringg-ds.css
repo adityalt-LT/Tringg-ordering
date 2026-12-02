@@ -103,3 +103,5 @@ body.h10 .btn,body.h10 .ts-btn,body.h10 .btn-dark,body.h10 .btn-line,body.h10 .b
 body.h10 .btn-ghost{border-width:1px;border-color:transparent}
 body.h10 .btn:disabled,body.h10 .ts-btn:disabled{border-color:#d4d4d4}
 body.h10 .mv-chips button{border:1px solid #000}
+
+.h10 .os-r span>.stk{display:inline-flex;margin:0 8px 2px 0;vertical-align:middle}
