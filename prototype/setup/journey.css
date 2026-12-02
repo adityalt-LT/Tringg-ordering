@@ -165,3 +165,18 @@
 .h10 .mv-f{margin:10px 0 2px}.h10 .lsearch{margin-bottom:0}
 .h10 .mgrid{margin-top:14px}
 .h10 ::selection{background:var(--mint-50)}
+
+/* audit fixes */
+.h10 .mtbl input[type=checkbox]{width:20px;height:20px;margin:2px;accent-color:var(--ink)}
+.h10 .mtbl .iname{min-height:28px;padding:3px 0}
+.h10 .btn-dark,.h10 .ts-btn{color:#06332D;text-shadow:none}
+.lens-sel{max-width:100%}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-property:opacity,background-color,border-color,color!important;transition-duration:.12s!important}}
+@media(max-width:900px){
+ div:has(>.lsearch){flex-wrap:wrap}.h10 .lsearch{min-width:0;flex:1 1 100%!important}.h10 .lens-w{flex:1 1 100%}.h10 .lens-sel{width:100%}
+ .h10 .mtbl,.h10 .mtbl tbody{display:block}.h10 .mtbl thead{position:absolute;left:-9999px}
+ .h10 .mtbl tbody tr{display:grid;grid-template-columns:28px 1fr;column-gap:10px;padding:14px 4px;border-bottom:1px solid var(--border)}
+ .h10 .mtbl tbody td{display:block;padding:2px 0;border:0;grid-column:2}.h10 .mtbl tbody td:first-child{grid-column:1;grid-row:1/span 4}
+ .h10 .mtbl tbody td:nth-child(3)::before{content:"Prices";display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-50);margin-top:6px}
+ .mv-help{max-width:none}
+}

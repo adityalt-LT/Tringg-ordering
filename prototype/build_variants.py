@@ -448,7 +448,7 @@ def build_dashboard(v, w='1', su='', sd='', dash='', enq='', flow='', jr='', voi
     t = must(t, "<thead><tr><th>Outlet</th><th>Status</th><th>Still to do</th></tr></thead>", "<thead><tr><th>Outlet</th><th>Status</th><th>Still to do</th><th></th></tr></thead>")
     t = must(t, """<td>${pill('p-grey','Ordering off')}</td><td class="small">${isOwner()?`<button class="u-link" onclick="setOm('${x.id}','ord')">Turn on</button>`:'Ask the owner to turn it on'}</td></tr>`""", """<td>${pill('p-grey','Ordering off')}</td><td class="small">${isOwner()?`<button class="u-link" onclick="setOm('${x.id}','ord')">Turn on</button>`:'Ask the owner to turn it on'}</td><td></td></tr>`""")
     t = must(t, '</style>', ''+AA_CSS+'.orow-go{cursor:pointer}.orow-go:hover td{background:var(--sunken)}</style>')
-    t = must(t, '</style>', '.btn-dark{background:#4FC2B4;color:#fff;font-weight:600;border:1.5px solid #111}.btn-dark:hover:not(:disabled){background:#4FC2B4;color:#fff}.btn-dark:hover:not(:disabled){box-shadow:3px 4px 0 #111}.odd-new{background:#DDF2EE;color:#1F6E62}</style>')
+    t = must(t, '</style>', '.btn-dark{background:#4FC2B4;color:#06332D;font-weight:600;border:1.5px solid #111}.btn-dark:hover:not(:disabled){background:#4FC2B4;color:#06332D}.btn-dark:hover:not(:disabled){box-shadow:3px 4px 0 #111}.odd-new{background:#DDF2EE;color:#1F6E62}</style>')
     # modules: a service that is off offers to add itself; one that isn't set up shows its steps in place
     t = must(t, '''onclick="goSet('mods')">Turn on</button>''', '''onclick="TS.add('${m}')">Add ${m==='ord'?'ordering':'reservations'}</button>''')
     t = must(t, "const VIEWS={overview:vOverview,reservations:modG(gate(vReservations,'Table requests and bookings'),'res'),orders:modG(gate(vOrders,'Phone orders'),'ord'),",
@@ -625,7 +625,7 @@ iframe[hidden]{{display:none}}
 .sw span{{color:#4FC2B4;font:600 11px/1 Poppins,system-ui,sans-serif;padding:0 10px 0 12px}}
 .sw button{{border:0;background:none;color:#aaa;font:600 11px/1 Poppins,system-ui,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer}}
 .sw button.on{{background:#fff;color:#111}}
-@media(max-width:820px){{.sw{{bottom:auto;top:6px;right:6px;transform:scale(.82);transform-origin:top right}}}}
+@media(max-width:820px){{.sw{{bottom:10px;right:10px;transform:scale(.82);transform-origin:bottom right}}}}
 </style></head><body>
 <iframe id="ob" title="Onboarding"></iframe>
 <iframe id="db" title="Dashboard" hidden></iframe>

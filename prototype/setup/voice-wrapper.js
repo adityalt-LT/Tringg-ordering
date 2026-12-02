@@ -21,7 +21,8 @@ const css=document.createElement('style');css.textContent=`
 #kv .bars.talk i{animation:kvb .9s ease-in-out infinite}#kv .bars.talk i:nth-child(2){animation-delay:.15s}#kv .bars.talk i:nth-child(3){animation-delay:.3s}
 #kv .bars:not(.talk) i:nth-child(1){height:12px}#kv .bars:not(.talk) i:nth-child(3){height:10px}
 @keyframes kvb{0%,100%{height:6px}50%{height:20px}}
-@media(prefers-reduced-motion:reduce){#kv .bars.talk i{animation:none}}`;
+@media(prefers-reduced-motion:reduce){#kv .bars.talk i{animation:none}}
+@media(max-width:900px){#kv{right:166px}#kv .cd{position:fixed;left:14px;right:14px;top:64px;width:auto}}`;
 document.head.appendChild(css);
 const SPK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const MUTE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>';

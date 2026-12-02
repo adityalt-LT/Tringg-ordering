@@ -24,7 +24,7 @@ var CSS=`
 .ts-h{font-size:26px;font-weight:600;letter-spacing:-.8px;line-height:1.2;margin:0 0 14px}.ts-h+.ts-d{margin-top:0}
 .ts-foot{display:flex;align-items:center;gap:12px;padding:18px 32px 24px}
 .ts-foot .sp{flex:1}.ts-err{color:var(--tk-red);font-size:13px;font-weight:500}
-.ts-btn{height:44px;padding:0 22px;border-radius:12px;border:1.5px solid var(--tk-ink);background:var(--tk-mint);color:#fff;text-shadow:0 1px 0 rgba(6,35,30,.2);font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.ts-btn{height:44px;padding:0 22px;border-radius:12px;border:1.5px solid var(--tk-ink);background:var(--tk-mint);color:#06332D;text-shadow:none;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;transition:transform .15s,box-shadow .15s}
 .ts-btn:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:4px 5px 0 var(--tk-ink)}
 .ts-btn.line:hover:not(:disabled){box-shadow:4px 5px 0 var(--tk-ink)}
 .ts-btn.line{background:#fff;color:var(--tk-ink);text-shadow:none;font-weight:500}.ts-btn.sm{height:34px;padding:0 14px;font-size:13px;border-radius:10px}.ts-btn.sm:hover:not(:disabled){box-shadow:3px 4px 0 var(--tk-ink)}.ts-btn.sm.line:hover:not(:disabled){box-shadow:3px 4px 0 var(--tk-ink)}
