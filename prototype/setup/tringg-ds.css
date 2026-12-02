@@ -81,3 +81,10 @@ body.h10{
 .h10 .dh-a{margin-top:22px}
 body.h10 .dh2 .dh-b,body.h10 .dh-b,body.h10 .ts-btn.dh-b{height:40px;padding:0 20px;font-size:14px;border-radius:100px}
 body.h10 .ts-btn:not(.sm):not(.dh-b){height:38px;padding:0 18px;font-size:14px}
+
+/* CTA hover: the button lifts and a solid ink block shows behind it (as on tringg.ai) */
+.h10 .btn-dark,.h10 .ts-btn{transition:transform .16s cubic-bezier(.2,.7,.2,1),box-shadow .16s cubic-bezier(.2,.7,.2,1),background .15s}
+body.h10 .btn-dark:hover:not(:disabled),body.h10 .ts-btn:hover:not(:disabled){transform:translate(-3px,-3px);box-shadow:6px 6px 0 #000}
+body.h10 .btn-dark.sm:hover:not(:disabled),body.h10 .btn-sm.btn-dark:hover:not(:disabled),body.h10 .ts-btn.sm:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:4px 4px 0 #000}
+body.h10 .btn-dark:active:not(:disabled),body.h10 .ts-btn:active:not(:disabled){transform:translate(0,0);box-shadow:2px 2px 0 #000}
+@media(prefers-reduced-motion:reduce){body.h10 .btn-dark:hover:not(:disabled),body.h10 .ts-btn:hover:not(:disabled){transform:none}}

@@ -165,8 +165,8 @@ function resPage(){const all=S.outlet==='all',multi=OUTLETS.length>1,id=outletNo
  const num=(i,v)=>'<input id="rr-'+i+'" class="inp" type="number" min="1" value="'+(v==null?'':v)+'">';
  const sel=(i,o,v)=>'<select id="rr-'+i+'" class="inp">'+o.map(a=>'<option value="'+a[0]+'" '+(String(a[0])===String(v)?'selected':'')+'>'+a[1]+'</option>').join('')+'</select>';
  const chip=(!all&&multi)?'<div class="os-state">'+(own?'<span class="stk part">Own setting</span><span>Different from all outlets. It stays when you change all outlets.</span>':'<span class="stk ok">Same as all outlets</span><span>Saving here makes it this outlet\'s own setting.</span>')+'</div>':'';
- let h=sH('Reservations',all?'Booking rules for every outlet that has not set its own.':(multi?'How the agent takes table bookings at '+esc(nm(id))+'. Changes here apply to '+esc(nm(id))+' only.':'How the agent takes table bookings.'),all?'all':'')+
- '<div class="scard rr-c">'+chip+'<div><div class="h2">Booking rules</div><div class="fh">Capacity and timing constraints the AI agent uses when taking reservations.</div></div><div class="rr-g">'+
+ let h=sH('Booking rules',all?'Booking rules for every outlet that has not set its own.':(multi?'How the agent takes table bookings at '+esc(nm(id))+'. Changes here apply to '+esc(nm(id))+' only.':'How the agent takes table bookings.'),all?'all':'')+
+ '<div class="scard rr-c">'+chip+'<div class="rr-g">'+
   fld('Max reservations / day',num('perDay',r.perDay))+fld('Advance booking window',sel('win',[[7,'7 days'],[14,'14 days'],[30,'30 days'],[60,'60 days'],[90,'90 days']],r.win))+
   fld('Min party size',num('minP',r.minP))+fld('Max party size',num('maxP',r.maxP))+
   fld('Reservation duration',sel('dur',[[60,'60 min'],[90,'90 min'],[120,'120 min'],[150,'150 min']],r.dur))+fld('Minimum notice',sel('notice',[[0,'No notice'],[30,'30 min'],[60,'1 hour'],[120,'2 hours'],[240,'4 hours'],[1440,'1 day']],r.notice))+
@@ -512,7 +512,7 @@ function menuGrid(list,brand,o,sel){const price=i=>{const g=i.pg[0];const ps=g?g
  return '<div class="mg-c">'+list.map(i=>{const sold=soldAt(i);return '<div class="mg-i'+(sel.includes(i.id)?' sel':'')+'"><div class="mg-t">'+thumb(i)+'<div class="mg-n"><button class="iname" onclick="openItem(\''+i.id+'\')">'+esc(i.n)+'</button><div class="xs muted">'+(i.v.length>1?i.v.length+' sizes':esc((i.v[0]||{}).n||'Regular'))+(i.groups.length?' · '+i.groups.length+' choice'+(i.groups.length>1?'s':''):'')+'</div></div>'+tdot(i.type)+'</div><div class="mg-p">'+price(i)+(i.pop?' <span class="pill p-mint">Popular</span>':'')+'</div><div class="mg-f">'+(brand?statusCell(i):(sold.includes(o)?'<button class="tog '+(i.oos[o]?'':'on')+'" aria-label="In stock" onclick="stockHere(\''+i.id+'\',\''+o+'\')"></button><span class="xs muted">In stock</span>':'<span class="stk na">Not sold here</span>'))+'<button class="ib" aria-label="Edit '+esc(i.n)+'" onclick="openItem(\''+i.id+'\')">'+icoS('pen',15)+'</button></div></div>';}).join('')+'</div>';}
 
 function init(){
- if(H10()){const _mf=window.menuFlow;window.menuFlow=function(){return (!S.menu.flow)?menuAdd():_mf.apply(this,arguments);};document.body.classList.add('h10');document.documentElement.lang='en';
+ if(H10()){S.set='ord-svc';const _mf=window.menuFlow;window.menuFlow=function(){return (!S.menu.flow)?menuAdd():_mf.apply(this,arguments);};document.body.classList.add('h10');document.documentElement.lang='en';
   const tt=document.getElementById('toast');if(tt){tt.setAttribute('role','status');tt.setAttribute('aria-live','polite');}
   const a11y=()=>{document.querySelectorAll('table th:not([scope])').forEach(th=>th.setAttribute('scope','col'));
    document.querySelectorAll('table.mtbl:not([aria-label])').forEach(e=>e.setAttribute('aria-label','Menu items'));
