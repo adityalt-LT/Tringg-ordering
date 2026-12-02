@@ -12,6 +12,8 @@ Run from the prototype folder:  python3 build_variants.py"""
 import base64, json, pathlib, re
 
 here = pathlib.Path(__file__).resolve().parent
+OB_DS_CSS = 'body.h10 .btn{height:40px;padding:0 18px;border-radius:100px;border:1.5px solid #000;background:#6dd5d5;color:#000;font-weight:700;font-size:14px;transition:transform .16s cubic-bezier(.2,.7,.2,1),box-shadow .16s cubic-bezier(.2,.7,.2,1)}\nbody.h10 .btn:hover:not(:disabled){background:#6dd5d5;color:#000;transform:translate(-3px,-3px);box-shadow:6px 6px 0 #000}\nbody.h10 .btn:active:not(:disabled){transform:none;box-shadow:2px 2px 0 #000}\nbody.h10 .btn:disabled{background:#ececec;border-color:#d4d4d4;color:#999;opacity:1}\nbody.h10 .btn.line{background:transparent;color:#000;border:1.5px solid #000}\nbody.h10 .btn.line:hover:not(:disabled){background:rgba(0,0,0,.06);transform:none;box-shadow:none}\nbody.h10 .btn.sm{height:34px;padding:0 14px;font-size:13px}\n@media(prefers-reduced-motion:reduce){body.h10 .btn:hover:not(:disabled){transform:none}}\n'
+
 def _uri(path, mime):
     return 'data:' + mime + ';base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
 LOGO = _uri(here / 'setup' / 'assets' / 'tringg-logo.png', 'image/png')
@@ -312,7 +314,7 @@ const chip=()=>''')
     if jr == '7':
         t = t.replace('</body>', '<script>' + NEWO_JS + '</script></body>')
     if jr in ('8', '9'):
-        t = t.replace('</body>', '<style>' + (here / 'setup' / 'tringg-ds.css').read_text(encoding='utf-8') + '</style><script>document.body.classList.add("h10")</script></body>')
+        t = t.replace('</body>', '<style>' + (here / 'setup' / 'tringg-ds.css').read_text(encoding='utf-8') + OB_DS_CSS + '</style><script>document.body.classList.add("h10")</script></body>')
     return t
 
 
