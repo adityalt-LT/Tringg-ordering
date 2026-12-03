@@ -682,15 +682,13 @@ if __name__ == '__main__':
         (here / fn).write_text(page, encoding='utf-8')
         print('wrote', fn, len(page) // 1024, 'KB')
 
-    # Ordering module only: dashboard without POS, reservations, calls or agents (handoff to engineering)
-    key = 'H10'
-    v, w, label, fn, *rest = VARIANTS[key]
-    su, sd, dash, enq, flow, jr, voice = (rest + [''] * 7)[:7]
-    od = build_dashboard(v, w, su, sd, dash, enq, flow, jr, '')
-    od = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><script>window.TS_ORDER_ONLY=1;</script>' + od
-    for s_, r_ in (('Square POS · kitchen too busy', 'Staff · kitchen too busy'), ("'Square · paid at counter'", "'Staff · paid at counter'"), ("'Square · 7:35 PM'", "'Staff · 7:35 PM'"), (",'Square')", ",'Staff')"), ("pos:'Square'", "pos:null"), ('Connect Stripe', 'Connect payments'), ('Stripe account', 'Payment account'), ('Stripe dashboard', 'payment dashboard'), ('Stripe entity', 'payment entity'), ('Stripe', 'the payment provider')):
-        od = od.replace(s_, r_)
-    out = here.parent / 'ordering-module'
-    out.mkdir(exist_ok=True)
-    (out / 'index.html').write_text(od, encoding='utf-8')
-    print('wrote ordering-module/index.html', len(od) // 1024, 'KB')
+    # Orders module only: the Orders screen with sample data, no POS (handoff to engineering)
+    om = build_dashboard('C', '1', '', '', '', '', '', '', '')
+    om = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><script>window.TS_ORDERS_ONLY=1;</script>' + om
+    om = om + '<style>' + (here / 'setup' / 'tringg-ds.css').read_text(encoding='utf-8') + '</style><script>' + (here / 'setup' / 'orders-only.js').read_text(encoding='utf-8') + '</script>'
+    for s_, r_ in (('Square POS · kitchen too busy', 'Staff · kitchen too busy'), ("'Square · paid at counter'", "'Staff · paid at counter'"), ("'Square · 7:35 PM'", "'Staff · 7:35 PM'"), (",'Square')", ",'Staff')"), ("pos:'Square'", 'pos:null'), ('Connect Stripe', 'Connect payments'), ('Stripe account', 'Payment account'), ('Stripe dashboard', 'payment dashboard'), ('Stripe', 'the payment provider')):
+        om = om.replace(s_, r_)
+    out2 = here.parent / 'orders-module'
+    out2.mkdir(exist_ok=True)
+    (out2 / 'index.html').write_text(om, encoding='utf-8')
+    print('wrote orders-module/index.html', len(om) // 1024, 'KB')
