@@ -203,6 +203,7 @@ function faqDel(){const i=S.ch.i;mut((j,x)=>{x.d.faqs.splice(i,1);});S.ch=null;r
 /* the sidebar: what is left, one card for every journey that was started and not finished */
 function ordLeft(){const l=[menuDone(),svcDone(),taxDone(),payDone()];if(hasDel()&&!(H7()&&S.outlet==='all'))l.push(needArea().length===0);else if(H7()&&!H8()&&OUTLETS.some(o=>delOn(o.id)&&!O(o.id).area))l.push(false);return {done:l.filter(Boolean).length,total:l.length};}
 function lefts(){const o=[],s=TS.get();
+ if(window.TS_ORDER_ONLY){if(TS.sel('ord')&&J().started&&!anyLive()){const x=ordLeft();if(x.done<x.total)o.push({k:'ord',n:'Ordering',done:x.done,total:x.total});}return o;}
  if(DB.mods.res&&TS.sel('res')&&stF().res&&!TS.stat('res').complete){const x=TS.stat('res');o.push({k:'res',n:'Reservations',done:x.done,total:x.total});}
  if(TS.sel('enq')&&stF().enq&&!TS.stat('enq').complete){const x=TS.stat('enq');o.push({k:'enq',n:'Review answers',done:x.done,total:x.total});}
  if(DB.mods.ord&&TS.sel('ord')&&J().started&&!anyLive()){const x=ordLeft();if(x.done<x.total)o.push({k:'ord',n:'Ordering',done:x.done,total:x.total});}
@@ -229,7 +230,7 @@ function menuAdd(){const brand=S.outlet==='all'||OUTLETS.length===1;
  return '<div class="ma"><div><div class="h1-lg">Add your menu</div><p class="desc" style="margin-top:6px;max-width:60ch">'+(brand?'Import it or build it here. Whatever we import lands as a draft you can edit before it goes live.':'Import it here, then manage it in All outlets. It lands as a draft you can edit before it goes live.')+'</p></div>'+
  '<div class="scard ma-c">'+
  row(icoS('store',20),'ic-mint','Google profile','31 items found on the profile you connected.','Import',"S.menu.flow='gbp';render()",'Quickest')+
- row(I.pos,'ic-mint','POS','Toast, Square, Clover and more. Stays in sync.','Connect','openPos()')+
+ (window.TS_ORDER_ONLY?'':row(I.pos,'ic-mint','POS','Toast, Square, Clover and more. Stays in sync.','Connect','openPos()'))+
  row(I.link,'ic-dust','Website','rossapizza.com/menu','Import',"S.menu.flow='web';render()")+
  row(I.bag,'ic-coral','Delivery app','DoorDash, Uber Eats or Grubhub. Drop the store page as a PDF.','Upload',"S.menu.flow='agg';render()")+
  row(I.cam,'ic-cream','Photos or PDF','A picture of your printed menu.','Upload',"S.menu.flow='upload';render()")+
@@ -523,6 +524,13 @@ function menuGrid(list,brand,o,sel){const price=i=>{const g=i.pg[0];const ps=g?g
  return '<div class="mg-c">'+list.map(i=>{const sold=soldAt(i);return '<div class="mg-i'+(sel.includes(i.id)?' sel':'')+'"><div class="mg-t">'+thumb(i)+'<div class="mg-n"><button class="iname" onclick="openItem(\''+i.id+'\')">'+esc(i.n)+'</button><div class="xs muted">'+(i.v.length>1?i.v.length+' sizes':esc((i.v[0]||{}).n||'Regular'))+(i.groups.length?' · '+i.groups.length+' choice'+(i.groups.length>1?'s':''):'')+'</div></div>'+tdot(i.type)+'</div><div class="mg-p">'+price(i)+(i.pop?' <span class="pill p-mint">Popular</span>':'')+'</div><div class="mg-f">'+(brand?statusCell(i):(sold.includes(o)?'<button class="tog '+(i.oos[o]?'':'on')+'" aria-label="In stock" onclick="stockHere(\''+i.id+'\',\''+o+'\')"></button><span class="xs muted">In stock</span>':'<span class="stk na">Not sold here</span>'))+'<button class="ib" aria-label="Edit '+esc(i.n)+'" onclick="openItem(\''+i.id+'\')">'+icoS('pen',15)+'</button></div></div>';}).join('')+'</div>';}
 
 function init(){
+ if(window.TS_ORDER_ONLY){NAV.splice(0,NAV.length,['orders','Orders','bag'],['menu','Menu','menu']);S.route='orders';
+  const ORD=[['ord-svc','Pickup & delivery'],['ord-tax','Taxes'],['ord-pay','Payments'],['ord','Advanced settings']];
+  SETNAV_ALL.splice(0,SETNAV_ALL.length,['ORDERING',ORD.slice()]);SETNAV_ONE.splice(0,SETNAV_ONE.length,['OUTLET',[['info','Basic info'],['hours','Outlet hours']]],['ORDERING',ORD.slice()]);
+  OUTLETS_ALL.forEach(o=>{o.pos=null;});
+  const _go=window.go;window.go=function(r){return _go.call(this,['orders','menu','settings','profile'].includes(r)?r:'orders');};
+  const _ro=window.renderOrders;window.renderOrders=function(){if(!document.getElementById('o-tabs'))return;return _ro.apply(this,arguments);};
+  const _rn=window.render;window.render=function(){if(!['orders','menu','settings','profile'].includes(S.route))S.route='orders';return _rn.apply(this,arguments);};}
  if(H10()){S.set='ord-svc';const _mf=window.menuFlow;window.menuFlow=function(){return (!S.menu.flow)?menuAdd():_mf.apply(this,arguments);};document.body.classList.add('h10');document.documentElement.lang='en';
   const tt=document.getElementById('toast');if(tt){tt.setAttribute('role','status');tt.setAttribute('aria-live','polite');}
   const a11y=()=>{document.querySelectorAll('table th:not([scope])').forEach(th=>th.setAttribute('scope','col'));
