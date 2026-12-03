@@ -686,7 +686,7 @@ if __name__ == '__main__':
     om = build_dashboard('C', '1', '', '', '', '', '', '', '')
     om = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><script>window.TS_ORDERS_ONLY=1;</script>' + om
     om = om + '<style>' + (here / 'setup' / 'tringg-ds.css').read_text(encoding='utf-8') + '</style><script>' + (here / 'setup' / 'orders-only.js').read_text(encoding='utf-8') + '</script>'
-    for s_, r_ in (('Square POS · kitchen too busy', 'Staff · kitchen too busy'), ("'Square · paid at counter'", "'Staff · paid at counter'"), ("'Square · 7:35 PM'", "'Staff · 7:35 PM'"), (",'Square')", ",'Staff')"), ("pos:'Square'", 'pos:null'), ('Connect Stripe', 'Connect payments'), ('Stripe account', 'Payment account'), ('Stripe dashboard', 'payment dashboard'), ('Stripe', 'the payment provider')):
+    for s_, r_ in (('LimeTray state', ''), ('LimeTray', 'Tringg'), ('Square POS · kitchen too busy', 'Staff · kitchen too busy'), ("'Square · paid at counter'", "'Staff · paid at counter'"), ("'Square · 7:35 PM'", "'Staff · 7:35 PM'"), (",'Square')", ",'Staff')"), ("pos:'Square'", 'pos:null'), ('Connect Stripe', 'Connect payments'), ('Stripe account', 'Payment account'), ('Stripe dashboard', 'payment dashboard'), ('Stripe', 'the payment provider')):
         om = om.replace(s_, r_)
     out2 = here.parent / 'orders-module'
     out2.mkdir(exist_ok=True)

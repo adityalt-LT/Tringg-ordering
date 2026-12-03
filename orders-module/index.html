@@ -1539,7 +1539,7 @@ if(window.TS_JOURNEY){STEPS.ord=[['menu','Menu'],['svc','Pickup & delivery'],['t
 </script>
 <script>
 /* Tringg Ordering prototype v2 — matches the production Tringg app.
-   Order states follow LimeTray: AWAITING PAYMENT (online only) → PLACED → ACCEPTED → PREPARED → DISPATCHED → DELIVERED (pickup: PICKED_UP)
+   Order states follow Tringg: AWAITING PAYMENT (online only) → PLACED → ACCEPTED → PREPARED → DISPATCHED → DELIVERED (pickup: PICKED_UP)
    Exits: CANCELLED · DECLINED · EXPIRED. Refunded is a payment tag, not a status. Online orders are held until paid; delivery is hidden until then. */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1626,7 +1626,7 @@ const roleNav=n=>n.map(g=>[g[0],g[1].filter(i=>setAllowed(i[0]))]).filter(g=>g[1
 const ON=id=>OUTLETS_ALL.find(o=>o.id===id)||{};
 
 /* ── menu ──
-   Brand menu (All outlets). Pricing & availability follows LimeTray's price groups:
+   Brand menu (All outlets). Pricing & availability follows Tringg's price groups:
    each group = a set of outlets + a channel + a price per size. Outlets in no group don't sell the item.
    Stock (out of stock right now) is separate, per outlet. Modifier options use the same model. */
 const OIDS=()=>OUTLETS.map(o=>o.id);
@@ -1787,7 +1787,7 @@ const svcN=k=>OUTLETS.filter(o=>svcOf(o.id,k)).length;
 const inO=o=>inScope(o)&&svcOf(o.outlet,'ord'),inR=r=>inScope(r)&&svcOf(r.outlet,'res');
 function syncMods(){const sc=S.outlet==='all'?OUTLETS:[ON(S.outlet)];DB.mods.res=sc.some(o=>svcOf(o.id,'res'));DB.mods.ord=sc.some(o=>svcOf(o.id,'ord'));}
 function loadScenario(k){
-  DB={k,mods:{res:MODS.res,ord:MODS.ord},om:Object.fromEntries(OUTLETS_ALL.map(o=>[o.id,{res:MODS.res,ord:MODS.ord}])),payOv:{},ohx:{},orderingOn:k!=='off'&&MODS.ord,subscribed:k!=='off',menuState:k==='off'?'none':'live',menuSource:k==='off'?null:'LimeTray menu',
+  DB={k,mods:{res:MODS.res,ord:MODS.ord},om:Object.fromEntries(OUTLETS_ALL.map(o=>[o.id,{res:MODS.res,ord:MODS.ord}])),payOv:{},ohx:{},orderingOn:k!=='off'&&MODS.ord,subscribed:k!=='off',menuState:k==='off'?'none':'live',menuSource:k==='off'?null:'Tringg menu',
    stripe:k==='off'?'none':'active',payPick:{call:true,store:true},serviceSet:k!=='off',posSync:k!=='off',aaDefault:true,aaExc:{ls:false},
    autoAccept:Object.fromEntries(OUTLETS.map(o=>[o.id,!['ls'].includes(o.id)])),orders:k==='live'?mkOrders():[],calls:mkCalls(k),res:clone(RES),
    items:clone(MENU.items),cats:clone(MENU.cats),groups:clone(MENU.groups),wins:clone(MENU.wins),taxes:clone(MENU.taxes),pending:0,snap:null,zones:Object.fromEntries(OUTLETS.map(o=>[o.id,o.isNew?[]:ZONES[o.id]?clone(ZONES[o.id]):[]])),deliveryMode:Object.fromEntries(OUTLETS.map(o=>[o.id,o.isNew?null:['wp','lp'].includes(o.id)?'zones':'radius'])),
@@ -2216,7 +2216,7 @@ function renderOrderDetail(){
    <div class="dsec"><div class="dsec-l">Payment</div><div class="courier"><div class="ic">${I.card}</div><div style="min-width:0;flex:1"><div class="t">${pl[0]}</div><div class="s">${pl[1]}</div></div>${o.pay==='after'&&o.payState==='due'&&!CLOSED.includes(o.state)&&!pend&&!pos?`<button class="btn btn-line btn-sm" onclick="markPaid('${o.id}')">${o.ful==='delivery'?'Mark cash collected':'Mark paid'}</button>`:''}</div>
     ${o.pevt.length?`<div class="tl" style="margin-top:-4px">${o.pevt.map(p=>`<div class="tl-i" style="padding:8px 0"><div><div class="small" style="font-weight:500">${esc(p[0])}</div><div class="xs muted">${esc(p[1])}</div></div></div>`).join('')}</div>`:''}</div>`;
   if(o.ful==='delivery'&&o.addr)h+=`<div class="dsec"><div class="dsec-l">Deliver to</div><div class="small">${esc(o.addr)}</div></div>`;
-  h+=`<div class="dsec"><div class="dsec-l">Status timeline <span class="r code">LimeTray state</span></div><div class="tl">${lcSteps.map(s=>{const e=o.ev.find(x=>x.c===s);const bad=['DECLINED','EXPIRED','CANCELLED'].includes(s);const isCur=s===cur&&!pend;
+  h+=`<div class="dsec"><div class="dsec-l">Status timeline <span class="r code"></span></div><div class="tl">${lcSteps.map(s=>{const e=o.ev.find(x=>x.c===s);const bad=['DECLINED','EXPIRED','CANCELLED'].includes(s);const isCur=s===cur&&!pend;
     return `<div class="tl-i ${e?'':'pending'}"><span class="tl-c ${e?(bad?'bad':'done'):isCur?'cur':''}">${e?(bad?I.x:I.check):''}</span><div style="flex:1"><div class="tl-t">${LCL[s]} <span class="code">${s}</span></div><div class="tl-s">${e?e.t+' · '+esc(e.w):'Pending'}</div></div></div>`;}).join('')}</div></div>
    <div class="dsec"><div class="dsec-l">Call</div><button class="mini" onclick="S.calls.sel='${o.call}';go('calls')" style="padding:0"><span class="av mint" style="width:36px;height:36px">${I.phone}</span><span class="m"><span class="t" style="display:block">${o.call} · recording and transcript</span><span class="s" style="display:block">${clock(o.placed)}</span></span>${I.arrow}</button></div></div>`;
   el.innerHTML=h;
@@ -2290,7 +2290,7 @@ function renderCalls(){
 
 /* ════════ MENU ════════
    All outlets view: build and edit the brand menu. Single outlet view: that outlet's prices, what it sells, and stock.
-   Imports land as a DRAFT inside the same editor. Live edits are staged until Publish (LimeTray On / Off pattern).
+   Imports land as a DRAFT inside the same editor. Live edits are staged until Publish (Tringg On / Off pattern).
    Multi-outlet changes always go through one shared component: the outlet picker. */
 
 /* ── Outlet picker: one component for every "which outlets?" question ── */
@@ -3006,10 +3006,10 @@ const SPEC={
  overview:['Today at a glance for reservations and ordering together. The ordering card only appears once ordering is on; before that, a single nudge points to setup.',[
   ['decision','One subscription, capabilities per agent','Enquiry, reservation and ordering are all included. No module is sold or locked; a merchant turns a capability off per agent.'],
   ['decision','No ordering onboarding yet','Onboarding stays enquiry + reservation. Ordering setup is a 4-step guide inside Orders until onboarding is redesigned.']]],
- orders:['Every phone order. States follow LimeTray. The POS sync switch sits top right because it decides where orders are accepted and moved: on the POS, or here.',[
+ orders:['Every phone order. States follow Tringg. The POS sync switch sits top right because it decides where orders are accepted and moved: on the POS, or here.',[
   ['decision','Two ways an order is handled','POS connected (sync on): the order goes straight to the POS; accept, decline and statuses happen there and show here read-only. No POS: accept or decline here (or auto-accept), then move it Prepared → Picked up / Dispatched → Delivered here.'],
-  ['decision','Online orders are held until paid','Every online order waits in Awaiting payment (LimeTray’s PAYMENT AWAITED). Pickup orders are visible but locked, and show Payment failed after a failed attempt. Delivery orders are hidden from staff until paid. The link lasts 15 minutes in total, with retries; a failed attempt doesn’t restart the clock. Paid means Placed, then auto-accept or staff decide.'],
-  ['decision','States follow LimeTray','Placed (not Pending), Accepted, Prepared, Dispatched, Delivered, Picked up, Cancelled. No Preparing. Declined and Expired are Tringg additions that map to Cancelled with a reason. Refunded is a tag, not a status, because items can be refunded on an open order.'],
+  ['decision','Online orders are held until paid','Every online order waits in Awaiting payment (Tringg’s PAYMENT AWAITED). Pickup orders are visible but locked, and show Payment failed after a failed attempt. Delivery orders are hidden from staff until paid. The link lasts 15 minutes in total, with retries; a failed attempt doesn’t restart the clock. Paid means Placed, then auto-accept or staff decide.'],
+  ['decision','States follow Tringg','Placed (not Pending), Accepted, Prepared, Dispatched, Delivered, Picked up, Cancelled. No Preparing. Declined and Expired are Tringg additions that map to Cancelled with a reason. Refunded is a tag, not a status, because items can be refunded on an open order.'],
   ['decision','Pre-orders','A caller can order for later the same day. The order lands in Orders marked with its time and follows the normal steps. Configurable per outlet.'],
   ['decision','Cash on delivery is rule-based','Delivery is paid online by default because of fake-order risk. The merchant can allow cash up to an amount limit, for repeat customers, or both. New callers always get a link.'],
   ['beats','Changes allowed before acceptance','The agent can still edit or cancel a PLACED order when the caller calls back. Maple makes the caller cancel and re-order.'],
@@ -3017,7 +3017,7 @@ const SPEC={
   ['decision','Refund from the order','For the rare paid order the kitchen can’t make: refund the whole order (it moves to Cancelled) or single items. Declined or unaccepted paid orders are refunded in full automatically.']],
   [['Charge','Before kitchen (pay by link)','Charged by link; delivery waits for payment'],['Decline','—','Only pay-at-pickup orders; nothing to refund'],['Refund','—','Whole order or items, from the order'],['Status sync','POS partners','POS webhooks + manual for no-POS']]],
  calls:['Unchanged layout from production, with an Orders tab and a link from each order call to its order.',[['parity','Order ↔ call link','Open the order from the call and the call from the order.'],['decision','Calls-only KPIs','Success rate, Calls, Transfer rate, Avg duration. No order counts or GMV here; those live in Orders (same as the v0 Calls PRD).']]],
- menu:['Built once for all outlets. Pricing & availability uses LimeTray’s price groups (outlets + channel + price per size), so 12 or 120 outlets are managed the same way. Every multi-outlet choice goes through one outlet picker with search and regions.',[
+ menu:['Built once for all outlets. Pricing & availability uses Tringg’s price groups (outlets + channel + price per size), so 12 or 120 outlets are managed the same way. Every multi-outlet choice goes through one outlet picker with search and regions.',[
   ['decision','Price groups, not per-outlet toggles','Each group is a set of outlets and a channel with a price per size. Outlets in no group don’t sell the item. A single outlet view can split itself into its own group to change its price.'],
   ['decision','One outlet picker everywhere','Search, regions with select-all, select all / clear, and a per-outlet note (for example “in group 2”, “3 off”). Used in price groups, stock, bulk changes, slots, taxes, Availability and Delivery settings.'],
   ['decision','Bulk prices & outlets','Select items, then change prices (% or $, by channel), start or stop selling, or mark out of stock / back in stock at any set of outlets.'],
@@ -3228,14 +3228,17 @@ body.h10 .mv-chips button{border:1px solid #000}
 .h10 .os-r span>.stk{display:inline-flex;margin:0 8px 2px 0;vertical-align:middle}
 </style><script>/* Orders module only: Orders screen, sample data, no POS, no setup. */
 (function(){
- document.body.classList.add('h10');{const st=document.createElement('style');st.textContent='.rail-nav .bdg.new,.odd-new{display:none}';document.head.appendChild(st);}document.documentElement.lang='en';
+ document.body.classList.add('h10');{const st=document.createElement('style');st.textContent='.rail-nav .bdg.new,.odd-new,.proto,.proto-tog{display:none}.work{overflow:hidden;gap:14px;padding:18px 28px 20px}.tiles{gap:12px}.tile{padding:12px 16px!important;min-height:0!important}.tile .v{font-size:24px!important;line-height:1.1}.tile .l{font-size:12.5px}.split{overflow:hidden}.lcard,.dcard{display:flex;flex-direction:column;min-height:0;overflow:hidden}.lcard .lst{flex:1;min-height:0;overflow-y:auto}.dcard{overflow-y:auto}';document.head.appendChild(st);}document.documentElement.lang='en';
  NAV.splice(0,NAV.length,['orders','Orders','bag']);
  OUTLETS_ALL.forEach(o=>{o.pos=null;});
- FULL=true;ROLE_OUT.owner=OUTLETS_ALL.map(o=>o.id);setScen('live');S.outlet=OUTLETS.length>1?'all':OUTLETS[0].id;DB.orderingOn=true;DB.subscribed=true;DB.mods.ord=true;
+ window.mixBanner=()=>'';window.heldStrip=()=>'';
+ FULL=true;ROLE_OUT.owner=[...new Set(mkOrders().map(o=>o.outlet))];setScen('live');S.outlet=OUTLETS.length>1?'all':OUTLETS[0].id;DB.orderingOn=true;DB.subscribed=true;DB.mods.ord=true;
  S.route='orders';
  const _go=window.go;window.go=function(r){return _go.call(this,r==='orders'?'orders':'orders');};
  VIEWS.orders=()=>vOrders();
- const _r=window.render;window.render=function(){const r=_r.apply(this,arguments);try{if(S.route==='orders'&&document.getElementById('o-tabs'))renderOrders();document.querySelectorAll('#view button').forEach(b=>{if(/Settings/i.test(b.textContent))b.remove();});}catch(e){}return r;};
+ const _r=window.render;window.render=function(){const r=_r.apply(this,arguments);try{if(S.route==='orders'&&document.getElementById('o-tabs'))renderOrders();document.querySelectorAll('#view button').forEach(b=>{if(/Settings/i.test(b.textContent))b.remove();});document.querySelectorAll('.work > .banner,.work > .aa-s').forEach(e=>e.remove());}catch(e){}return r;};
  render();
+ {const f=DB.orders.find(o=>o.state==='PLACED');if(f){S.orders.sel=f.id;render();}}
+ const tt=document.getElementById('toast');if(tt){tt.classList.remove('show');setTimeout(()=>tt.classList.remove('show'),50);}
 })();
 </script>

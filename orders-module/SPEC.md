@@ -21,16 +21,16 @@ Status: draft v1 for dev handoff. The clickable prototype in this folder (`index
 ## 2. The prototype
 
 - Open `index.html` in a browser. No build, no server, no network required.
-- It loads the "Live" sample data: 16 orders across 13 outlets, in every state.
-- The panel at the bottom of the left rail (`Prototype · Owner · Live`) switches role and data set. It is not part of the product.
-- The blue "Prototype only" banner and its two buttons ("Simulate: caller pays", "Simulate: link expires") stand in for the payment provider callback. In the product they are replaced by the real event. Staff never see this banner.
+- It loads sample data: 16 orders across 4 outlets (Wicker Park, River North, Loop, Logan Square), in every state.
+- Payment events (caller pays, link expires) are not simulated in this build. Engineering wires the real provider events; the Awaiting payment tab shows the held order.
 - Read the code for exact copy and edge cases. Do not lift it.
 
 ## 3. Screen layout
 
-1. **Auto-accept banner**: tells the user whether orders skip approval at the selected outlet(s). In All outlets it says "Auto-accept is on at N of M outlets" and names the outlets that wait for approval.
-2. **Tiles**: Orders today, Cancelled / declined / expired, Average time to ready, GMV today. Scoped to the selected outlet(s) and to today.
-3. **Latest orders** (left) and **order detail** (right). On narrow screens the detail opens over the list.
+1. **Tiles**: Orders today, Cancelled / declined / expired, Average time to ready, GMV today. Scoped to the selected outlet(s) and to today.
+2. **Latest orders** (left) and **order detail** (right). Each scrolls on its own, so every order and the whole detail can be reached. On narrow screens the detail opens over the list.
+
+There is no auto-accept banner on this screen. Whether orders skip approval is an outlet setting (section 7).
 
 ### 3.1 Tabs
 
@@ -110,7 +110,7 @@ Rules from the prototype:
 
 | Setting | Used for |
 |---|---|
-| Auto-accept default and per-outlet exceptions | The banner, and whether orders start at `PLACED` |
+| Auto-accept default and per-outlet exceptions | Whether orders start at `PLACED` or skip to `ACCEPTED` |
 | Time to accept (5, 10, 15 min) | The countdown and expiry |
 | Pickup and delivery on or off | Which fulfilment values can occur |
 | Payment rules (online, at pickup, cash rules, fallbacks) | `pay`, `payState` and expiry fallbacks |
