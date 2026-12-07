@@ -314,6 +314,9 @@ const chip=()=>''')
     if jr == '7':
         t = t.replace('</body>', '<script>' + NEWO_JS + '</script></body>')
     if jr in ('8', '9'):
+        t = must(t, "<h1 class=\"rdy-h\">Your outlet is ready.</h1>", "<h1 class=\"rdy-h\">Your outlets are created.</h1>")
+        t = must(t, "<p>${esc(n)} is created and knows your restaurant.</p>", "<p>${esc(n)} is created and knows your restaurant.<small>All your outlets are created. The others stay locked until billing is on.</small></p>")
+        t = must(t, "<p>Set up one service to go live.<small>Enquiries, Reservations or Ordering.</small></p>", "<p>Set up your first outlet.<small>Then unlock the rest yourself, or invite each manager to set up their own.</small></p>")
         t = t.replace('</body>', '<style>' + (here / 'setup' / 'tringg-ds.css').read_text(encoding='utf-8') + OB_DS_CSS + '</style><script>document.body.classList.add("h10")</script></body>')
     return t
 
@@ -511,6 +514,7 @@ function ovEnhance(){document.querySelectorAll('#view .ov-grid .card:not(.agent)
                 t = must(t, "pop:i=>i.pop,oos:i=>soldAt(i).some(x=>i.oos[x]),notype:", "pop:i=>i.pop,sug:i=>i.sug,oos:i=>soldAt(i).some(x=>i.oos[x]),notype:")
                 t = must(t, "const FL={all:'All',check:'Needs a check',info:'Missing info',oos:'Out of stock',pop:'Popular',", "const FL={all:'All',check:'Needs a check',info:'Missing info',oos:'Out of stock',pop:'Popular',sug:'Suggested',")
                 t = must(t, ".filter(t=>t[0]!=='tax'||isOwner());", ".filter(t=>t[0]!=='tax'||isOwner()).filter(t=>!(DB.menuState==='draft'&&t[0]==='avail'));")
+                t = must(t, '<div><div class="k">Locations with a menu</div><div class="v">10 of ${OUTLETS.length}</div></div>', '<div><div class="k">Menu for ${esc(S.outlet===\'all\'?OUTLETS[0].name:ON(S.outlet).name)}</div><div class="v">${pill(\'p-green\',\'Menu found\')}</div></div>')
                 t = must(t, "${body}</div></div>${bar}`;}", "${body}${draft?JR.reviewEnd():''}</div></div>${bar}`;}")
             # Menu · Items polish
             t = must(t, "function opLabel(ids){ids=ids||[];", "function opLabel(ids){ids=(ids||[]).filter(x=>OUTLETS.some(o=>o.id===x));")
@@ -685,8 +689,14 @@ if __name__ == '__main__':
         page = wrapper(label, build_onboarding(v, w, su, sd, dash, enq, flow, voice, jr), build_dashboard(v, w, su, sd, dash, enq, flow, jr, voice), 'db' if ((sd or dash) and not voice) else '')
         if voice:
             page = page.replace('</body></html>', voice_block() + '</body></html>')
-        (here / fn).write_text(page, encoding='utf-8')
-        print('wrote', fn, len(page) // 1024, 'KB')
+        if key == 'H10':
+            (here / 'current').mkdir(exist_ok=True)
+            (here / 'current' / 'index.html').write_text(page, encoding='utf-8')
+            print('wrote current/index.html', len(page) // 1024, 'KB')
+        else:
+            (here / 'archive').mkdir(exist_ok=True)
+            (here / 'archive' / fn).write_text(page, encoding='utf-8')
+            print('wrote archive/' + fn, len(page) // 1024, 'KB')
 
     # Orders module only: the Orders screen with sample data, no POS (handoff to engineering)
     om = build_dashboard('C', '1', '', '', '', '', '', '', '')
