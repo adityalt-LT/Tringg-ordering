@@ -111,7 +111,7 @@ window.ordRows=()=>{const one=S.outlet!=='all',R=ids().map(id=>({id,v:DB.svc[id]
   ${row('Accepting orders',aa,'aa')}
   ${row('Pre-orders',pre,'pre')}</div>`;};
 
-window.CHP={chBody,chScope,targets,applyOne};
+window.CHP={chBody,chScope,targets,applyOne,secHtml};
 const css=`
 #sdlg{position:relative;z-index:100}
 .sd-bk,.ch-bk{position:fixed;inset:0;display:grid;place-items:center;padding:24px;animation:sdf .18s ease both}

@@ -506,6 +506,12 @@ function ovEnhance(){document.querySelectorAll('#view .ov-grid .card:not(.agent)
             t = must(t, "const SETNAV_ALL=[['PHONE',[['phone-all','Phone numbers']]],", "const SETNAV_ALL=[['PHONE',[['phone-all','Phone numbers']]],['RESERVATIONS',[['res-set','Booking rules']]],")
             t = must(t, "${!DB.mods.ord&&['ord','ord-pos'].includes(i[0])?'off':''}", "${(!DB.mods.ord&&['ord','ord-svc','ord-tax','ord-pay','ord-pos'].includes(i[0]))||(!DB.mods.res&&i[0]==='res-set')?'off':''}")
             t = must(t, "return !DB.mods.ord&&['ord','ord-pos'].includes(S.set)?greyed(c,'ord'):c;", "return !DB.mods.ord&&['ord','ord-svc','ord-tax','ord-pay','ord-pos'].includes(S.set)?greyed(c,'ord'):(!DB.mods.res&&S.set==='res-set'?greyed(c,'res'):c);")
+            if jr in ('8', '9'):
+                t = must(t, "return (i.v.length>1?'<span class=\"tag\">Size</span> ':'')+(g.length>2", "return (g.length>2")
+                t = must(t, "pop:i=>i.pop,oos:i=>soldAt(i).some(x=>i.oos[x]),notype:", "pop:i=>i.pop,sug:i=>i.sug,oos:i=>soldAt(i).some(x=>i.oos[x]),notype:")
+                t = must(t, "const FL={all:'All',check:'Needs a check',info:'Missing info',oos:'Out of stock',pop:'Popular',", "const FL={all:'All',check:'Needs a check',info:'Missing info',oos:'Out of stock',pop:'Popular',sug:'Suggested',")
+                t = must(t, ".filter(t=>t[0]!=='tax'||isOwner());", ".filter(t=>t[0]!=='tax'||isOwner()).filter(t=>!(DB.menuState==='draft'&&t[0]==='avail'));")
+                t = must(t, "${body}</div></div>${bar}`;}", "${body}${draft?JR.reviewEnd():''}</div></div>${bar}`;}")
             # Menu · Items polish
             t = must(t, "function opLabel(ids){ids=ids||[];", "function opLabel(ids){ids=(ids||[]).filter(x=>OUTLETS.some(o=>o.id===x));")
             t = must(t, "function stockTxt(x){const s=soldAt(x),out=s.filter(o=>x.oos[o]);return out.length?`<span style=\"color:var(--coral-700)\">Out at ${out.length===1?esc(ON(out[0]).short):out.length+' outlets'}</span>`:'<span class=\"muted\">Available</span>';}", "function stockTxt(x){const s=soldAt(x).filter(o=>OUTLETS.some(z=>z.id===o)),out=s.filter(o=>x.oos[o]);return out.length?`<span class=\"stk out\">Out at ${out.length===1?esc(ON(out[0]).short):out.length+' outlets'}</span>`:'<span class=\"stk ok\">Available</span>';}")
