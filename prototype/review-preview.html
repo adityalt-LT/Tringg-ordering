@@ -2398,7 +2398,7 @@ function pickOutlet(id){TS.beforeOutlet(id);if(S.route!=='settings')S.route='ove
   render();}
 function setScen(k){try{localStorage.setItem('tringg-proto-v2',k);}catch(e){}applyRole(true);loadScenario(k);applyRole();S.orders.sel=null;S.calls.sel=null;S.menu.flow=null;S.orders.tab='pending';render();toast('Prototype: '+SCEN[k].t);}
 function go(r){S.route=r;S.nav=false;S.acct=false;try{history.replaceState(null,'','#'+r);}catch(e){}render();}
-function goSet(k){if(k==='ord-hours'){S.set='hours';if(S.outlet==='all')S.outlet='wp';go('settings');setTimeout(()=>{const e=$('ohrs');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},80);return;}const M={'ord-controls':'acc','ord-pre':'pre','ord-msg':'ml','ord-pay':'pay','ord-delivery':'svc','ord-tax':'tax','ord-menu':'menu','ord-cap':'cap','ord-sub':'sub'};let sec=null;if(M[k]){sec=M[k];k='ord';}S.set=k;if(['phone','info','hours','faq'].includes(k)&&S.outlet==='all')S.outlet='wp';go('settings');if(sec)setTimeout(()=>{const e=$('ordsec-'+sec);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},80);}
+function goSet(k){if(k==='ord-hours'){S.set='hours';if(S.outlet==='all')S.outlet='wp';go('settings');setTimeout(()=>{const e=$('ohrs');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},80);return;}const M={'ord':'acc','ord-pre':'pre','ord-msg':'ml','ord-pay':'pay','ord-delivery':'svc','ord-tax':'tax','ord-menu':'menu','ord-cap':'cap','ord-sub':'sub'};let sec=null;if(M[k]){sec=M[k];k='ord';}S.set=k;if(['phone','info','hours','faq'].includes(k)&&S.outlet==='all')S.outlet='wp';go('settings');if(sec)setTimeout(()=>{const e=$('ordsec-'+sec);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},80);}
 const TITLE={overview:()=>'Today · Mon 28 Sept',reservations:()=>'Reservations · '+DB.res.filter(inR).length+' total',orders:()=>'Orders',calls:()=>'Calls',menu:()=>'Menu',agents:()=>'Agents',settings:()=>'Settings',profile:()=>'My profile'};
 function renderTop(){
   const posOutlets=OUTLETS.filter(o=>o.pos&&inScope(o));
@@ -3068,7 +3068,7 @@ function menuFlow(){const f=S.menu.flow,back=`<button class="btn btn-ghost btn-s
   if(f==='extracting'){const st=['Reading','Finding categories','Matching sizes and prices','Building choices','Checking allergens'],si=Math.min(4,Math.floor(S.menu.pct/20));
     return `<div class="scard"><div class="eyebrow">${esc(S.menu.src)}</div><div class="h2">${st[si]}…</div><div class="prog"><i style="width:${S.menu.pct}%"></i></div><div class="small muted">This can take a few minutes, and sometimes a few hours. You do not have to wait here. We will tell you when it is ready.</div><div><button class="btn btn-dark" onclick="JR.go()">Continue setup</button></div></div>`;}
   return '';}
-function startExtract(src){S.menu.files=[];S.menu.src=src;S.menu.flow='extracting';S.menu.pct=0;render();const t=setInterval(()=>{S.menu.pct+=8;if(S.menu.pct>=100){clearInterval(t);S.menu.flow=null;buildDraft(src);render();}else if(S.route==='menu')render();},2200);}
+function startExtract(src){S.menu.files=[];S.menu.src=src;S.menu.flow='extracting';S.menu.pct=0;render();const t=setInterval(()=>{S.menu.pct+=34;if(S.menu.pct>=100){clearInterval(t);S.menu.flow=null;buildDraft(src);render();}else if(S.route==='menu')render();},900);}
 function buildDraft(src){
   const pos=POS_LIST.includes(src),agg=/\(uploaded\)/.test(src);
   DB.cats=clone(MENU.cats);DB.groups=clone(MENU.groups);DB.wins=clone(MENU.wins);DB.items=clone(MENU.items);DB.menuSource=src;DB.menuState='draft';DB.pending=0;S.menu.tab='items';S.menu.f='check';S.menu.sel=[];S.menu.cut=0;
@@ -3379,7 +3379,7 @@ function vSettings(){
   const ic=k=>(I[SETIC[k]]||'').replace(/width="\d+" height="\d+"/,'width="18" height="18"');
   return `<div class="sset"><nav class="snav" aria-label="Settings">${nav.map(g=>`<div class="sn-sec">${g[0]}</div>`+g[1].map(i=>`<button class="sn ${S.set===i[0]?'on':''} ${(!DB.mods.ord&&['ord','ord-svc','ord-tax','ord-pay','ord-pos'].includes(i[0]))||(!DB.mods.res&&i[0]==='res-set')?'off':''}" onclick="S.set='${i[0]}';render()">${ic(i[0])}${i[1]}${(window.JR&&JR.navBadge&&JR.navBadge(i[0]))||badge(i[0])}</button>`).join('')).join('')}
    <div class="scope-note" ${OUTLETS.length>1?'':'hidden'}>${S.outlet==='all'?'<b>All outlets.</b> Pick an outlet in the left menu to set it up.':'<b>'+esc(ON(S.outlet).short)+'.</b> Payments, taxes and auto-accept are set once for every outlet.'}</div></nav>
-   <div class="scroll"><div class="spage">${R()==='staff'?`<div class="banner b-dust" style="pointer-events:auto;opacity:1">${I.lock}<div><b>View only.</b> Staff can see how the outlet is set up. A Manager or Owner changes settings.</div></div>`:''}${(()=>{const c=(SET[S.set]||SET['ord-controls'])();return !DB.mods.ord&&['ord','ord-svc','ord-tax','ord-pay','ord-pos'].includes(S.set)?greyed(c,'ord'):(!DB.mods.res&&S.set==='res-set'?greyed(c,'res'):c);})()}</div></div></div>`;
+   <div class="scroll"><div class="spage">${R()==='staff'?`<div class="banner b-dust" style="pointer-events:auto;opacity:1">${I.lock}<div><b>View only.</b> Staff can see how the outlet is set up. A Manager or Owner changes settings.</div></div>`:''}${(()=>{const c=(SET[S.set]||SET['ord'])();return !DB.mods.ord&&['ord','ord-svc','ord-tax','ord-pay','ord-pos'].includes(S.set)?greyed(c,'ord'):(!DB.mods.res&&S.set==='res-set'?greyed(c,'res'):c);})()}</div></div></div>`;
 }
 const sH=(t,d,scope)=>`<div class="spage-h"><div><div class="h1-lg">${t}</div>${d?`<p class="desc" style="margin-top:6px">${d}</p>`:''}</div><div class="scope">${scope==='all'?'All outlets':'Outlet · '+esc(ON(S.outlet).name)}</div></div>`;
 const CARRIERS={'AT&T':['*21*13125550147#','#21#'],'Verizon':['*72 3125550147','*73'],'T-Mobile':['**21*13125550147#','##21#']};
@@ -4899,4 +4899,12 @@ window.fxMorePage=function(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?D
  window.addEventListener('message',function(e){if(e.data&&e.data.tringg==='ctxreq'){last='';tick();}});
  setInterval(tick,500);
 })();
-</script>
+</script><div id="pv" style="position:fixed;right:14px;bottom:14px;z-index:99999;background:#111;color:#fff;border-radius:12px;padding:8px 10px;font:500 12px Poppins,sans-serif;display:flex;gap:8px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)"><span>Jump to</span><select id="pvs" style="font:inherit;padding:5px 8px;border-radius:8px;border:0"><option value="">Choose a screen…</option><option value="draft">Menu · review import (issues)</option><option value="live">Menu · published (with data)</option><option value="avail">Menu · Stock &amp; availability</option><option value="tax">Settings · Taxes</option><option value="pay">Settings · Payments</option><option value="more">Settings · Advanced</option></select></div>
+<script>(function(){function seed(){S.outlet=S.outlet==='all'?S.outlet:S.outlet;go('menu');S.menu.flow=null;buildDraft('Google Business Profile');S.menu.tab='items';}
+function pub(){seed();DB.items.forEach(function(i){i.chk=null;i.pg.forEach(function(g){g.p=g.p.map(function(v){return v==null?5:v})})});DB.groups.forEach(function(g){g.opts.forEach(function(x){x.pg.forEach(function(y){y.p=y.p.map(function(v){return v==null?1:v})})})});var g4=gById('g4');if(g4&&!g4.opts.length)g4.opts=[{id:'ox',n:'Option',aka:[],type:'veg',all:[],pg:pgAll([0]),oos:{}}];publishDraft();}
+document.getElementById('pvs').onchange=function(){var v=this.value;if(!v)return;try{
+ if(v==='draft'){seed();S.menu.f='fix';}
+ else if(v==='live'){pub();S.menu.tab='items';S.menu.f='all';S.menu.cat='pz';}
+ else if(v==='avail'){pub();S.menu.tab='avail';}
+ else{go('settings');S.set=v==='tax'?'ord-tax':v==='pay'?'ord-pay':'ord';}
+ render();}catch(e){console.error(e)}this.value='';};})();</script>

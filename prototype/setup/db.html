@@ -3067,7 +3067,7 @@ function menuFlow(){const f=S.menu.flow,back=`<button class="btn btn-ghost btn-s
   if(f==='extracting'){const st=['Reading','Finding categories','Matching sizes and prices','Building choices','Checking allergens'],si=Math.min(4,Math.floor(S.menu.pct/20));
     return `<div class="scard"><div class="eyebrow">${esc(S.menu.src)}</div><div class="h2">${st[si]}…</div><div class="prog"><i style="width:${S.menu.pct}%"></i></div><div class="small muted">This can take a few minutes, and sometimes a few hours. You do not have to wait here. We will tell you when it is ready.</div><div><button class="btn btn-dark" onclick="JR.go()">Continue setup</button></div></div>`;}
   return '';}
-function startExtract(src){S.menu.files=[];S.menu.src=src;S.menu.flow='extracting';S.menu.pct=0;render();const t=setInterval(()=>{S.menu.pct+=8;if(S.menu.pct>=100){clearInterval(t);S.menu.flow=null;buildDraft(src);render();}else if(S.route==='menu')render();},2200);}
+function startExtract(src){S.menu.files=[];S.menu.src=src;S.menu.flow='extracting';S.menu.pct=0;render();const t=setInterval(()=>{S.menu.pct+=34;if(S.menu.pct>=100){clearInterval(t);S.menu.flow=null;buildDraft(src);render();}else if(S.route==='menu')render();},900);}
 function buildDraft(src){
   const pos=POS_LIST.includes(src),agg=/\(uploaded\)/.test(src);
   DB.cats=clone(MENU.cats);DB.groups=clone(MENU.groups);DB.wins=clone(MENU.wins);DB.items=clone(MENU.items);DB.menuSource=src;DB.menuState='draft';DB.pending=0;S.menu.tab='items';S.menu.f='check';S.menu.sel=[];S.menu.cut=0;
