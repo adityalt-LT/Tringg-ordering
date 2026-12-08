@@ -2396,7 +2396,7 @@ function pickOutlet(id){TS.beforeOutlet(id);if(S.route!=='settings')S.route='ove
   if(S.route==='settings'){const all=id==='all';const inAll=SETNAV_ALL.flatMap(g=>g[1]).some(i=>i[0]===S.set);const LAND=/^[89]$/.test(window.TS_JOURNEY)?'ord-svc':null;if(all&&!inAll)S.set=LAND||'ord';if(!all&&inAll&&!SETNAV_ONE.flatMap(g=>g[1]).some(i=>i[0]===S.set))S.set=LAND||'phone';}
   render();}
 function setScen(k){try{localStorage.setItem('tringg-proto-v2',k);}catch(e){}applyRole(true);loadScenario(k);applyRole();S.orders.sel=null;S.calls.sel=null;S.menu.flow=null;S.orders.tab='pending';render();toast('Prototype: '+SCEN[k].t);}
-function go(r){if(/^[12]$/.test(window.TS_SD)&&r==='settings'){S.sdlg=true;S.nav=false;S.acct=false;render();return;}S.route=r;S.nav=false;S.acct=false;try{history.replaceState(null,'','#'+r);}catch(e){}render();}
+function go(r){S.route=r;S.nav=false;S.acct=false;try{history.replaceState(null,'','#'+r);}catch(e){}render();}
 function goSet(k){if(k==='ord-hours'){S.set='hours';if(S.outlet==='all')S.outlet='wp';go('settings');setTimeout(()=>{const e=$('ohrs');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},80);return;}const M={'ord-controls':'acc','ord-pre':'pre','ord-msg':'ml','ord-pay':'pay','ord-delivery':'svc','ord-tax':'tax','ord-menu':'menu','ord-cap':'cap','ord-sub':'sub'};let sec=null;if(M[k]){sec=M[k];k='ord';}S.set=k;if(['phone','info','hours','faq'].includes(k)&&S.outlet==='all')S.outlet='wp';go('settings');if(sec)setTimeout(()=>{const e=$('ordsec-'+sec);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},80);}
 const TITLE={overview:()=>'Today · Mon 28 Sept',reservations:()=>'Reservations · '+DB.res.filter(inR).length+' total',orders:()=>'Orders',calls:()=>'Calls',menu:()=>'Menu',agents:()=>'Agents',settings:()=>'Settings',profile:()=>'My profile'};
 function renderTop(){
@@ -4835,6 +4835,13 @@ window.fxMorePage=function(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?D
    row('pre','Pre-orders',sum,preBody)+
    (set?row('lg','Large orders and menu link','Hand big orders to your team, and share a link to your menu.',sec('lgx')):'')+'</div>';};
 })();
+
+/* ═══════════ Settings are never a dialog: every old "open settings dialog" call lands on the full Settings page ═══════════
+   Entry point: profile menu (bottom of the primary nav) → Settings. The secondary nav lists every settings page. */
+(function(){const _r=window.render;
+  window.render=function(){if(S.sdlg||S.ch){S.sdlg=false;S.ch=null;S.xfer=null;S.route='settings';}return _r.apply(this,arguments);};
+  window.sdClose=function(){S.sdlg=false;S.ch=null;S.route='overview';render();};
+})();
 </script><!--FB-END--><script>/* Tells the wrapper which screen the user is on, so Katie can talk about it. */
 (function(){
  var last='',tm=null;
@@ -4844,7 +4851,7 @@ window.fxMorePage=function(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?D
   if(S.zed)return 'db.area';
   if(document.querySelector('.ts-sheet')){var h=document.querySelector('.ts-h');return /Go live|Subscribe|plan/i.test((h&&h.textContent)||'')?'db.go.sheet':null;}
   if(S.ch){var k=S.ch.k;var m={resr:'db.ch.resr',pick:'db.ch.pick',del:'db.ch.del',tax:'db.ch.tax',payx:'db.ch.payx',accx:'db.ch.accx',pre:'db.ch.pre'};return m[k]||null;}
-  if(S.sdlg){if(S.set==='faq')return S.faqCat==='res'?'db.set.faq.res':'db.set.faq';if(S.set==='res-set')return 'db.set.res-set';if(S.set==='ord')return 'db.set.ord';return null;}
+  if(S.route==='settings'){if(S.set==='faq')return S.faqCat==='res'?'db.set.faq.res':'db.set.faq';if(S.set==='res-set')return 'db.set.res-set';if(S.set==='ord')return 'db.set.ord';return null;}
   if(S.route==='menu'){
    if(S.menu&&S.menu.flow==='extracting')return 'db.menu.extracting';
    if(DB.menuState==='none'||(S.menu&&S.menu.flow))return 'db.menu.import';

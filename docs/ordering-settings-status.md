@@ -80,7 +80,7 @@ Foodics is already integrated, so data and dashboard can be checked against a li
 ## 7. Closed vs open for settings (freeze list)
 
 **Closed**
-- Settings stay full pages. No modals until all dialog transitions are worked out.
+- Settings live under the profile menu at the bottom of the primary nav (Profile → Settings). They open as a full page with the existing secondary nav listing every settings page. No settings dialogs; modals only once all dialog transitions are worked out. Every old "open settings dialog" shortcut (checklist, setup steps, Change buttons) now lands on the matching full page.
 - Delivery zones: one card per zone showing reach, fee, minimum order and time. Outlet hours own pickup and delivery timings.
 - Taxes: created at brand level, first outlet's taxes apply to all. Add tax is a full page with three steps (what it is, how much, where it applies). A second outlet sees "These taxes already exist for your brand" with **Reuse these taxes** or **Add a different tax**.
 - Payments: Stripe first, payment options per service, fraud rules and unpaid-order rules under **Advanced**.

@@ -285,3 +285,10 @@ window.fxMorePage=function(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?D
    row('pre','Pre-orders',sum,preBody)+
    (set?row('lg','Large orders and menu link','Hand big orders to your team, and share a link to your menu.',sec('lgx')):'')+'</div>';};
 })();
+
+/* ═══════════ Settings are never a dialog: every old "open settings dialog" call lands on the full Settings page ═══════════
+   Entry point: profile menu (bottom of the primary nav) → Settings. The secondary nav lists every settings page. */
+(function(){const _r=window.render;
+  window.render=function(){if(S.sdlg||S.ch){S.sdlg=false;S.ch=null;S.xfer=null;S.route='settings';}return _r.apply(this,arguments);};
+  window.sdClose=function(){S.sdlg=false;S.ch=null;S.route='overview';render();};
+})();
