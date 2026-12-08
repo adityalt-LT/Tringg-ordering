@@ -3084,10 +3084,11 @@ function buildDraft(src){
    if(agg)DB.items.forEach(i=>i.pg.forEach(g=>{g.app=g.p.map(v=>has(v)?Math.round(v*1.15*4)/4:v);g.p=g.app.slice();}));}}
 function startScratch(){DB.items=[];DB.cats=[];DB.groups=[];DB.wins=clone(MENU.wins);DB.menuState='live';DB.menuSource='Built in Tringg';S.menu.flow=null;S.menu.tab='items';render();}
 function gbpFlow(){return `<div><div class="h1">Import from your Google profile</div><p class="desc" style="margin-top:6px">Pulled through Google’s official Business Profile API, using the Google connection from onboarding. Nothing changes on Google.</p></div>
-  <div class="scard"><div class="scard-h"><span class="stat-ic ic-mint" style="width:44px;height:44px">${I.store}</span><div><div class="h3">ROSSA Pizzeria · Google Business Profile</div><div class="fh">Connected by Priya Sharma during onboarding · ${OUTLETS.length} locations</div></div><div class="r">${pill('p-green','Connected')}</div></div>
+  <div class="scard"><div class="scard-h"><span class="stat-ic gmark" style="width:44px;height:44px"><svg class="glogo" width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><div><div class="h3">ROSSA Pizzeria · Google Business Profile</div><div class="fh">Connected by Priya Sharma during onboarding · ${OUTLETS.length} locations</div></div><div class="r">${pill('p-green','Connected')}</div></div>
    <div class="kv" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><div class="k">Menu for ${esc(S.outlet==='all'?OUTLETS[0].name:ON(S.outlet).name)}</div><div class="v">${pill('p-green','Menu found')}</div></div><div><div class="k">Items found</div><div class="v">31</div></div><div><div class="k">Menu link only</div><div class="v">Loop, O’Hare T3</div></div></div>
    <div class="banner b-grey" style="font-size:13px">${I.warn}<div>Google menus have items, prices and dietary labels, but rarely sizes or add-ons. We suggest those and flag them for you to check. The menu is imported once for all outlets.</div></div>
-   <button class="btn btn-dark" style="align-self:flex-start" onclick="startExtract('Google Business Profile')">Import from Google</button></div>`;}
+   <div class="banner b-grey" style="font-size:13px">${I.warn}<div><b>A basic menu so the agent can go live.</b> Google items have no POS item ids, so orders are not sent to a POS. Staff enter them in the POS by hand until one is connected. Connecting a POS replaces this menu with the POS menu.</div></div>
+   <div class="gb-row"><button class="btn btn-dark" onclick="startExtract('Google Business Profile')">Import menu</button><span class="small muted">or</span><button class="gbtn" onclick="toast('Opens Google’s own sign-in to pick another account')"><svg class="glogo" width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button></div><p class="xs muted" style="margin:0">The Google button is Google’s own style: it only starts Google’s sign-in. Menu data comes from your Google Business Profile.</p></div>`;}
 function aggFlow(){const a=S.menu.agg||'DoorDash',portal={DoorDash:'Merchant Portal › Menu',"Uber Eats":'Uber Eats Manager › Menu',Grubhub:'Grubhub for Restaurants › Menu'}[a];
   return `<div><div class="h1">Bring your menu from a delivery app</div><p class="desc" style="margin-top:6px">Delivery apps don’t allow other companies to read their pages, so Tringg doesn’t. Save your own store page and drop it here. It takes about a minute.</p></div>
   <div class="segp">${['DoorDash','Uber Eats','Grubhub'].map(x=>`<button class="${a===x?'on':''}" onclick="S.menu.agg='${x}';render()">${x}</button>`).join('')}</div>
@@ -3255,7 +3256,7 @@ function menuOverlay(){let h='';
      <div class="xs muted">The connection is handled by our integration partner Stream.</div>
      <div class="f"><button class="btn btn-ghost" onclick="S.modal.step=1;renderOverlay()">Back</button><button class="btn btn-dark" onclick="S.modal.step=3;renderOverlay();setTimeout(()=>{if(S.modal&&S.modal.t==='pos'){S.modal.step=4;renderOverlay()}},1400)">Sign in to ${m.pick}</button></div>`);
     if(m.step===3)h+=ov(`<div class="t">Connecting to ${m.pick}…</div><div class="prog"><i style="width:70%"></i></div><div class="b">Waiting for approval in the ${m.pick} window.</div>`);
-    if(m.step===4)h+=ov(`<div class="t">${m.pick} connected ${pill('p-green','Approved')}</div><div class="b">We matched ${OUTLETS.length-1} of your ${OUTLETS.length} outlets to ${m.pick} locations by address. Check the one we couldn’t match.</div>
+    if(m.step===4)h+=ov(`<div class="t">${m.pick} connected ${pill('p-green','Approved')}</div><div class="b">We matched ${OUTLETS.length-1} of your ${OUTLETS.length} outlets to ${m.pick} locations by address. Check the one we couldn’t match. Your imported menu is replaced by the POS menu.</div>
      <div class="tblw op-list" style="max-height:300px"><table class="tbl"><tbody>${OUTLETS.map((o,k)=>`<tr><td style="font-weight:500">${esc(o.short)}</td><td><select class="inp" style="height:36px" aria-label="${m.pick} location for ${esc(o.short)}">${o.id==='oh'?`<option>Not matched · pick a location</option><option>${m.pick} · O’Hare Terminal 3</option>`:`<option>${m.pick} · ${esc(o.short)}</option><option>Not on ${m.pick}</option>`}</select></td></tr>`).join('')}</tbody></table></div>
      <div class="f"><button class="btn btn-ghost" onclick="S.modal=null;renderOverlay()">Later</button><button class="btn btn-dark" onclick="const p=S.modal.pick;S.modal=null;renderOverlay();if(S.route!=='menu')go('menu');startExtract(p)">Import menu</button></div>`);}
   h+=opOverlay();
@@ -4199,7 +4200,7 @@ function xferOpen(k){S.xfer={k};render();}
 
 /* ───── H8: created and changed from one outlet; All outlets sets the default; one outlet overrides ───── */
 function osResetSvc(id){const v=jr(TS.get().d).def;if(!v){toast('Set it in All outlets first.');return;}const s=DB.svc[id];s.own=false;s.set=true;s.pick=v.pick;s.prep=v.prep;s.del=v.del;s.rad=v.del?{mi:v.mi,fee:v.fee,min:v.min}:null;toast(nm(id)+' now follows all outlets.');render();}
-function areaInner(id){const m=DB.deliveryMode[id],z=DB.zones[id]||[],r=(DB.svc[id]||{}).rad||{};return (m==='zones'?z.map(q=>zoneLine(q.c,q.n,zoneMi(q),q.fee,q.min,q.eta)).join(''):zoneLine('#6dd5d5','Within '+(r.mi||'—')+' mi',null,r.fee||0,r.min||0,r.eta));}
+function areaInner(id){const m=DB.deliveryMode[id],z=DB.zones[id]||[],r=(DB.svc[id]||{}).rad||{};return '<div class="zc-g">'+(m==='zones'?z.map(q=>zoneLine(q.c,q.n,zoneMi(q),q.fee,q.min,q.eta)).join(''):zoneLine('#6dd5d5','Within '+(r.mi||'—')+' mi',null,r.fee||0,r.min||0,r.eta))+'</div>';}
 function areaDetail(id){return '<div class="scard zd">'+areaInner(id)+'</div>';}
 function areaBlock(id,show){if(show===false||(show===undefined&&!delOn(id)&&!(DB.svc[id]||{}).del))return '';const saved=svcSet(id),drawn=!!O(id).area,src=OUTLETS.filter(x=>x.id!==id&&O(x.id).area&&delOn(x.id));
  const act=!saved?'<span class="stk na">Save first</span>':drawn?'<span class="stk ok">Drawn</span><button class="btn btn-line" onclick="JR.area(\''+id+'\')">Change area</button>':'<span class="stk na">To do</span><button class="ts-btn" onclick="JR.area(\''+id+'\')">Draw area</button>';
@@ -4230,7 +4231,8 @@ function svcPage8(){const all=S.outlet==='all',multi=OUTLETS.length>1,own=!all&&
  if(H10()&&!all&&delOn(S.outlet)&&O(S.outlet).area)h+=areaDetail(S.outlet);
  return h;}
 function osTaxReset(id){const own=DB.taxes.filter(t=>t.outs.length===1&&t.outs[0]===id);DB.taxes=DB.taxes.filter(t=>!own.includes(t));DB.taxes.forEach(t=>{if(t.outs.length>1&&!t.outs.includes(id))t.outs.push(id);});toast(nm(id)+' now follows all outlets.');render();}
-function taxPage10(){const all=S.outlet==='all',multi=OUTLETS.length>1,id=S.outlet,waiting=LOCKED.length;
+function taxPage10(){return window.fxTaxPage();}
+function taxPage10_old(){const all=S.outlet==='all',multi=OUTLETS.length>1,id=S.outlet,waiting=LOCKED.length;
  const head=sH('Taxes',all?'Set once for the whole brand. Every outlet uses them unless it has its own.':(multi?'What is added to an order at '+esc(nm(id))+'.':'What is added to an order.'),all?'all':'');
  let inh='';
  if(all&&multi)inh='<div class="inh"><b>Shared by all '+OUTLETS.length+' outlets.</b><span>New outlets copy these taxes'+(waiting?', and the '+waiting+' not set up yet will start with them':'')+'. An outlet can have its own from its view.</span></div>';
@@ -4374,7 +4376,7 @@ function addMorePanel(){const am=S.menu.am;if(!am)return '';const o=S.outlet==='
 
 /* ───── Settings without a modal on top of a modal (reviewer feedback, Dec 2026) ───── */
 function zoneMi(z){let m=0;(z.pts||[]).forEach(p=>{m=Math.max(m,Math.hypot(p[0]-300,p[1]-190)/40);});return m;}
-function zoneLine(c,n,mi,fee,min,eta){return '<div class="zl"><span class="zl-s" style="background:'+c+'"></span><b>'+esc(n)+'</b><span>'+(mi?'up to '+mi.toFixed(1)+' mi · ':'')+(fee?money(fee)+' fee':'free')+' · '+(min?money(min)+' minimum':'no minimum')+(eta?' · '+eta+' min':'')+'</span></div>';}
+function zoneLine(c,n,mi,fee,min,eta){const f=(k,v)=>'<div><span>'+k+'</span><b>'+v+'</b></div>';return '<div class="zc"><div class="zc-h"><span class="zl-s" style="background:'+c+'"></span><b>'+esc(n)+'</b></div><div class="zc-b">'+(mi?f('Reaches','up to '+mi.toFixed(1)+' mi'):'')+f('Delivery fee',fee?money(fee):'Free')+f('Minimum order',min?money(min):'None')+(eta?f('Delivery time',eta+' min'):'')+'</div></div>';}
 /* Taxes: add and edit open inline, in the same page */
 function taxOpen(id){S.taxEdit=S.taxEdit===id?null:id;S.osv=null;render();}
 function taxField(id){const e=document.querySelector('#sdlg #tx-'+id)||document.getElementById('tx-'+id);return e?e.value:'';}
@@ -4401,7 +4403,8 @@ function paySet(k,v){payEnsure();const o=S.outlet,ov=o!=='all'&&OUTLETS.length>1
  else{const c=ov?ov.cod:DB.cod;c[k]=v;}
  render();}
 function payOk(){DB.payOk=true;toast('Payments confirmed.');render();}
-function payPage10(){const all=S.outlet==='all',multi=OUTLETS.length>1,e=payEff(),c=e.cod,conn=DB.stripe==='active';
+function payPage10(){return window.fxPayPage();}
+function payPage10_old(){const all=S.outlet==='all',multi=OUTLETS.length>1,e=payEff(),c=e.cod,conn=DB.stripe==='active';
  const head=sH('Payments',all?'Set once for the whole brand. Every outlet uses them unless it has its own.':(multi?'How customers pay at '+esc(nm(S.outlet))+'.':'How customers pay.'),all?'all':'');
  const inh=!all&&multi?'<div class="inh">'+(e.ov?'<span class="stk part">Own setting</span><span>Different from all outlets.</span><button class="ts-link" onclick="JR.osResetPay(\''+S.outlet+'\')">Use all outlets</button>':'<span class="stk ok">Same as all outlets</span><span>Changing anything here makes it this outlet\'s own setting.</span>')+'</div>':(all&&multi?'<div class="inh"><b>Shared by all '+OUTLETS.length+' outlets.</b><span>New outlets copy these. An outlet can have its own from its view.</span></div>':'');
  const seg=(k,cur,items)=>'<div class="os-seg">'+items.map(x=>'<button class="'+(cur===x[0]?'on':'')+'" onclick="JR.paySet(\''+k+'\',\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
@@ -4417,7 +4420,8 @@ function payPage10(){const all=S.outlet==='all',multi=OUTLETS.length>1,e=payEff(
   (DB.payOk?'':'<div class="os-f"><button class="ts-btn" onclick="JR.payOk()">Payments look right</button></div>')+'</div>';}
 /* Advanced settings: each setting opens in place */
 function advOpen(k){S.advOpen=S.advOpen===k?null:k;render();}
-function morePage10(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?DB.aaDefault:!!DB.autoAccept[S.outlet],pr=DB.pre[o]||{};
+function morePage10(){return window.fxMorePage();}
+function morePage10_old(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?DB.aaDefault:!!DB.autoAccept[S.outlet],pr=DB.pre[o]||{};
  const row=(k,t,d,body)=>'<details class="adv" '+(S.advOpen===k?'open':'')+'><summary onclick="event.preventDefault();JR.advOpen(\''+k+'\')"><div><b>'+t+'</b><span>'+d+'</span></div><i>'+(S.advOpen===k?'Close':'Change')+'</i></summary>'+(S.advOpen===k?'<div class="adv-b">'+body+'</div>':'')+'</details>';
  const preBody=A?'<p class="small muted">Pre-orders are set for each outlet. Pick an outlet to change them.</p>':'<div class="pg-r"><div><b>Allow pre-orders</b><span>Customers can order for later today.</span></div><div class="pg-c"><button class="sw" role="switch" aria-checked="'+!!pr.on+'" onclick="(DB.pre[\''+o+'\']=DB.pre[\''+o+'\']||{on:false,lead:60,days:3,pk:true,dl:true}).on=!DB.pre[\''+o+'\'].on;render()"><i></i><span>'+(pr.on?'On':'Off')+'</span></button></div></div>'+(pr.on?'<div class="pg-r"><div><b>Shortest lead time</b></div><div class="pg-c"><select class="inp sm" onchange="DB.pre[\''+o+'\'].lead=+this.value">'+[30,60,90,120].map(x=>'<option value="'+x+'" '+((pr.lead||60)===x?'selected':'')+'>'+x+' min</option>').join('')+'</select></div></div>':'');
  const sec=k=>{try{return CHP.secHtml(k);}catch(e){return "";}};
@@ -4524,6 +4528,26 @@ body.h10 .fx-cat{width:100%;padding:8px 10px;font-weight:500}body.h10 .fx-cat.on
 body.h10 .fx-tabs>button:not(.fx-why){border-radius:0;border-bottom:2.5px solid transparent;padding:10px 14px}body.h10 .fx-tabs>button.on{border-bottom-color:#111}
 body.h10 .fx-tabs>button.fx-why{padding:0}
 @media(max-width:900px){body.h10 .fx-cat{width:auto}}
+/* delivery zones: one card per zone, properties visible */
+.zc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}
+.zc{border:1.5px solid var(--border);border-radius:16px;padding:14px 16px;background:#fff}.zc-h{display:flex;gap:8px;align-items:center;margin-bottom:8px}.zc-h b{font-size:15px}
+.zc-b{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.zc-b span{display:block;font-size:11.5px;color:var(--ink-50);text-transform:uppercase;letter-spacing:.05em}.zc-b b{font-size:15px;font-weight:600}
+.zsum.zd,.ab .zd{border:0;padding:0;background:none}
+.fx-back{display:inline-block;margin:0 0 10px;font-size:14px}
+.fx-form{gap:6px}.fx-fs{padding:14px 0;border-bottom:1px solid var(--border)}.fx-fs:last-of-type{border-bottom:0}
+.fx-fh{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}.fx-fh i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600;flex-shrink:0}
+.fx-fh b{display:block}.fx-fh span{display:block;font-size:13px;color:var(--ink-50)}
+.fx-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px}.fx-two label,.fx-lb{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}.fx-lb{margin-bottom:6px}.fx-two .inp{height:44px}
+.fx-chk{flex-direction:row!important;align-items:center;margin-top:24px;font-weight:500!important}
+@media(max-width:700px){.fx-two{grid-template-columns:1fr}}
+.fx-reuse{border:1.5px solid #4FC2B4}.fx-reuse .fx-fh i{background:#4FC2B4;color:#111}
+.fx-advh{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:4px 0;border:0;background:none}.fx-advh b{display:block}.fx-advh span{display:block;font-size:13px;color:var(--ink-50)}.fx-advh i{font-style:normal;font-weight:600;font-size:13px}
+.fx-advb{margin-top:8px}.fx-win{display:flex;gap:10px;align-items:center;margin:8px 0}.fx-win .inp{width:160px}
+/* Google’s official sign-in button style (light theme): white fill, 1px #747775 stroke, #1F1F1F Google Sans/Roboto 14px 500, colour G on white */
+.gb-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.gbtn{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 12px;background:#fff;border:1px solid #747775;border-radius:20px;color:#1F1F1F;font:500 14px/20px "Google Sans",Roboto,Arial,sans-serif;letter-spacing:.25px;cursor:pointer}
+.gbtn:hover{background:#F8F9FA}.gbtn .glogo{flex-shrink:0}
+body.h10 .stat-ic.gmark{background:#fff;border:1px solid var(--border)}
 </style><script id="fb-js">/* ═══════════ Feedback round, Dec 2026: menu review, publish blockers, list view, stock vs availability ═══════════ */
 (function(){
 const has=v=>v!=null&&v!=='';
@@ -4707,6 +4731,109 @@ window.menuOverlay=function(){let h=_mo.apply(this,arguments);const m=S.modal;if
    <div class="field"><span class="fl">At which outlets</span>${opBtn(m.outs,`openOP({title:'Apply at which outlets?',sel:S.modal.outs,apply:s=>{S.modal.outs=s}})`)}</div>
    <div class="f">${cancel}<button class="btn btn-dark" onclick="fxAvApply()">Apply</button></div>`);}
   return h;};
+})();
+
+/* ═══════════ Settings: taxes (full page, reuse), payments (Stripe first, advanced rules), ordering cutoff vs real pre-orders ═══════════ */
+(function(){
+const sn=id=>(window.ON&&ON(id)?ON(id).short:id);
+const outletName=()=>S.outlet==='all'?'All outlets':sn(S.outlet);
+const money=v=>'$'+(+v).toFixed(2).replace(/\.00$/,'');
+const seg=(items,cur,fn)=>`<div class="os-seg">${items.map(x=>`<button class="${cur===x[0]?'on':''}" onclick="${fn}('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
+const field=(l,h,c)=>`<div class="pg-r"><div><b>${l}</b>${h?`<span>${h}</span>`:''}</div><div class="pg-c">${c}</div></div>`;
+const back=(label,fn)=>`<button class="u-link fx-back" onclick="${fn}">‹ ${label}</button>`;
+
+/* ── Taxes ── */
+const TXD=()=>({id:'new',type:'Tax',n:'',on:'Item',base:'Subtotal − discount',calc:'Additive',vt:'%',v:'',ch:'both',delfee:false,outs:S.outlet==='all'?OIDS():[S.outlet]});
+window.fxTaxEdit=function(id){S.fxTax=id==='new'?TXD():Object.assign({},DB.taxes.find(t=>t.id===id),{outs:DB.taxes.find(t=>t.id===id).outs.slice()});render();};
+window.fxTaxSet=function(k,v){S.fxTax[k]=v;render();};
+window.fxTaxIn=function(k,v){S.fxTax[k]=v;};
+window.fxTaxOut=function(o){const a=S.fxTax.outs,i=a.indexOf(o);i<0?a.push(o):a.splice(i,1);render();};
+window.fxTaxCancel=function(){S.fxTax=null;render();};
+window.fxTaxSave=function(){const t=S.fxTax;if(!String(t.n).trim()){toast('Name the tax');return;}if(t.v===''||isNaN(+t.v)||+t.v<0){toast('Add a value. 0 is fine.');return;}if(!t.outs.length){toast('Pick at least one outlet');return;}
+  const o=Object.assign({},t,{v:+t.v});const k=DB.taxes.findIndex(x=>x.id===t.id);if(t.id==='new'){o.id='t'+Date.now();DB.taxes.push(o);}else DB.taxes[k]=o;
+  DB.taxOk=true;S.fxTax=null;toast('Tax saved.');render();};
+window.fxTaxDel=function(id){DB.taxes=DB.taxes.filter(t=>t.id!==id);S.fxTax=null;toast('Tax removed.');render();};
+window.fxTaxReuse=function(){const o=S.outlet;DB.taxes.forEach(t=>{if(!t.outs.includes(o))t.outs.push(o);});DB.taxReuse=DB.taxReuse||{};DB.taxReuse[o]=true;DB.taxOk=true;toast('Using the brand’s taxes at '+sn(o)+'.');render();};
+function taxForm(){const t=S.fxTax,isNew=t.id==='new',one=S.outlet!=='all';
+  const sec=(n,h,b)=>`<section class="fx-fs"><div class="fx-fh"><i>${n}</i><div><b>${h[0]}</b><span>${h[1]}</span></div></div>${b}</section>`;
+  return back('Taxes','fxTaxCancel()')+sH(isNew?'Add tax':'Edit '+esc(t.n||'tax'),'Taxes are created for the brand. The agent reads the total back to callers, including these.',S.outlet==='all'?'all':'')+
+  `<div class="scard fx-form">`+
+  sec(1,['What is it','A tax is what the guest owes the government. A charge is something you add.'],`<div class="fx-two"><label>Type${seg([['Tax','Tax'],['Charge','Charge']],t.type,'fxTaxSet.bind(null,\'type\')')}</label><label>Name<input class="inp" value="${esc(t.n)}" placeholder="e.g. Chicago restaurant tax" oninput="fxTaxIn('n',this.value)"></label></div>`)+
+  sec(2,['How much','Delivery fees are not added here. They are set per zone.'],`<div class="fx-two"><label>Value type${seg([['%','Percentage'],['flat','Flat amount']],t.vt,'fxTaxSet.bind(null,\'vt\')')}</label><label>${t.vt==='%'?'Percent':'Amount ($)'}<input class="inp" inputmode="decimal" value="${t.v}" oninput="fxTaxIn('v',this.value)"></label></div>
+   <div class="fx-two"><label>Applied on${seg([['Item','Each item'],['Order','Whole order']],t.on,'fxTaxSet.bind(null,\'on\')')}</label><label>Calculated on<select class="inp" onchange="fxTaxIn('base',this.value)">${['Subtotal','Subtotal − discount'].map(x=>`<option ${t.base===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+   <div class="fx-two"><label>Calculation${seg([['Additive','Added on top of the price'],['Inclusive','Already in the price']],t.calc,'fxTaxSet.bind(null,\'calc\')')}</label><label class="fx-chk"><input type="checkbox" ${t.delfee?'checked':''} onchange="fxTaxIn('delfee',this.checked)"> Also charge it on the delivery fee</label></div>`)+
+  sec(3,['Where it applies','Channel and outlets.'],`<div class="fx-two"><label>Channel<select class="inp" onchange="fxTaxIn('ch',this.value)">${Object.entries(CH).map(([v,x])=>`<option value="${v}" ${t.ch===v?'selected':''}>${x}</option>`).join('')}</select></label>
+   <div><span class="fx-lb">Outlets</span>${one?`<div class="tag">${esc(sn(S.outlet))} only</div>`:`<div class="dchips">${OUTLETS.map(o=>`<button class="${t.outs.includes(o.id)?'on':''}" onclick="fxTaxOut('${o.id}')">${esc(o.short)}</button>`).join('')}</div>`}</div></div>`)+
+  `<div class="os-f"><button class="ts-btn" onclick="fxTaxSave()">${isNew?'Add tax':'Save tax'}</button><button class="btn btn-line" onclick="fxTaxCancel()">Cancel</button>${isNew?'':`<button class="ts-link" style="margin-left:auto" onclick="fxTaxDel('${t.id}')">Remove tax</button>`}</div></div>`;}
+window.fxTaxPage=function(){if(S.fxTax)return taxForm();
+  const all=S.outlet==='all',multi=OUTLETS.length>1,id=S.outlet,list=all?DB.taxes:DB.taxes.filter(t=>t.outs.includes(id));
+  const reuse=!all&&multi&&DB.taxes.length&&!(DB.taxReuse||{})[id]&&!list.length;
+  const row=t=>`<div class="pg-r"><div><b>${esc(t.n)}</b><span>${t.type} · ${t.vt==='%'?t.v+'%':money(t.v)} · ${t.on==='Item'?'each item':'whole order'} · ${t.calc==='Additive'?'added on top':'in the price'} · ${CH[t.ch]}${t.delfee?' · on delivery fee':''}${all&&multi?' · '+(t.outs.length===OUTLETS.length?'all outlets':t.outs.map(sn).join(', ')):''}</span></div><div class="pg-c"><button class="btn btn-line btn-sm" onclick="fxTaxEdit('${t.id}')">Edit</button></div></div>`;
+  let h=sH('Taxes',all?'Created once for the brand. The first outlet’s taxes apply to every outlet by default.':'What is added to an order at '+esc(sn(id))+'.',all?'all':'');
+  if(reuse)h+=`<div class="scard fx-reuse"><div class="fx-fh"><i>↻</i><div><b>These taxes already exist for your brand</b><span>They were set up with your first outlet. Reuse them at ${esc(sn(id))}, or add different ones here.</span></div></div>${DB.taxes.map(row).join('').replace(/<div class="pg-c">.*?<\/div>/gs,'<div class="pg-c"></div>')}<div class="os-f"><button class="ts-btn" onclick="fxTaxReuse()">Reuse these taxes</button><button class="btn btn-line" onclick="fxTaxEdit('new')">Add a different tax</button></div></div>`;
+  else h+=`<div class="scard">${list.length?list.map(row).join(''):`<div class="pg-r"><div><b>No tax added yet</b><span>Add the tax you charge. The agent reads the total, including tax, back to callers.</span></div></div>`}
+   <div class="os-f"><button class="${list.length?'btn btn-line':'ts-btn'}" onclick="fxTaxEdit('new')">+ Add tax</button>${list.length&&!DB.taxOk?'<button class="ts-btn" onclick="JR.osTaxOk()">Taxes look right</button>':''}${!list.length&&!DB.taxOk?'<button class="ts-link" onclick="JR.osNoTax()">We charge no tax</button>':''}</div>${!all&&multi&&(DB.taxReuse||{})[id]?`<p class="os-hint"><span class="stk ok">Reusing brand taxes</span> Change them in All outlets to update every outlet.</p>`:''}</div>
+   <p class="os-hint">Taxes will later come from your POS. Until then they are created here.</p>`;
+  return h;};
+
+/* ── Payments ── */
+window.fxStripeGo=function(){S.fxStripe=true;render();};
+window.fxStripeBack=function(){S.fxStripe=false;render();};
+window.fxStripeSend=function(){DB.stripe='pending';S.fxStripe=false;toast('Details sent to Stripe for verification');render();};
+window.fxStripeOk=function(){DB.stripe='active';toast('Stripe verified (prototype)');render();};
+window.fxPayAdv=function(){S.fxPayAdv=!S.fxPayAdv;render();};
+window.fxPayLook=function(){const e=pe();if(e.mode!=='store'&&DB.stripe!=='active'){toast('Connect Stripe first, or switch to cash only');return;}JR.payOk();};
+function pe(){const o=S.outlet,ov=o!=='all'&&OUTLETS.length>1&&DB.payOv[o],pk=DB.payPick;return {mode:ov?ov.pick:(pk.call&&pk.store?'both':pk.call?'online':'store'),cod:ov?ov.cod:DB.cod,ov:!!ov};}
+function stripePage(){const steps=[['Business details','Legal name, address and EIN.'],['Identity check','Owner ID. Stripe does this check, we never see it.'],['Bank account','Where card payouts go.']];
+  return back('Payments','fxStripeBack()')+sH('Connect Stripe','Card payments go straight to your own Stripe account. Tringg never holds your money.','')+
+  `<div class="scard"><div class="fx-st">${steps.map((s,i)=>`<div class="fx-fh"><i>${i+1}</i><div><b>${s[0]}</b><span>${s[1]}</span></div></div>`).join('')}</div><p class="small muted">Takes about 10 minutes. Verification takes 1 to 3 business days. You can keep setting up meanwhile, but callers can’t pay by card until Stripe approves.</p><div class="os-f"><button class="ts-btn" onclick="fxStripeSend()">Continue to Stripe</button><button class="btn btn-line" onclick="fxStripeBack()">Not now</button></div></div>`;}
+window.fxPayPage=function(){if(S.fxStripe)return stripePage();
+  const all=S.outlet==='all',multi=OUTLETS.length>1,e=pe(),c=e.cod,st=DB.stripe||'none',cardOn=e.mode!=='store';
+  const inh=!all&&multi?'<div class="inh">'+(e.ov?'<span class="stk part">Own setting</span><span>Different from all outlets.</span><button class="ts-link" onclick="JR.osResetPay(\''+S.outlet+'\')">Use all outlets</button>':'<span class="stk ok">Same as all outlets</span><span>Changing anything here makes it this outlet’s own setting.</span>')+'</div>':'';
+  const sw=(on,fn,dis,l)=>`<button class="sw" role="switch" aria-checked="${on}" aria-label="${l}" ${dis?'disabled':''} onclick="${fn}"><i></i><span>${on?'On':'Off'}</span></button>`;
+  const grp=(t,d,b)=>`<section class="pg-g"><div class="pg-gh"><b>${t}</b><span>${d}</span></div>${b}</section>`;
+  const stripe=st==='active'?`${field('Stripe','Your Stripe account is connected. Payouts go to your bank.','<span class="stk ok">Connected</span>')}`
+   :st==='pending'?`${field('Stripe','Stripe is verifying your details. This takes 1 to 3 business days.','<span class="stk part">Verifying</span><button class="btn btn-line btn-sm" onclick="fxStripeOk()">Simulate approval</button>')}`
+   :`${field('Stripe','Needed to take cards. Without it callers can only pay cash.','<button class="ts-btn sm" onclick="fxStripeGo()">Connect Stripe</button>')}`;
+  const warn=cardOn&&st!=='active'?`<div class="banner b-amber" style="margin:10px 0">${I.warn}<div><b>Card payments are not live yet.</b> ${st==='pending'?'Waiting for Stripe to verify you.':'Connect Stripe so callers can pay by link.'} Orders can’t be taken by card until then.</div></div>`:'';
+  const cash=c.capOn||c.repeatOn,rs=!cash?'Delivery is paid online only.':c.capOn&&c.repeatOn?'Cash on delivery only for repeat customers or new customers under '+money(c.cap)+'. Everyone else pays online.':c.capOn?'Cash on delivery for orders up to '+money(c.cap)+'. Others pay online.':'Cash on delivery for repeat customers. New customers pay online.';
+  const adv=`<section class="pg-g"><button class="fx-advh" aria-expanded="${!!S.fxPayAdv}" onclick="fxPayAdv()"><div><b>Advanced</b><span>Cash limits for delivery and what happens to unpaid orders</span></div><i>${S.fxPayAdv?'Hide':'Show'}</i></button>${S.fxPayAdv?`<div class="fx-advb">
+    ${field('Cash up to a total','Delivery cash is allowed for orders up to this amount.','<span class="os-num"><em>$</em><input type="number" min="1" value="'+c.cap+'" '+(c.capOn?'':'disabled')+' aria-label="Cash limit" onchange="JR.paySet(\'cap\',+this.value||0)"></span>'+sw(!!c.capOn,"JR.paySet('capOn',"+!c.capOn+")",false,'Cash limit'))}
+    ${field('Repeat customers','Cash on delivery is allowed once they have completed this many orders here.','<span class="os-num"><input type="number" min="1" value="'+c.repeatN+'" '+(c.repeatOn?'':'disabled')+' aria-label="Orders needed" onchange="JR.paySet(\'repeatN\',Math.max(1,+this.value||1))"><em>orders</em></span>'+sw(!!c.repeatOn,"JR.paySet('repeatOn',"+!c.repeatOn+")",false,'Repeat customers'))}
+    <p class="pg-n"><b>Result:</b> ${rs}</p>
+    ${field('Unpaid delivery','When the pay link expires: switch to cash, only if the order meets the cash rules. Otherwise it is cancelled.',sw(DB.payFall.dl&&cash,"JR.paySet('dl',"+!DB.payFall.dl+")",!cash,'Unpaid delivery'))}
+    ${field('Unpaid pickup: accept anyway','Keep the order and let the customer pay at pickup when the link is not paid. <b>Not built in the agent yet.</b>','<span class="stk na">Planned</span>')}</div>`:''}</section>`;
+  return sH('Payments',all?'Set once for the whole brand. Every outlet uses them unless it has its own.':(multi?'How customers pay at '+esc(sn(S.outlet))+'.':'How customers pay.'),all?'all':'')+inh+
+   `<div class="scard pg-s">`+grp('Card payments','Stripe is required to take cards.',stripe+warn)+
+   grp('Payment options','Pickup and delivery are set separately.',field('Pickup','Card link by text, cash at pickup, or both.',seg([['online','Card link'],['store','At pickup'],['both','Both']],e.mode,'JR.paySet.bind(null,\'mode\')'))+field('Delivery','Paid online by default. Cash only under the advanced rules.',cash?'<span class="stk part">Cash allowed in some cases</span>':'<span class="stk ok">Online only</span>'))+
+   adv+(DB.payOk?'':`<div class="os-f"><button class="ts-btn" ${cardOn&&st!=='active'?'aria-disabled="true" style="opacity:.5"':''} onclick="fxPayLook()">Payments look right</button></div>`)+`</div>`;};
+
+/* ── Advanced settings: accepting orders, ordering cutoff, real pre-orders, large orders ── */
+window.fxPre=function(o,k,v){const p=DB.pre[o]=DB.pre[o]||{on:false};if(k==='on')p.on=!p.on;else if(k==='svc'){p[v]=p[v]===false?true:false;}else p[k]=v;render();};
+window.fxWin=function(o,i,k,v){const p=DB.pre[o];if(k==='add')p.wins.push({a:'17:00',b:'21:00'});else if(k==='del')p.wins.splice(i,1);else p.wins[i][k]=v;render();};
+window.fxCut=function(o,v){if(o==='all')DB.cutAll=v;else DB.oh[o].cut=v;render();};
+window.fxMorePage=function(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?DB.aaDefault:!!DB.autoAccept[o];
+  const pr=o?(DB.pre[o]=Object.assign({on:false,days:3,lead:60,pk:true,dl:true,slot:30,wins:[{a:'11:00',b:'15:00'},{a:'17:00',b:'22:00'}]},DB.pre[o]||{})):{};
+  const cut=A?(DB.cutAll||15):((DB.oh[o]||{}).cut||15);
+  const row=(k,t,d,body)=>'<details class="adv" '+(S.advOpen===k?'open':'')+'><summary onclick="event.preventDefault();JR.advOpen(\''+k+'\')"><div><b>'+t+'</b><span>'+d+'</span></div><i>'+(S.advOpen===k?'Close':'Change')+'</i></summary>'+(S.advOpen===k?'<div class="adv-b">'+body+'</div>':'')+'</details>';
+  const sec=k=>{try{return CHP.secHtml(k);}catch(e){return '';}};
+  const cutBody=`<p class="small muted" style="margin:0 0 10px">Stops new orders shortly before the outlet closes, so the kitchen isn’t handed an order it can’t make. This is not a pre-order.</p>`+field('Stop taking orders','before closing time',`<select class="inp sm" onchange="fxCut('${A?'all':o}',+this.value)">${[0,15,30,45,60].map(x=>`<option value="${x}" ${cut===x?'selected':''}>${x?x+' min':'At closing'}</option>`).join('')}</select>`);
+  const t=(k,v)=>`onchange="fxPre('${o}','${k}',${typeof v==='string'?'this.value':'+this.value'})"`;
+  const preBody=A?'<p class="small muted">Pre-orders are set for each outlet. Pick an outlet to change them.</p>':
+   `<p class="small muted" style="margin:0 0 10px">A pre-order is an order for a future day and time, for example delivery or pickup at exactly 6:30 PM on Saturday. The agent asks “for which day and time?” and the order lands in Orders marked with that time.</p>`+
+   field('Allow pre-orders','Customers can order for a future day and time.',`<button class="sw" role="switch" aria-checked="${!!pr.on}" onclick="fxPre('${o}','on')"><i></i><span>${pr.on?'On':'Off'}</span></button>`)+
+   (pr.on?field('For','Which services take pre-orders.',`<div class="dchips">${[['pk','Pickup'],['dl','Delivery']].map(x=>`<button class="${pr[x[0]]!==false?'on':''}" onclick="fxPre('${o}','svc','${x[0]}')">${x[1]}</button>`).join('')}</div>`)+
+   field('How far ahead','The furthest day a customer can order for.',`<select class="inp sm" ${t('days',1)}>${[1,2,3,5,7,14].map(x=>`<option value="${x}" ${pr.days===x?'selected':''}>${x} day${x>1?'s':''}</option>`).join('')}</select>`)+
+   field('Earliest time','Shortest notice you need before a pre-order.',`<select class="inp sm" ${t('lead',1)}>${[[30,'30 min'],[60,'1 hour'],[120,'2 hours'],[240,'4 hours'],[1440,'1 day']].map(x=>`<option value="${x[0]}" ${pr.lead===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>`)+
+   field('Time slots','Customers pick an exact time, in steps of:',`<select class="inp sm" ${t('slot',1)}>${[15,30,60].map(x=>`<option value="${x}" ${pr.slot===x?'selected':''}>${x} min</option>`).join('')}</select>`)+
+   `<div class="pg-r"><div><b>Pre-order windows</b><span>Times of day customers can book. Outside them, slots are not offered.</span></div></div>`+pr.wins.map((w,i)=>`<div class="fx-win"><input type="time" class="inp sm" value="${w.a}" onchange="fxWin('${o}',${i},'a',this.value)" aria-label="From"><span>to</span><input type="time" class="inp sm" value="${w.b}" onchange="fxWin('${o}',${i},'b',this.value)" aria-label="To"><button class="ib" aria-label="Remove window" onclick="fxWin('${o}',${i},'del')">${I.x}</button></div>`).join('')+`<button class="btn btn-line btn-sm" onclick="fxWin('${o}',0,'add')">+ Add window</button>`:'');
+  const set=!A&&(DB.svc[o]||{}).set===true;
+  const sum=A?'Set for each outlet.':(pr.on?`Up to ${pr.days} day${pr.days>1?'s':''} ahead · ${pr.slot} min slots`:'Pre-orders are off.');
+  return sH('Advanced settings','Accepting orders, ordering cutoff, pre-orders and large orders.',A?'all':'')+'<div class="scard adv-c">'+
+   row('acc','Accepting orders',A?'Choose if orders are accepted automatically.':(aaOn?'Orders are accepted automatically.':'You accept each order yourself.'),sec('accx'))+
+   row('cut','Ordering cutoff',cut?'Orders stop '+cut+' min before closing.':'Orders stop at closing time.',cutBody)+
+   row('pre','Pre-orders',sum,preBody)+
+   (set?row('lg','Large orders and menu link','Hand big orders to your team, and share a link to your menu.',sec('lgx')):'')+'</div>';};
 })();
 </script><!--FB-END--><script>/* Tells the wrapper which screen the user is on, so Katie can talk about it. */
 (function(){

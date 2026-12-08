@@ -49,3 +49,23 @@ body.h10 .fx-cat{width:100%;padding:8px 10px;font-weight:500}body.h10 .fx-cat.on
 body.h10 .fx-tabs>button:not(.fx-why){border-radius:0;border-bottom:2.5px solid transparent;padding:10px 14px}body.h10 .fx-tabs>button.on{border-bottom-color:#111}
 body.h10 .fx-tabs>button.fx-why{padding:0}
 @media(max-width:900px){body.h10 .fx-cat{width:auto}}
+/* delivery zones: one card per zone, properties visible */
+.zc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}
+.zc{border:1.5px solid var(--border);border-radius:16px;padding:14px 16px;background:#fff}.zc-h{display:flex;gap:8px;align-items:center;margin-bottom:8px}.zc-h b{font-size:15px}
+.zc-b{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.zc-b span{display:block;font-size:11.5px;color:var(--ink-50);text-transform:uppercase;letter-spacing:.05em}.zc-b b{font-size:15px;font-weight:600}
+.zsum.zd,.ab .zd{border:0;padding:0;background:none}
+.fx-back{display:inline-block;margin:0 0 10px;font-size:14px}
+.fx-form{gap:6px}.fx-fs{padding:14px 0;border-bottom:1px solid var(--border)}.fx-fs:last-of-type{border-bottom:0}
+.fx-fh{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}.fx-fh i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600;flex-shrink:0}
+.fx-fh b{display:block}.fx-fh span{display:block;font-size:13px;color:var(--ink-50)}
+.fx-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px}.fx-two label,.fx-lb{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}.fx-lb{margin-bottom:6px}.fx-two .inp{height:44px}
+.fx-chk{flex-direction:row!important;align-items:center;margin-top:24px;font-weight:500!important}
+@media(max-width:700px){.fx-two{grid-template-columns:1fr}}
+.fx-reuse{border:1.5px solid #4FC2B4}.fx-reuse .fx-fh i{background:#4FC2B4;color:#111}
+.fx-advh{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:4px 0;border:0;background:none}.fx-advh b{display:block}.fx-advh span{display:block;font-size:13px;color:var(--ink-50)}.fx-advh i{font-style:normal;font-weight:600;font-size:13px}
+.fx-advb{margin-top:8px}.fx-win{display:flex;gap:10px;align-items:center;margin:8px 0}.fx-win .inp{width:160px}
+/* Google’s official sign-in button style (light theme): white fill, 1px #747775 stroke, #1F1F1F Google Sans/Roboto 14px 500, colour G on white */
+.gb-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.gbtn{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 12px;background:#fff;border:1px solid #747775;border-radius:20px;color:#1F1F1F;font:500 14px/20px "Google Sans",Roboto,Arial,sans-serif;letter-spacing:.25px;cursor:pointer}
+.gbtn:hover{background:#F8F9FA}.gbtn .glogo{flex-shrink:0}
+body.h10 .stat-ic.gmark{background:#fff;border:1px solid var(--border)}

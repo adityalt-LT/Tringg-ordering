@@ -182,3 +182,106 @@ window.menuOverlay=function(){let h=_mo.apply(this,arguments);const m=S.modal;if
    <div class="f">${cancel}<button class="btn btn-dark" onclick="fxAvApply()">Apply</button></div>`);}
   return h;};
 })();
+
+/* ═══════════ Settings: taxes (full page, reuse), payments (Stripe first, advanced rules), ordering cutoff vs real pre-orders ═══════════ */
+(function(){
+const sn=id=>(window.ON&&ON(id)?ON(id).short:id);
+const outletName=()=>S.outlet==='all'?'All outlets':sn(S.outlet);
+const money=v=>'$'+(+v).toFixed(2).replace(/\.00$/,'');
+const seg=(items,cur,fn)=>`<div class="os-seg">${items.map(x=>`<button class="${cur===x[0]?'on':''}" onclick="${fn}('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
+const field=(l,h,c)=>`<div class="pg-r"><div><b>${l}</b>${h?`<span>${h}</span>`:''}</div><div class="pg-c">${c}</div></div>`;
+const back=(label,fn)=>`<button class="u-link fx-back" onclick="${fn}">‹ ${label}</button>`;
+
+/* ── Taxes ── */
+const TXD=()=>({id:'new',type:'Tax',n:'',on:'Item',base:'Subtotal − discount',calc:'Additive',vt:'%',v:'',ch:'both',delfee:false,outs:S.outlet==='all'?OIDS():[S.outlet]});
+window.fxTaxEdit=function(id){S.fxTax=id==='new'?TXD():Object.assign({},DB.taxes.find(t=>t.id===id),{outs:DB.taxes.find(t=>t.id===id).outs.slice()});render();};
+window.fxTaxSet=function(k,v){S.fxTax[k]=v;render();};
+window.fxTaxIn=function(k,v){S.fxTax[k]=v;};
+window.fxTaxOut=function(o){const a=S.fxTax.outs,i=a.indexOf(o);i<0?a.push(o):a.splice(i,1);render();};
+window.fxTaxCancel=function(){S.fxTax=null;render();};
+window.fxTaxSave=function(){const t=S.fxTax;if(!String(t.n).trim()){toast('Name the tax');return;}if(t.v===''||isNaN(+t.v)||+t.v<0){toast('Add a value. 0 is fine.');return;}if(!t.outs.length){toast('Pick at least one outlet');return;}
+  const o=Object.assign({},t,{v:+t.v});const k=DB.taxes.findIndex(x=>x.id===t.id);if(t.id==='new'){o.id='t'+Date.now();DB.taxes.push(o);}else DB.taxes[k]=o;
+  DB.taxOk=true;S.fxTax=null;toast('Tax saved.');render();};
+window.fxTaxDel=function(id){DB.taxes=DB.taxes.filter(t=>t.id!==id);S.fxTax=null;toast('Tax removed.');render();};
+window.fxTaxReuse=function(){const o=S.outlet;DB.taxes.forEach(t=>{if(!t.outs.includes(o))t.outs.push(o);});DB.taxReuse=DB.taxReuse||{};DB.taxReuse[o]=true;DB.taxOk=true;toast('Using the brand’s taxes at '+sn(o)+'.');render();};
+function taxForm(){const t=S.fxTax,isNew=t.id==='new',one=S.outlet!=='all';
+  const sec=(n,h,b)=>`<section class="fx-fs"><div class="fx-fh"><i>${n}</i><div><b>${h[0]}</b><span>${h[1]}</span></div></div>${b}</section>`;
+  return back('Taxes','fxTaxCancel()')+sH(isNew?'Add tax':'Edit '+esc(t.n||'tax'),'Taxes are created for the brand. The agent reads the total back to callers, including these.',S.outlet==='all'?'all':'')+
+  `<div class="scard fx-form">`+
+  sec(1,['What is it','A tax is what the guest owes the government. A charge is something you add.'],`<div class="fx-two"><label>Type${seg([['Tax','Tax'],['Charge','Charge']],t.type,'fxTaxSet.bind(null,\'type\')')}</label><label>Name<input class="inp" value="${esc(t.n)}" placeholder="e.g. Chicago restaurant tax" oninput="fxTaxIn('n',this.value)"></label></div>`)+
+  sec(2,['How much','Delivery fees are not added here. They are set per zone.'],`<div class="fx-two"><label>Value type${seg([['%','Percentage'],['flat','Flat amount']],t.vt,'fxTaxSet.bind(null,\'vt\')')}</label><label>${t.vt==='%'?'Percent':'Amount ($)'}<input class="inp" inputmode="decimal" value="${t.v}" oninput="fxTaxIn('v',this.value)"></label></div>
+   <div class="fx-two"><label>Applied on${seg([['Item','Each item'],['Order','Whole order']],t.on,'fxTaxSet.bind(null,\'on\')')}</label><label>Calculated on<select class="inp" onchange="fxTaxIn('base',this.value)">${['Subtotal','Subtotal − discount'].map(x=>`<option ${t.base===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+   <div class="fx-two"><label>Calculation${seg([['Additive','Added on top of the price'],['Inclusive','Already in the price']],t.calc,'fxTaxSet.bind(null,\'calc\')')}</label><label class="fx-chk"><input type="checkbox" ${t.delfee?'checked':''} onchange="fxTaxIn('delfee',this.checked)"> Also charge it on the delivery fee</label></div>`)+
+  sec(3,['Where it applies','Channel and outlets.'],`<div class="fx-two"><label>Channel<select class="inp" onchange="fxTaxIn('ch',this.value)">${Object.entries(CH).map(([v,x])=>`<option value="${v}" ${t.ch===v?'selected':''}>${x}</option>`).join('')}</select></label>
+   <div><span class="fx-lb">Outlets</span>${one?`<div class="tag">${esc(sn(S.outlet))} only</div>`:`<div class="dchips">${OUTLETS.map(o=>`<button class="${t.outs.includes(o.id)?'on':''}" onclick="fxTaxOut('${o.id}')">${esc(o.short)}</button>`).join('')}</div>`}</div></div>`)+
+  `<div class="os-f"><button class="ts-btn" onclick="fxTaxSave()">${isNew?'Add tax':'Save tax'}</button><button class="btn btn-line" onclick="fxTaxCancel()">Cancel</button>${isNew?'':`<button class="ts-link" style="margin-left:auto" onclick="fxTaxDel('${t.id}')">Remove tax</button>`}</div></div>`;}
+window.fxTaxPage=function(){if(S.fxTax)return taxForm();
+  const all=S.outlet==='all',multi=OUTLETS.length>1,id=S.outlet,list=all?DB.taxes:DB.taxes.filter(t=>t.outs.includes(id));
+  const reuse=!all&&multi&&DB.taxes.length&&!(DB.taxReuse||{})[id]&&!list.length;
+  const row=t=>`<div class="pg-r"><div><b>${esc(t.n)}</b><span>${t.type} · ${t.vt==='%'?t.v+'%':money(t.v)} · ${t.on==='Item'?'each item':'whole order'} · ${t.calc==='Additive'?'added on top':'in the price'} · ${CH[t.ch]}${t.delfee?' · on delivery fee':''}${all&&multi?' · '+(t.outs.length===OUTLETS.length?'all outlets':t.outs.map(sn).join(', ')):''}</span></div><div class="pg-c"><button class="btn btn-line btn-sm" onclick="fxTaxEdit('${t.id}')">Edit</button></div></div>`;
+  let h=sH('Taxes',all?'Created once for the brand. The first outlet’s taxes apply to every outlet by default.':'What is added to an order at '+esc(sn(id))+'.',all?'all':'');
+  if(reuse)h+=`<div class="scard fx-reuse"><div class="fx-fh"><i>↻</i><div><b>These taxes already exist for your brand</b><span>They were set up with your first outlet. Reuse them at ${esc(sn(id))}, or add different ones here.</span></div></div>${DB.taxes.map(row).join('').replace(/<div class="pg-c">.*?<\/div>/gs,'<div class="pg-c"></div>')}<div class="os-f"><button class="ts-btn" onclick="fxTaxReuse()">Reuse these taxes</button><button class="btn btn-line" onclick="fxTaxEdit('new')">Add a different tax</button></div></div>`;
+  else h+=`<div class="scard">${list.length?list.map(row).join(''):`<div class="pg-r"><div><b>No tax added yet</b><span>Add the tax you charge. The agent reads the total, including tax, back to callers.</span></div></div>`}
+   <div class="os-f"><button class="${list.length?'btn btn-line':'ts-btn'}" onclick="fxTaxEdit('new')">+ Add tax</button>${list.length&&!DB.taxOk?'<button class="ts-btn" onclick="JR.osTaxOk()">Taxes look right</button>':''}${!list.length&&!DB.taxOk?'<button class="ts-link" onclick="JR.osNoTax()">We charge no tax</button>':''}</div>${!all&&multi&&(DB.taxReuse||{})[id]?`<p class="os-hint"><span class="stk ok">Reusing brand taxes</span> Change them in All outlets to update every outlet.</p>`:''}</div>
+   <p class="os-hint">Taxes will later come from your POS. Until then they are created here.</p>`;
+  return h;};
+
+/* ── Payments ── */
+window.fxStripeGo=function(){S.fxStripe=true;render();};
+window.fxStripeBack=function(){S.fxStripe=false;render();};
+window.fxStripeSend=function(){DB.stripe='pending';S.fxStripe=false;toast('Details sent to Stripe for verification');render();};
+window.fxStripeOk=function(){DB.stripe='active';toast('Stripe verified (prototype)');render();};
+window.fxPayAdv=function(){S.fxPayAdv=!S.fxPayAdv;render();};
+window.fxPayLook=function(){const e=pe();if(e.mode!=='store'&&DB.stripe!=='active'){toast('Connect Stripe first, or switch to cash only');return;}JR.payOk();};
+function pe(){const o=S.outlet,ov=o!=='all'&&OUTLETS.length>1&&DB.payOv[o],pk=DB.payPick;return {mode:ov?ov.pick:(pk.call&&pk.store?'both':pk.call?'online':'store'),cod:ov?ov.cod:DB.cod,ov:!!ov};}
+function stripePage(){const steps=[['Business details','Legal name, address and EIN.'],['Identity check','Owner ID. Stripe does this check, we never see it.'],['Bank account','Where card payouts go.']];
+  return back('Payments','fxStripeBack()')+sH('Connect Stripe','Card payments go straight to your own Stripe account. Tringg never holds your money.','')+
+  `<div class="scard"><div class="fx-st">${steps.map((s,i)=>`<div class="fx-fh"><i>${i+1}</i><div><b>${s[0]}</b><span>${s[1]}</span></div></div>`).join('')}</div><p class="small muted">Takes about 10 minutes. Verification takes 1 to 3 business days. You can keep setting up meanwhile, but callers can’t pay by card until Stripe approves.</p><div class="os-f"><button class="ts-btn" onclick="fxStripeSend()">Continue to Stripe</button><button class="btn btn-line" onclick="fxStripeBack()">Not now</button></div></div>`;}
+window.fxPayPage=function(){if(S.fxStripe)return stripePage();
+  const all=S.outlet==='all',multi=OUTLETS.length>1,e=pe(),c=e.cod,st=DB.stripe||'none',cardOn=e.mode!=='store';
+  const inh=!all&&multi?'<div class="inh">'+(e.ov?'<span class="stk part">Own setting</span><span>Different from all outlets.</span><button class="ts-link" onclick="JR.osResetPay(\''+S.outlet+'\')">Use all outlets</button>':'<span class="stk ok">Same as all outlets</span><span>Changing anything here makes it this outlet’s own setting.</span>')+'</div>':'';
+  const sw=(on,fn,dis,l)=>`<button class="sw" role="switch" aria-checked="${on}" aria-label="${l}" ${dis?'disabled':''} onclick="${fn}"><i></i><span>${on?'On':'Off'}</span></button>`;
+  const grp=(t,d,b)=>`<section class="pg-g"><div class="pg-gh"><b>${t}</b><span>${d}</span></div>${b}</section>`;
+  const stripe=st==='active'?`${field('Stripe','Your Stripe account is connected. Payouts go to your bank.','<span class="stk ok">Connected</span>')}`
+   :st==='pending'?`${field('Stripe','Stripe is verifying your details. This takes 1 to 3 business days.','<span class="stk part">Verifying</span><button class="btn btn-line btn-sm" onclick="fxStripeOk()">Simulate approval</button>')}`
+   :`${field('Stripe','Needed to take cards. Without it callers can only pay cash.','<button class="ts-btn sm" onclick="fxStripeGo()">Connect Stripe</button>')}`;
+  const warn=cardOn&&st!=='active'?`<div class="banner b-amber" style="margin:10px 0">${I.warn}<div><b>Card payments are not live yet.</b> ${st==='pending'?'Waiting for Stripe to verify you.':'Connect Stripe so callers can pay by link.'} Orders can’t be taken by card until then.</div></div>`:'';
+  const cash=c.capOn||c.repeatOn,rs=!cash?'Delivery is paid online only.':c.capOn&&c.repeatOn?'Cash on delivery only for repeat customers or new customers under '+money(c.cap)+'. Everyone else pays online.':c.capOn?'Cash on delivery for orders up to '+money(c.cap)+'. Others pay online.':'Cash on delivery for repeat customers. New customers pay online.';
+  const adv=`<section class="pg-g"><button class="fx-advh" aria-expanded="${!!S.fxPayAdv}" onclick="fxPayAdv()"><div><b>Advanced</b><span>Cash limits for delivery and what happens to unpaid orders</span></div><i>${S.fxPayAdv?'Hide':'Show'}</i></button>${S.fxPayAdv?`<div class="fx-advb">
+    ${field('Cash up to a total','Delivery cash is allowed for orders up to this amount.','<span class="os-num"><em>$</em><input type="number" min="1" value="'+c.cap+'" '+(c.capOn?'':'disabled')+' aria-label="Cash limit" onchange="JR.paySet(\'cap\',+this.value||0)"></span>'+sw(!!c.capOn,"JR.paySet('capOn',"+!c.capOn+")",false,'Cash limit'))}
+    ${field('Repeat customers','Cash on delivery is allowed once they have completed this many orders here.','<span class="os-num"><input type="number" min="1" value="'+c.repeatN+'" '+(c.repeatOn?'':'disabled')+' aria-label="Orders needed" onchange="JR.paySet(\'repeatN\',Math.max(1,+this.value||1))"><em>orders</em></span>'+sw(!!c.repeatOn,"JR.paySet('repeatOn',"+!c.repeatOn+")",false,'Repeat customers'))}
+    <p class="pg-n"><b>Result:</b> ${rs}</p>
+    ${field('Unpaid delivery','When the pay link expires: switch to cash, only if the order meets the cash rules. Otherwise it is cancelled.',sw(DB.payFall.dl&&cash,"JR.paySet('dl',"+!DB.payFall.dl+")",!cash,'Unpaid delivery'))}
+    ${field('Unpaid pickup: accept anyway','Keep the order and let the customer pay at pickup when the link is not paid. <b>Not built in the agent yet.</b>','<span class="stk na">Planned</span>')}</div>`:''}</section>`;
+  return sH('Payments',all?'Set once for the whole brand. Every outlet uses them unless it has its own.':(multi?'How customers pay at '+esc(sn(S.outlet))+'.':'How customers pay.'),all?'all':'')+inh+
+   `<div class="scard pg-s">`+grp('Card payments','Stripe is required to take cards.',stripe+warn)+
+   grp('Payment options','Pickup and delivery are set separately.',field('Pickup','Card link by text, cash at pickup, or both.',seg([['online','Card link'],['store','At pickup'],['both','Both']],e.mode,'JR.paySet.bind(null,\'mode\')'))+field('Delivery','Paid online by default. Cash only under the advanced rules.',cash?'<span class="stk part">Cash allowed in some cases</span>':'<span class="stk ok">Online only</span>'))+
+   adv+(DB.payOk?'':`<div class="os-f"><button class="ts-btn" ${cardOn&&st!=='active'?'aria-disabled="true" style="opacity:.5"':''} onclick="fxPayLook()">Payments look right</button></div>`)+`</div>`;};
+
+/* ── Advanced settings: accepting orders, ordering cutoff, real pre-orders, large orders ── */
+window.fxPre=function(o,k,v){const p=DB.pre[o]=DB.pre[o]||{on:false};if(k==='on')p.on=!p.on;else if(k==='svc'){p[v]=p[v]===false?true:false;}else p[k]=v;render();};
+window.fxWin=function(o,i,k,v){const p=DB.pre[o];if(k==='add')p.wins.push({a:'17:00',b:'21:00'});else if(k==='del')p.wins.splice(i,1);else p.wins[i][k]=v;render();};
+window.fxCut=function(o,v){if(o==='all')DB.cutAll=v;else DB.oh[o].cut=v;render();};
+window.fxMorePage=function(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?DB.aaDefault:!!DB.autoAccept[o];
+  const pr=o?(DB.pre[o]=Object.assign({on:false,days:3,lead:60,pk:true,dl:true,slot:30,wins:[{a:'11:00',b:'15:00'},{a:'17:00',b:'22:00'}]},DB.pre[o]||{})):{};
+  const cut=A?(DB.cutAll||15):((DB.oh[o]||{}).cut||15);
+  const row=(k,t,d,body)=>'<details class="adv" '+(S.advOpen===k?'open':'')+'><summary onclick="event.preventDefault();JR.advOpen(\''+k+'\')"><div><b>'+t+'</b><span>'+d+'</span></div><i>'+(S.advOpen===k?'Close':'Change')+'</i></summary>'+(S.advOpen===k?'<div class="adv-b">'+body+'</div>':'')+'</details>';
+  const sec=k=>{try{return CHP.secHtml(k);}catch(e){return '';}};
+  const cutBody=`<p class="small muted" style="margin:0 0 10px">Stops new orders shortly before the outlet closes, so the kitchen isn’t handed an order it can’t make. This is not a pre-order.</p>`+field('Stop taking orders','before closing time',`<select class="inp sm" onchange="fxCut('${A?'all':o}',+this.value)">${[0,15,30,45,60].map(x=>`<option value="${x}" ${cut===x?'selected':''}>${x?x+' min':'At closing'}</option>`).join('')}</select>`);
+  const t=(k,v)=>`onchange="fxPre('${o}','${k}',${typeof v==='string'?'this.value':'+this.value'})"`;
+  const preBody=A?'<p class="small muted">Pre-orders are set for each outlet. Pick an outlet to change them.</p>':
+   `<p class="small muted" style="margin:0 0 10px">A pre-order is an order for a future day and time, for example delivery or pickup at exactly 6:30 PM on Saturday. The agent asks “for which day and time?” and the order lands in Orders marked with that time.</p>`+
+   field('Allow pre-orders','Customers can order for a future day and time.',`<button class="sw" role="switch" aria-checked="${!!pr.on}" onclick="fxPre('${o}','on')"><i></i><span>${pr.on?'On':'Off'}</span></button>`)+
+   (pr.on?field('For','Which services take pre-orders.',`<div class="dchips">${[['pk','Pickup'],['dl','Delivery']].map(x=>`<button class="${pr[x[0]]!==false?'on':''}" onclick="fxPre('${o}','svc','${x[0]}')">${x[1]}</button>`).join('')}</div>`)+
+   field('How far ahead','The furthest day a customer can order for.',`<select class="inp sm" ${t('days',1)}>${[1,2,3,5,7,14].map(x=>`<option value="${x}" ${pr.days===x?'selected':''}>${x} day${x>1?'s':''}</option>`).join('')}</select>`)+
+   field('Earliest time','Shortest notice you need before a pre-order.',`<select class="inp sm" ${t('lead',1)}>${[[30,'30 min'],[60,'1 hour'],[120,'2 hours'],[240,'4 hours'],[1440,'1 day']].map(x=>`<option value="${x[0]}" ${pr.lead===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>`)+
+   field('Time slots','Customers pick an exact time, in steps of:',`<select class="inp sm" ${t('slot',1)}>${[15,30,60].map(x=>`<option value="${x}" ${pr.slot===x?'selected':''}>${x} min</option>`).join('')}</select>`)+
+   `<div class="pg-r"><div><b>Pre-order windows</b><span>Times of day customers can book. Outside them, slots are not offered.</span></div></div>`+pr.wins.map((w,i)=>`<div class="fx-win"><input type="time" class="inp sm" value="${w.a}" onchange="fxWin('${o}',${i},'a',this.value)" aria-label="From"><span>to</span><input type="time" class="inp sm" value="${w.b}" onchange="fxWin('${o}',${i},'b',this.value)" aria-label="To"><button class="ib" aria-label="Remove window" onclick="fxWin('${o}',${i},'del')">${I.x}</button></div>`).join('')+`<button class="btn btn-line btn-sm" onclick="fxWin('${o}',0,'add')">+ Add window</button>`:'');
+  const set=!A&&(DB.svc[o]||{}).set===true;
+  const sum=A?'Set for each outlet.':(pr.on?`Up to ${pr.days} day${pr.days>1?'s':''} ahead · ${pr.slot} min slots`:'Pre-orders are off.');
+  return sH('Advanced settings','Accepting orders, ordering cutoff, pre-orders and large orders.',A?'all':'')+'<div class="scard adv-c">'+
+   row('acc','Accepting orders',A?'Choose if orders are accepted automatically.':(aaOn?'Orders are accepted automatically.':'You accept each order yourself.'),sec('accx'))+
+   row('cut','Ordering cutoff',cut?'Orders stop '+cut+' min before closing.':'Orders stop at closing time.',cutBody)+
+   row('pre','Pre-orders',sum,preBody)+
+   (set?row('lg','Large orders and menu link','Hand big orders to your team, and share a link to your menu.',sec('lgx')):'')+'</div>';};
+})();
