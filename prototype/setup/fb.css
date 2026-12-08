@@ -98,3 +98,13 @@ body.h10 .stat-ic.gmark{background:#fff;border:1px solid var(--border)}
  .fx-pr{align-items:flex-end}
 }
 @container (max-width:560px){.fx-t tr.bad,.fx-t tr.bad td{background:#FFFBF2}.fx-t tr.bad td,.fx-t tr.sel td,.fx-t tr.off td{background:transparent!important}.fx-t tr.bad{background:#FFFBF2}.fx-t tr.sel{background:#F2F2F2}.fx-t tr.off{background:#FAFAF8}.fx-t tr{padding:12px 8px;border-radius:12px}}
+/* full-page settings forms: tidy alignment */
+.fx-back{align-self:flex-start;text-align:left;margin:0 0 -6px}
+.spage-h>div:first-child{flex:1 1 360px;min-width:0}
+.spage-h .scope{flex:0 0 auto;padding-top:8px}
+.fx-two .os-seg{display:flex;width:100%;height:44px;align-items:stretch;box-sizing:border-box}
+.fx-two .os-seg button{flex:1 1 0;padding:0 10px;line-height:1.2}
+.fx-two label.fx-chk{flex-direction:row;align-items:center;align-self:end;height:44px;font-weight:500;gap:10px}
+.fx-two label.fx-chk input{width:18px;height:18px;margin:0}
+.fx-form .fx-fh span{margin-top:2px}
+.fx-form .fx-two+.fx-two{margin-top:4px}

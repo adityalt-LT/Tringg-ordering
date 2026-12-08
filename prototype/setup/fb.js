@@ -185,7 +185,7 @@ window.menuOverlay=function(){let h=_mo.apply(this,arguments);const m=S.modal;if
 
 /* ═══════════ Settings: taxes (full page, reuse), payments (Stripe first, advanced rules), ordering cutoff vs real pre-orders ═══════════ */
 (function(){
-const sn=id=>(window.ON&&ON(id)?ON(id).short:id);
+const sn=id=>{try{return ON(id).name}catch(e){return id}};
 const outletName=()=>S.outlet==='all'?'All outlets':sn(S.outlet);
 const money=v=>'$'+(+v).toFixed(2).replace(/\.00$/,'');
 const seg=(items,cur,fn)=>`<div class="os-seg">${items.map(x=>`<button class="${cur===x[0]?'on':''}" onclick="${fn}('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
@@ -211,7 +211,7 @@ function taxForm(){const t=S.fxTax,isNew=t.id==='new',one=S.outlet!=='all';
   sec(1,['What is it','A tax is what the guest owes the government. A charge is something you add.'],`<div class="fx-two"><label>Type${seg([['Tax','Tax'],['Charge','Charge']],t.type,'fxTaxSet.bind(null,\'type\')')}</label><label>Name<input class="inp" value="${esc(t.n)}" placeholder="e.g. Chicago restaurant tax" oninput="fxTaxIn('n',this.value)"></label></div>`)+
   sec(2,['How much','Delivery fees are not added here. They are set per zone.'],`<div class="fx-two"><label>Value type${seg([['%','Percentage'],['flat','Flat amount']],t.vt,'fxTaxSet.bind(null,\'vt\')')}</label><label>${t.vt==='%'?'Percent':'Amount ($)'}<input class="inp" inputmode="decimal" value="${t.v}" oninput="fxTaxIn('v',this.value)"></label></div>
    <div class="fx-two"><label>Applied on${seg([['Item','Each item'],['Order','Whole order']],t.on,'fxTaxSet.bind(null,\'on\')')}</label><label>Calculated on<select class="inp" onchange="fxTaxIn('base',this.value)">${['Subtotal','Subtotal − discount'].map(x=>`<option ${t.base===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
-   <div class="fx-two"><label>Calculation${seg([['Additive','Added on top of the price'],['Inclusive','Already in the price']],t.calc,'fxTaxSet.bind(null,\'calc\')')}</label><label class="fx-chk"><input type="checkbox" ${t.delfee?'checked':''} onchange="fxTaxIn('delfee',this.checked)"> Also charge it on the delivery fee</label></div>`)+
+   <div class="fx-two"><label>Calculation${seg([['Additive','On top of the price'],['Inclusive','Included in the price']],t.calc,'fxTaxSet.bind(null,\'calc\')')}</label><label class="fx-chk"><input type="checkbox" ${t.delfee?'checked':''} onchange="fxTaxIn('delfee',this.checked)"> Also charge it on the delivery fee</label></div>`)+
   sec(3,['Where it applies','Channel and outlets.'],`<div class="fx-two"><label>Channel<select class="inp" onchange="fxTaxIn('ch',this.value)">${Object.entries(CH).map(([v,x])=>`<option value="${v}" ${t.ch===v?'selected':''}>${x}</option>`).join('')}</select></label>
    <div><span class="fx-lb">Outlets</span>${one?`<div class="tag">${esc(sn(S.outlet))} only</div>`:`<div class="dchips">${OUTLETS.map(o=>`<button class="${t.outs.includes(o.id)?'on':''}" onclick="fxTaxOut('${o.id}')">${esc(o.short)}</button>`).join('')}</div>`}</div></div>`)+
   `<div class="os-f"><button class="ts-btn" onclick="fxTaxSave()">${isNew?'Add tax':'Save tax'}</button><button class="btn btn-line" onclick="fxTaxCancel()">Cancel</button>${isNew?'':`<button class="ts-link" style="margin-left:auto" onclick="fxTaxDel('${t.id}')">Remove tax</button>`}</div></div>`;}

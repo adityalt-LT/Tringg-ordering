@@ -2398,7 +2398,7 @@ function pickOutlet(id){TS.beforeOutlet(id);if(S.route!=='settings')S.route='ove
   render();}
 function setScen(k){try{localStorage.setItem('tringg-proto-v2',k);}catch(e){}applyRole(true);loadScenario(k);applyRole();S.orders.sel=null;S.calls.sel=null;S.menu.flow=null;S.orders.tab='pending';render();toast('Prototype: '+SCEN[k].t);}
 function go(r){S.route=r;S.nav=false;S.acct=false;try{history.replaceState(null,'','#'+r);}catch(e){}render();}
-function goSet(k){if(k==='ord-hours'){S.set='hours';if(S.outlet==='all')S.outlet='wp';go('settings');setTimeout(()=>{const e=$('ohrs');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},80);return;}const M={'ord':'acc','ord-pre':'pre','ord-msg':'ml','ord-pay':'pay','ord-delivery':'svc','ord-tax':'tax','ord-menu':'menu','ord-cap':'cap','ord-sub':'sub'};let sec=null;if(M[k]){sec=M[k];k='ord';}S.set=k;if(['phone','info','hours','faq'].includes(k)&&S.outlet==='all')S.outlet='wp';go('settings');if(sec)setTimeout(()=>{const e=$('ordsec-'+sec);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},80);}
+function goSet(k){if(k==='ord-hours'){S.set='hours';if(S.outlet==='all')S.outlet='wp';go('settings');setTimeout(()=>{const e=$('ohrs');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},80);return;}const M={'ord-controls':'acc','ord-pre':'pre','ord-msg':'ml','ord-pay':'pay','ord-delivery':'svc','ord-tax':'tax','ord-menu':'menu','ord-cap':'cap','ord-sub':'sub'};let sec=null;if(M[k]){sec=M[k];k='ord';}S.set=k;if(['phone','info','hours','faq'].includes(k)&&S.outlet==='all')S.outlet='wp';go('settings');if(sec)setTimeout(()=>{const e=$('ordsec-'+sec);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},80);}
 const TITLE={overview:()=>'Today · Mon 28 Sept',reservations:()=>'Reservations · '+DB.res.filter(inR).length+' total',orders:()=>'Orders',calls:()=>'Calls',menu:()=>'Menu',agents:()=>'Agents',settings:()=>'Settings',profile:()=>'My profile'};
 function renderTop(){
   const posOutlets=OUTLETS.filter(o=>o.pos&&inScope(o));
@@ -3379,7 +3379,7 @@ function vSettings(){
   const ic=k=>(I[SETIC[k]]||'').replace(/width="\d+" height="\d+"/,'width="18" height="18"');
   return `<div class="sset"><nav class="snav" aria-label="Settings">${nav.map(g=>`<div class="sn-sec">${g[0]}</div>`+g[1].map(i=>`<button class="sn ${S.set===i[0]?'on':''} ${(!DB.mods.ord&&['ord','ord-svc','ord-tax','ord-pay','ord-pos'].includes(i[0]))||(!DB.mods.res&&i[0]==='res-set')?'off':''}" onclick="S.set='${i[0]}';render()">${ic(i[0])}${i[1]}${(window.JR&&JR.navBadge&&JR.navBadge(i[0]))||badge(i[0])}</button>`).join('')).join('')}
    <div class="scope-note" ${OUTLETS.length>1?'':'hidden'}>${S.outlet==='all'?'<b>All outlets.</b> Pick an outlet in the left menu to set it up.':'<b>'+esc(ON(S.outlet).short)+'.</b> Payments, taxes and auto-accept are set once for every outlet.'}</div></nav>
-   <div class="scroll"><div class="spage">${R()==='staff'?`<div class="banner b-dust" style="pointer-events:auto;opacity:1">${I.lock}<div><b>View only.</b> Staff can see how the outlet is set up. A Manager or Owner changes settings.</div></div>`:''}${(()=>{const c=(SET[S.set]||SET['ord'])();return !DB.mods.ord&&['ord','ord-svc','ord-tax','ord-pay','ord-pos'].includes(S.set)?greyed(c,'ord'):(!DB.mods.res&&S.set==='res-set'?greyed(c,'res'):c);})()}</div></div></div>`;
+   <div class="scroll"><div class="spage">${R()==='staff'?`<div class="banner b-dust" style="pointer-events:auto;opacity:1">${I.lock}<div><b>View only.</b> Staff can see how the outlet is set up. A Manager or Owner changes settings.</div></div>`:''}${(()=>{const c=(SET[S.set]||SET['ord-controls'])();return !DB.mods.ord&&['ord','ord-svc','ord-tax','ord-pay','ord-pos'].includes(S.set)?greyed(c,'ord'):(!DB.mods.res&&S.set==='res-set'?greyed(c,'res'):c);})()}</div></div></div>`;
 }
 const sH=(t,d,scope)=>`<div class="spage-h"><div><div class="h1-lg">${t}</div>${d?`<p class="desc" style="margin-top:6px">${d}</p>`:''}</div><div class="scope">${scope==='all'?'All outlets':'Outlet · '+esc(ON(S.outlet).name)}</div></div>`;
 const CARRIERS={'AT&T':['*21*13125550147#','#21#'],'Verizon':['*72 3125550147','*73'],'T-Mobile':['**21*13125550147#','##21#']};
@@ -4578,6 +4578,16 @@ body.h10 .stat-ic.gmark{background:#fff;border:1px solid var(--border)}
  .fx-pr{align-items:flex-end}
 }
 @container (max-width:560px){.fx-t tr.bad,.fx-t tr.bad td{background:#FFFBF2}.fx-t tr.bad td,.fx-t tr.sel td,.fx-t tr.off td{background:transparent!important}.fx-t tr.bad{background:#FFFBF2}.fx-t tr.sel{background:#F2F2F2}.fx-t tr.off{background:#FAFAF8}.fx-t tr{padding:12px 8px;border-radius:12px}}
+/* full-page settings forms: tidy alignment */
+.fx-back{align-self:flex-start;text-align:left;margin:0 0 -6px}
+.spage-h>div:first-child{flex:1 1 360px;min-width:0}
+.spage-h .scope{flex:0 0 auto;padding-top:8px}
+.fx-two .os-seg{display:flex;width:100%;height:44px;align-items:stretch;box-sizing:border-box}
+.fx-two .os-seg button{flex:1 1 0;padding:0 10px;line-height:1.2}
+.fx-two label.fx-chk{flex-direction:row;align-items:center;align-self:end;height:44px;font-weight:500;gap:10px}
+.fx-two label.fx-chk input{width:18px;height:18px;margin:0}
+.fx-form .fx-fh span{margin-top:2px}
+.fx-form .fx-two+.fx-two{margin-top:4px}
 </style><script id="fb-js">/* ═══════════ Feedback round, Dec 2026: menu review, publish blockers, list view, stock vs availability ═══════════ */
 (function(){
 const has=v=>v!=null&&v!=='';
@@ -4765,7 +4775,7 @@ window.menuOverlay=function(){let h=_mo.apply(this,arguments);const m=S.modal;if
 
 /* ═══════════ Settings: taxes (full page, reuse), payments (Stripe first, advanced rules), ordering cutoff vs real pre-orders ═══════════ */
 (function(){
-const sn=id=>(window.ON&&ON(id)?ON(id).short:id);
+const sn=id=>{try{return ON(id).name}catch(e){return id}};
 const outletName=()=>S.outlet==='all'?'All outlets':sn(S.outlet);
 const money=v=>'$'+(+v).toFixed(2).replace(/\.00$/,'');
 const seg=(items,cur,fn)=>`<div class="os-seg">${items.map(x=>`<button class="${cur===x[0]?'on':''}" onclick="${fn}('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
@@ -4791,7 +4801,7 @@ function taxForm(){const t=S.fxTax,isNew=t.id==='new',one=S.outlet!=='all';
   sec(1,['What is it','A tax is what the guest owes the government. A charge is something you add.'],`<div class="fx-two"><label>Type${seg([['Tax','Tax'],['Charge','Charge']],t.type,'fxTaxSet.bind(null,\'type\')')}</label><label>Name<input class="inp" value="${esc(t.n)}" placeholder="e.g. Chicago restaurant tax" oninput="fxTaxIn('n',this.value)"></label></div>`)+
   sec(2,['How much','Delivery fees are not added here. They are set per zone.'],`<div class="fx-two"><label>Value type${seg([['%','Percentage'],['flat','Flat amount']],t.vt,'fxTaxSet.bind(null,\'vt\')')}</label><label>${t.vt==='%'?'Percent':'Amount ($)'}<input class="inp" inputmode="decimal" value="${t.v}" oninput="fxTaxIn('v',this.value)"></label></div>
    <div class="fx-two"><label>Applied on${seg([['Item','Each item'],['Order','Whole order']],t.on,'fxTaxSet.bind(null,\'on\')')}</label><label>Calculated on<select class="inp" onchange="fxTaxIn('base',this.value)">${['Subtotal','Subtotal − discount'].map(x=>`<option ${t.base===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
-   <div class="fx-two"><label>Calculation${seg([['Additive','Added on top of the price'],['Inclusive','Already in the price']],t.calc,'fxTaxSet.bind(null,\'calc\')')}</label><label class="fx-chk"><input type="checkbox" ${t.delfee?'checked':''} onchange="fxTaxIn('delfee',this.checked)"> Also charge it on the delivery fee</label></div>`)+
+   <div class="fx-two"><label>Calculation${seg([['Additive','On top of the price'],['Inclusive','Included in the price']],t.calc,'fxTaxSet.bind(null,\'calc\')')}</label><label class="fx-chk"><input type="checkbox" ${t.delfee?'checked':''} onchange="fxTaxIn('delfee',this.checked)"> Also charge it on the delivery fee</label></div>`)+
   sec(3,['Where it applies','Channel and outlets.'],`<div class="fx-two"><label>Channel<select class="inp" onchange="fxTaxIn('ch',this.value)">${Object.entries(CH).map(([v,x])=>`<option value="${v}" ${t.ch===v?'selected':''}>${x}</option>`).join('')}</select></label>
    <div><span class="fx-lb">Outlets</span>${one?`<div class="tag">${esc(sn(S.outlet))} only</div>`:`<div class="dchips">${OUTLETS.map(o=>`<button class="${t.outs.includes(o.id)?'on':''}" onclick="fxTaxOut('${o.id}')">${esc(o.short)}</button>`).join('')}</div>`}</div></div>`)+
   `<div class="os-f"><button class="ts-btn" onclick="fxTaxSave()">${isNew?'Add tax':'Save tax'}</button><button class="btn btn-line" onclick="fxTaxCancel()">Cancel</button>${isNew?'':`<button class="ts-link" style="margin-left:auto" onclick="fxTaxDel('${t.id}')">Remove tax</button>`}</div></div>`;}
