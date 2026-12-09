@@ -7,23 +7,43 @@
  --glass-light:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55)),rgba(255,255,255,.6);
  --glass-light-sh:inset 0 1px 1px #fff,inset 0 -1px 2px rgba(17,17,17,.06),0 3px 10px -3px rgba(17,17,17,.22);
 }
+
 :root{--glass-clear:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.5));--glass-clear-sh:inset 0 1px 0 #fff,0 1px 2px rgba(17,17,17,.05),0 6px 14px -10px rgba(17,17,17,.28)}
 
+
 /* ===== Onboarding · Liquid glass 1 (restrained): CTAs, chips, choices, switches, progress, step badge ===== */
-.btn:not(.line),.ts-btn:not(.line):not(.ghost){background:var(--glass-teal);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);border:1px solid rgba(31,110,98,.38);color:#05302A;text-shadow:none;font-weight:600;box-shadow:var(--glass-teal-sh)}
-.btn:not(.line):hover:not(:disabled),.ts-btn:not(.line):not(.ghost):hover:not(:disabled){background:linear-gradient(180deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 60%),rgba(79,194,180,.78);color:#05302A;transform:translateY(-1px);box-shadow:var(--glass-teal-sh),0 12px 22px -10px rgba(31,110,98,.6)}
-.btn.line,.ts-btn.line{background:var(--glass-clear);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);border:1px solid rgba(17,17,17,.16);border-color:rgba(17,17,17,.16)!important;color:#111;box-shadow:var(--glass-clear-sh)}
-.btn.line:hover:not(:disabled),.ts-btn.line:hover:not(:disabled){background:linear-gradient(180deg,#fff,rgba(255,255,255,.72));border-color:rgba(17,17,17,.3);transform:translateY(-1px);box-shadow:var(--glass-clear-sh),0 10px 18px -10px rgba(17,17,17,.3)}
-.btn:active:not(:disabled),.ts-btn:active:not(:disabled){transform:translateY(0);box-shadow:inset 0 1px 2px rgba(31,110,98,.3)}
-.btn.sm:hover:not(:disabled){box-shadow:var(--glass-teal-sh),0 12px 22px -10px rgba(31,110,98,.6)}
-.chip,.chipstep,.ts-opt,.pick{background:var(--glass-clear);border:1px solid rgba(17,17,17,.14);box-shadow:var(--glass-clear-sh);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.chip:hover:not(:disabled){border-color:rgba(17,17,17,.3);transform:translateY(-1px)}
-.chip.on,.ts-opt.on,.pick.on{background:var(--glass-dark);color:#fff;border-color:rgba(255,255,255,.1);box-shadow:var(--glass-dark-sh)}
-.choice.on{border-color:rgba(31,110,98,.5);box-shadow:0 0 0 3px rgba(79,194,180,.22),0 10px 24px -14px rgba(31,110,98,.5);transform:none;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(221,242,238,.55))}
-.choice.on .rad{border-color:var(--mint-d)}.choice.on .rad::after{background:var(--mint-d)}
-.sw[aria-checked=true]{background:var(--glass-teal);box-shadow:inset 0 1px 2px rgba(17,17,17,.2),inset 0 0 0 1px rgba(31,110,98,.3)}
-.sw::after{background:linear-gradient(180deg,#fff,#eceae5);box-shadow:0 1px 3px rgba(17,17,17,.28),inset 0 1px 0 #fff}
-.bar{background:var(--glass-teal);box-shadow:0 0 12px rgba(79,194,180,.55)}
-.stp-s.on .n{background:var(--glass-teal);border-color:rgba(31,110,98,.4);color:#05302A;box-shadow:var(--glass-teal-sh)}
-.stp-s.done .n{background:var(--glass-teal);color:#05302A;border-color:rgba(31,110,98,.3)}
-.field input:focus,.field select:focus{box-shadow:0 0 0 3px rgba(79,194,180,.28)}
+body.h10 .btn:not(.line):not(:disabled),body.h10 .ts-btn:not(.line):not(.ghost):not(:disabled){background:var(--glass-teal);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);border:1px solid rgba(31,110,98,.38);color:#05302A;text-shadow:none;font-weight:600;box-shadow:var(--glass-teal-sh)}
+
+body.h10 .btn:not(.line):hover:not(:disabled),body.h10 .ts-btn:not(.line):not(.ghost):hover:not(:disabled){background:linear-gradient(180deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 60%),rgba(79,194,180,.78);color:#05302A;transform:translateY(-1px);box-shadow:var(--glass-teal-sh),0 12px 22px -10px rgba(31,110,98,.6)}
+
+body.h10 .btn.line,body.h10 .ts-btn.line{background:var(--glass-clear);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);border:1px solid rgba(17,17,17,.16);border-color:rgba(17,17,17,.16)!important;color:#111;box-shadow:var(--glass-clear-sh)}
+
+body.h10 .btn.line:hover:not(:disabled),body.h10 .ts-btn.line:hover:not(:disabled){background:linear-gradient(180deg,#fff,rgba(255,255,255,.72));border-color:rgba(17,17,17,.3);transform:translateY(-1px);box-shadow:var(--glass-clear-sh),0 10px 18px -10px rgba(17,17,17,.3)}
+
+body.h10 .btn:active:not(:disabled),body.h10 .ts-btn:active:not(:disabled){transform:translateY(0);box-shadow:inset 0 1px 2px rgba(31,110,98,.3)}
+
+body.h10 .btn.sm:hover:not(:disabled){box-shadow:var(--glass-teal-sh),0 12px 22px -10px rgba(31,110,98,.6)}
+
+body.h10 .chip,body.h10 .chipstep,body.h10 .ts-opt,body.h10 .pick{background:var(--glass-clear);border:1px solid rgba(17,17,17,.14);box-shadow:var(--glass-clear-sh);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+body.h10 .chip:hover:not(:disabled){border-color:rgba(17,17,17,.3);transform:translateY(-1px)}
+
+body.h10 .chip.on,body.h10 .ts-opt.on,body.h10 .pick.on{background:var(--glass-dark);color:#fff;border-color:rgba(255,255,255,.1);box-shadow:var(--glass-dark-sh)}
+
+body.h10 .choice.on{border-color:rgba(31,110,98,.5);box-shadow:0 0 0 3px rgba(79,194,180,.22),0 10px 24px -14px rgba(31,110,98,.5);transform:none;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(221,242,238,.55))}
+
+body.h10 .choice.on .rad{border-color:var(--mint-d)}
+body.h10 .choice.on .rad::after{background:var(--mint-d)}
+
+body.h10 .sw[aria-checked=true]{background:var(--glass-teal);box-shadow:inset 0 1px 2px rgba(17,17,17,.2),inset 0 0 0 1px rgba(31,110,98,.3)}
+
+body.h10 .sw::after{background:linear-gradient(180deg,#fff,#eceae5);box-shadow:0 1px 3px rgba(17,17,17,.28),inset 0 1px 0 #fff}
+
+body.h10 .bar{background:var(--glass-teal);box-shadow:0 0 12px rgba(79,194,180,.55)}
+
+body.h10 .stp-s.on .n{background:var(--glass-teal);border-color:rgba(31,110,98,.4);color:#05302A;box-shadow:var(--glass-teal-sh)}
+
+body.h10 .stp-s.done .n{background:var(--glass-teal);color:#05302A;border-color:rgba(31,110,98,.3)}
+
+body.h10 .field input:focus,body.h10 .field select:focus{box-shadow:0 0 0 3px rgba(79,194,180,.28)}
+body.h10 .btn:hover:not(:disabled),body.h10 .ts-btn:hover:not(:disabled),body.h10 .btn.sm:hover:not(:disabled),body.h10 .ts-btn.sm:hover:not(:disabled){outline:0}

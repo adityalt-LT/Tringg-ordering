@@ -1,9 +1,16 @@
 
 /* ===== Onboarding · Liquid glass 2 (expressive): glass reaches the surfaces ===== */
 html,body{background:radial-gradient(1100px 600px at 12% -8%,rgba(79,194,180,.30),transparent 60%),radial-gradient(900px 560px at 100% 8%,rgba(255,196,98,.22),transparent 58%),radial-gradient(900px 700px at 50% 112%,rgba(120,150,255,.16),transparent 60%),#F2F1ED;background-attachment:fixed}
-.card,.field-card,.ts-card{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.42));-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(17,17,17,.04),0 18px 40px -18px rgba(17,17,17,.28)}
-.hdr{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.btn:not(.line),.ts-btn:not(.line):not(.ghost){border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,0) 55%),rgba(79,194,180,.72);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.3),0 10px 24px -10px rgba(31,110,98,.7),0 0 0 4px rgba(79,194,180,.12)}
-.btn.line,.ts-btn.line{border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.35));border-color:rgba(255,255,255,.8)!important;box-shadow:inset 0 1px 0 #fff,0 8px 18px -10px rgba(17,17,17,.35)}
-.chip,.chipstep,.ts-opt,.pick{border-color:rgba(255,255,255,.8);background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.4))}
-.stp{padding:6px 14px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 8px 20px -12px rgba(17,17,17,.3);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+
+body.h10 .card,body.h10 .field-card,body.h10 .ts-card{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.42));-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(17,17,17,.04),0 18px 40px -18px rgba(17,17,17,.28)}
+
+body.h10 .hdr{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+body.h10 .btn:not(.line):not(:disabled),body.h10 .ts-btn:not(.line):not(.ghost):not(:disabled){border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,0) 55%),rgba(79,194,180,.72);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.3),0 10px 24px -10px rgba(31,110,98,.7),0 0 0 4px rgba(79,194,180,.12)}
+
+body.h10 .btn.line,body.h10 .ts-btn.line{border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.35));border-color:rgba(255,255,255,.8)!important;box-shadow:inset 0 1px 0 #fff,0 8px 18px -10px rgba(17,17,17,.35)}
+
+body.h10 .chip,body.h10 .chipstep,body.h10 .ts-opt,body.h10 .pick{border-color:rgba(255,255,255,.8);background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.4))}
+
+body.h10 .stp{padding:6px 14px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 8px 20px -12px rgba(17,17,17,.3);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+body.h10 .btn:hover:not(:disabled),body.h10 .ts-btn:hover:not(:disabled),body.h10 .btn.sm:hover:not(:disabled),body.h10 .ts-btn.sm:hover:not(:disabled){outline:0}
