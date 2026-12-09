@@ -4680,6 +4680,16 @@ body.h10 .stat-ic.gmark{background:#fff;border:1px solid var(--border)}
 .h10 .btn-line:hover:not(:disabled),.h10 .btn-soft:hover:not(:disabled),.h10 .ts-btn.line:hover:not(:disabled),.h10 .mv-chips button:not(.on):hover,.h10 .segp button:not(.on):hover{border-color:rgba(17,17,17,.3)!important}
 .h10 .mv-chips button:not(.on),.h10 .jr-tabs button:not(.on),.h10 .segp button:not(.on){background:var(--glass-clear);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:var(--glass-clear-sh)}
 .h10 .mv-chips button.on,.h10 .jr-tabs button.on,.h10 .segp button.on{border-color:transparent!important}
+
+/* ===== One hover for every CTA (glass lift, no hard black block) ===== */
+body.h10 .btn-dark,body.h10 .ts-btn,body.h10 .btn-line,body.h10 .btn-soft,body.h10 .btn-ghost,body.h10 .btn-red,body.h10 .pg-btn{transition:transform .16s cubic-bezier(.2,.7,.2,1),box-shadow .18s,background .15s,border-color .15s}
+body.h10 .btn-dark:hover:not(:disabled),body.h10 .ts-btn:not(.line):not(.ghost):hover:not(:disabled),body.h10 .btn-dark.sm:hover:not(:disabled),body.h10 .btn-sm.btn-dark:hover:not(:disabled),body.h10 .ts-btn.sm:not(.line):not(.ghost):hover:not(:disabled){transform:translateY(-1px);box-shadow:var(--glass-teal-sh),0 12px 22px -10px rgba(31,110,98,.6)}
+body.h10 .btn-line:hover:not(:disabled),body.h10 .btn-soft:hover:not(:disabled),body.h10 .ts-btn.line:hover:not(:disabled),body.h10 .ts-btn.sm.line:hover:not(:disabled),body.h10 .btn-red:hover:not(:disabled),body.h10 .pg-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:var(--glass-clear-sh),0 10px 18px -10px rgba(17,17,17,.3)}
+body.h10 .btn-ghost,body.h10 .ts-btn.ghost{background:transparent;border:1px solid transparent;box-shadow:none}
+body.h10 .btn-ghost:hover:not(:disabled),body.h10 .ts-btn.ghost:hover:not(:disabled){background:var(--glass-clear);border-color:rgba(17,17,17,.16);transform:translateY(-1px);box-shadow:var(--glass-clear-sh),0 10px 18px -10px rgba(17,17,17,.3)}
+body.h10 .btn-red{background:var(--glass-clear);border:1px solid rgba(180,60,50,.3);color:#B3372B}
+body.h10 .btn-red:hover:not(:disabled){background:linear-gradient(180deg,#fff,rgba(255,235,232,.8));border-color:rgba(180,60,50,.5)}
+body.h10 .btn-dark:active:not(:disabled),body.h10 .ts-btn:not(.line):not(.ghost):active:not(:disabled),body.h10 .btn-line:active:not(:disabled),body.h10 .btn-soft:active:not(:disabled),body.h10 .ts-btn.line:active:not(:disabled){transform:translateY(0)}
 </style><script id="fb-js">/* ═══════════ Feedback round, Dec 2026: menu review, publish blockers, list view, stock vs availability ═══════════ */
 (function(){
 const has=v=>v!=null&&v!=='';
