@@ -83,11 +83,16 @@ const cd=document.getElementById('kv-cd'),tx=document.getElementById('kv-tx'),pi
 function draw(){pill.className='pill'+(on?' on':'');pill.setAttribute('aria-pressed',on);
  pill.innerHTML=on?SPK+(talking?'<span class="bars talk" style="position:absolute;right:-4px;top:-4px;background:#fff;border-radius:8px;padding:2px 3px;height:16px"><i style="height:10px"></i><i></i><i style="height:10px"></i></span>':''):MUTE;pill.title=on?'Voice guide is on. Click to turn off':'Turn on the voice guide';pill.setAttribute('aria-label',on?'Voice guide on':'Turn on voice guide');re.style.display=on?'inline-flex':'none';}
 function caption(k,show){clearTimeout(hideT);if(!show||!LINES[k]){cd.classList.remove('show');return;}tx.textContent=LINES[k];cd.classList.add('show');}
-function stop(){if(audio){audio.onended=null;audio.pause();audio=null;}talking=false;}
+/* speaking glow: soft teal light that breathes while Katie talks */
+(function(){var st=document.createElement('style');st.textContent='#kvg{position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:0;transition:opacity .9s ease;--lvl:.35}#kvg.on{opacity:1}#kvg i{position:absolute;left:50%;bottom:-14vh;width:80vw;height:38vh;transform:translateX(-50%) scale(calc(.8 + var(--lvl)*.45));border-radius:50%;filter:blur(60px);transition:transform .22s ease-out}#kvg .a{background:radial-gradient(closest-side,rgba(79,194,180,.62),rgba(79,194,180,0));animation:kvD 6s ease-in-out infinite}#kvg .b{background:radial-gradient(closest-side,rgba(130,230,214,.48),rgba(130,230,214,0));width:46vw;height:26vh;animation:kvE 4.2s ease-in-out infinite}#kvg .c{background:radial-gradient(closest-side,rgba(31,110,98,.4),rgba(31,110,98,0));width:60vw;height:24vh;bottom:-16vh;animation:kvD 8s ease-in-out infinite reverse}@keyframes kvD{0%,100%{margin-left:-6vw}50%{margin-left:6vw}}@keyframes kvE{0%,100%{margin-left:5vw}50%{margin-left:-7vw}}@media(prefers-reduced-motion:reduce){#kvg i{animation:none}}';document.head.appendChild(st);})();
+var kvgEl=null,kvgT=null,kvgV=.4;
+function kvGlow(on){if(!kvgEl){kvgEl=document.createElement('div');kvgEl.id='kvg';kvgEl.setAttribute('aria-hidden','true');kvgEl.innerHTML='<i class="c"></i><i class="a"></i><i class="b"></i>';document.body.appendChild(kvgEl);}
+ clearInterval(kvgT);if(on){kvgEl.classList.add('on');kvgT=setInterval(function(){kvgV=Math.max(.15,Math.min(1,kvgV+(Math.random()-.5)*.7));kvgEl.style.setProperty('--lvl',kvgV.toFixed(2));},150);}else{kvgEl.classList.remove('on');kvgEl.style.setProperty('--lvl','.3');}}
+function stop(){if(audio){audio.onended=null;audio.pause();audio=null;}talking=false;kvGlow(false);}
 function play(k,force){if(!on||!CLIPS[k])return;if(!force&&heard[k])return;heard[k]=1;stop();
- audio=new Audio(CLIPS[k]);talking=true;draw();caption(k,true);
- audio.onended=()=>{talking=false;draw();hideT=setTimeout(()=>{if(cur===k)caption(k,false);},6000);};
- audio.play().catch(()=>{talking=false;draw();});}
+ audio=new Audio(CLIPS[k]);talking=true;draw();caption(k,true);kvGlow(true);
+ audio.onended=()=>{talking=false;kvGlow(false);draw();hideT=setTimeout(()=>{if(cur===k)caption(k,false);},6000);};
+ audio.play().catch(()=>{talking=false;kvGlow(false);draw();});}
 function setOn(v){on=v;if(!v){stop();caption(null,false);draw();return;}draw();if(cur)play(cur,true);}
 pill.onclick=()=>setOn(!on);
 re.onclick=()=>{if(cur)play(cur,true);};
