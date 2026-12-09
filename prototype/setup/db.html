@@ -2410,7 +2410,6 @@ function renderTop(){
     <label class="srch">${I.search}<input type="search" placeholder="Search…" aria-label="Search"><span class="kbd">⌘K</span></label>
     <button class="ibtn" aria-label="Notifications" onclick="toast('No new notifications')">${I.bell}${DB.orders.some(o=>o.state==='PLACED')?'<span class="dot"></span>':''}</button>
     <button class="top-av ${S.route==='profile'?'on':''}" aria-label="My profile" title="My profile" onclick="go('profile')">${me().ini}</button>
-    <button class="ibtn ${S.spec?'on':''}" aria-label="Spec notes and Maple comparison" title="Spec notes · vs Maple" onclick="S.spec=!S.spec;renderOverlay();renderTop()">${I.doc}</button>
    </div>`;
 }
 function aaSync(){OUTLETS_ALL.forEach(o=>{DB.autoAccept[o.id]=o.id in DB.aaExc?DB.aaExc[o.id]:DB.aaDefault;});}
@@ -3573,7 +3572,7 @@ const SPEC={
  reservations:['Existing reservations module, shown so ordering sits alongside it in the same system.',[]]};
 const STAG={beats:['p-mint','Ahead of Maple'],parity:['p-grey','Maple parity'],decision:['p-dust','Decision'],open:['p-amber','Open question']};
 function renderOverlay(){const _db=document.querySelector('#overlay .drawer-b'),_st=_db?_db.scrollTop:0,_k=S.menu.drawer;let h='';
-  if(S.spec){const sp=SPEC[S.route]||SPEC.overview;h+=`<div class="scrim" onclick="S.spec=false;renderOverlay();renderTop()"></div><aside class="drawer" aria-label="Spec notes"><div class="drawer-h"><div><div class="eyebrow">Spec notes</div><div class="h2" style="margin-top:4px">${esc((NAV.find(n=>n[0]===S.route)||['','Settings'])[1])} · vs Maple</div></div><button class="x" aria-label="Close" onclick="S.spec=false;renderOverlay();renderTop()">${I.x}</button></div><div class="drawer-b"><p class="small" style="color:var(--ink-70)">${sp[0]}</p>
+  if(S.spec){const sp=SPEC[S.route]||SPEC.overview;if(false)h+=`<div class="scrim" onclick="S.spec=false;renderOverlay();renderTop()"></div><aside class="drawer" aria-label="Spec notes"><div class="drawer-h"><div><div class="eyebrow">Spec notes</div><div class="h2" style="margin-top:4px">${esc((NAV.find(n=>n[0]===S.route)||['','Settings'])[1])} · vs Maple</div></div><button class="x" aria-label="Close" onclick="S.spec=false;renderOverlay();renderTop()">${I.x}</button></div><div class="drawer-b"><p class="small" style="color:var(--ink-70)">${sp[0]}</p>
    ${sp[2]?`<div class="vs"><div class="h"></div><div class="h">Maple</div><div class="h">Tringg</div>${sp[2].map(r=>`<div style="font-weight:600">${r[0]}</div><div>${r[1]}</div><div>${r[2]}</div>`).join('')}</div>`:''}
    ${sp[1].map(i=>`<div class="spec"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pill(STAG[i[0]][0],STAG[i[0]][1])}<b style="font-size:14px;font-weight:600">${i[1]}</b></div><p>${i[2]}</p></div>`).join('')}
    <div class="xs muted">Maple details from docs.maple.inc (search snippets) and press releases, Sep 2026.</div></div></aside>`;}
