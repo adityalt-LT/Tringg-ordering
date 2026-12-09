@@ -3513,12 +3513,12 @@ function openZed(){const o=S.zoneOutlet;if(!DB.deliveryMode[o])DB.deliveryMode[o
 function zedCancel(){const o=S.zed.o,sn=S.zed.snap;DB.zones[o]=sn.z;DB.deliveryMode[o]=sn.m;DB.svc[o].rad=sn.r;S.zed=null;S.draw=null;render();}
 function zedSave(){const o=S.zed.o,m=DB.deliveryMode[o],r=DB.svc[o].rad||{};if(m==='zones'&&!DB.zones[o].length){toast('Draw at least one zone');return;}if(m==='radius'&&(!r.mi||r.fee==null)){toast('Add the radius and the delivery charge');return;}S.zed=null;S.draw=null;render();toast('Delivery area saved');}
 function zedHtml(){const o=S.zed.o,on=ON(o),v=DB.svc[o],mode=DB.deliveryMode[o]||'zones',z=DB.zones[o],sel=z.find(q=>q.id===S.zoneSel)||z[0],r=v.rad||(v.rad={mi:null,fee:null,min:null}),cols=['#E53935','#43A047','#FBC02D','#8E24AA','#00ACC1','#6D4C41','#1E88E5','#F4511E'];
- const fld=(l,id,val,on_,extra)=>`<div class="field"><label class="fl" for="${id}">${l}</label><input class="inp" id="${id}" type="${extra&&extra.t||'number'}" ${extra&&extra.min!=null?'min="'+extra.min+'"':''} ${extra&&extra.step?'step="'+extra.step+'"':''} placeholder="Enter value" value="${val??''}" onchange="${on_}"></div>`;
+ const fld=(l,id,val,on_,extra)=>`<div class="field"><label class="fl" for="${id}">${l}</label><input class="inp" id="${id}" type="${extra&&extra.t||'number'}" ${extra&&extra.min!=null?'min="'+extra.min+'"':''} ${extra&&extra.step?'step="'+extra.step+'"':''} placeholder="Enter value" value="${val??''}" ${on_.startsWith('DB.svc')?'oninput="'+on_.replace(/;setTimeout.*$/,'')+'" ':''}onchange="${on_}"></div>`;
  let left;
  if(mode==='zones'){left=sel?`<div class="eyebrow" style="font-size:12px">${esc(sel.n)}</div>${fld('Zone name','zn',esc(sel.n),"zoneSet('n',this.value)",{t:'text'})}<div class="field"><span class="fl">Shape colour</span><div class="zsw">${cols.map(c=>`<button class="${sel.c===c?'on':''}" style="background:${c}" aria-label="Colour ${c}" onclick="zoneSet('c','${c}')"></button>`).join('')}</div></div>${fld('Minimum order ($)','zm',sel.min,"zoneSet('min',this.value)",{min:0})}${fld('Delivery time (minutes)','ze',sel.eta,"zoneSet('eta',this.value)",{min:5,step:5})}${fld('Delivery charges ($)','zf',sel.fee,"zoneSet('fee',this.value)",{min:0,step:0.5})}<button class="btn btn-line btn-sm" onclick="delZone()">Remove ${esc(sel.n)}</button>`:'<div class="fh">No zones yet. Draw one on the map.</div>';}
- else left=`<div class="eyebrow" style="font-size:12px">Radius</div>${fld('Minimum order ($)','rmin',r.min,"DB.svc['${o}'].rad.min=this.value===''?null:+this.value",{min:0})}${fld('Delivery time (minutes)','reta',r.eta,"DB.svc['${o}'].rad.eta=this.value===''?null:+this.value",{min:5,step:5})}${fld('Delivery charges ($)','rfee',r.fee,"DB.svc['${o}'].rad.fee=this.value===''?null:+this.value",{min:0,step:0.5})}`;
+ else left=`<div class="eyebrow" style="font-size:12px">Radius</div>${fld('Minimum order ($)','rmin',r.min,`DB.svc['${o}'].rad.min=this.value===''?null:+this.value`,{min:0})}${fld('Delivery time (minutes)','reta',r.eta,`DB.svc['${o}'].rad.eta=this.value===''?null:+this.value`,{min:5,step:5})}${fld('Delivery charges ($)','rfee',r.fee,`DB.svc['${o}'].rad.fee=this.value===''?null:+this.value`,{min:0,step:0.5})}`;
  const right=`<div class="h3" style="font-size:15px">What is your delivery area type?</div><div class="segp sm"><button class="${mode==='radius'?'on':''}" onclick="S.draw=null;setRadius('${o}')">Radius</button><button class="${mode==='zones'?'on':''}" onclick="setZones('${o}')">Zones</button></div>
-  ${mode==='radius'?`<div class="eyebrow" style="font-size:12px;margin-top:16px">Delivery radius</div>${fld('Distance (miles)','rad',r.mi,"DB.svc['${o}'].rad.mi=this.value?+this.value:null;render()",{min:0.5,step:0.5})}<div class="fh">The circle is drawn around the outlet.</div>`
+  ${mode==='radius'?`<div class="eyebrow" style="font-size:12px;margin-top:16px">Delivery radius</div>${fld('Distance (miles)','rad',r.mi,`DB.svc['${o}'].rad.mi=this.value?+this.value:null;setTimeout(()=>{if(S.zed)render()},300)`,{min:0.5,step:0.5})}<div class="fh">The circle is drawn around the outlet.</div>`
   :`<div class="eyebrow" style="font-size:12px;margin-top:16px">Mark area using the drawing tool</div>${S.draw?`<div class="banner b-mint" style="font-size:13px">${I.check}<div>Click the map to place corners (${S.draw.pts.length} placed, at least 3).</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line btn-sm" onclick="undoDraw()">Undo</button><button class="btn btn-ghost btn-sm" onclick="cancelDraw()">Cancel</button><button class="btn btn-dark btn-sm" ${S.draw.pts.length<3?'disabled':''} onclick="finishDraw()">Finish zone</button></div>`:`<button class="btn btn-dark" ${z.length>=ZMAX?'disabled':''} onclick="startDraw()">${I.plus} Draw a zone</button><div class="fh">Up to ${ZMAX} zones per outlet (${z.length} used). Drag the white handles to reshape.</div>`}
    <div class="eyebrow" style="font-size:12px;margin-top:16px">Zones</div>${z.map(q=>`<button class="zone-li ${sel&&sel.id===q.id?'on':''}" onclick="S.zoneSel='${q.id}';render()"><span class="sw" style="background:${q.c}"></span><span style="min-width:0;flex:1"><span class="t" style="display:block">${esc(q.n)}</span><span class="s" style="display:block">$${q.fee.toFixed(2)} · $${q.min} min · ${q.eta} min</span></span></button>`).join('')}`}`;
  return `<div class="zed" role="dialog" aria-modal="true" aria-label="Delivery area for ${esc(on.short)}"><div class="zed-top"><button class="btn btn-line" onclick="zedCancel()">← Back</button><div class="zed-t">Set up delivery area for ${esc(on.name)}</div><div style="display:flex;gap:10px"><button class="btn btn-ghost" onclick="zedCancel()">Cancel</button><button class="btn btn-dark" onclick="zedSave()">Save delivery area</button></div></div>
@@ -4695,6 +4695,36 @@ body.h10 .btn-dark:active:not(:disabled),body.h10 .ts-btn:not(.line):not(.ghost)
 /* Accordion "Change / Edit" pills (taxes, advanced) = secondary glass, same hover as every secondary CTA */
 .h10 .tx-r summary i,.h10 .adv summary i{background:var(--glass-clear);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);border:1px solid rgba(17,17,17,.16);color:#111;font-weight:600;padding:6px 16px;box-shadow:var(--glass-clear-sh);transition:transform .16s cubic-bezier(.2,.7,.2,1),box-shadow .18s,border-color .15s;cursor:pointer}
 .h10 .tx-r summary:hover i,.h10 .adv summary:hover i{background:linear-gradient(180deg,#fff,rgba(255,255,255,.72));border-color:rgba(17,17,17,.3);transform:translateY(-1px);box-shadow:var(--glass-clear-sh),0 10px 18px -10px rgba(17,17,17,.3)}
+
+/* ===== Navigation, "Set up" pills and the Yes/No switch in glass ===== */
+:root{--glass-pill:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 65%),rgba(79,194,180,.34);--glass-pill-sh:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 2px rgba(31,110,98,.18),0 1px 2px rgba(31,110,98,.12)}
+/* Settings side menu: active item = soft teal glass pill */
+.sn{border-radius:999px;transition:background .16s,box-shadow .16s,border-color .16s;border:1px solid transparent}
+.sn:hover:not(.on){background:rgba(255,255,255,.7);border-color:rgba(17,17,17,.1)}
+.sn.on{background:var(--glass-teal);color:#05302A;font-weight:600;border-color:rgba(31,110,98,.38);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);box-shadow:var(--glass-teal-sh)}
+.sn.on svg{color:#05302A}
+/* "Set up" pill, same teal glass in both menus */
+.sn .b,.nav .bdg.new{background:var(--glass-pill);border:1px solid rgba(31,110,98,.34);color:#0B4A40;font-weight:600;-webkit-backdrop-filter:blur(8px) saturate(1.5);backdrop-filter:blur(8px) saturate(1.5);box-shadow:var(--glass-pill-sh)}
+.sn.on .b{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.7);color:#0B4A40}
+.nav .bdg.new{background:linear-gradient(180deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 65%),rgba(79,194,180,.3);border-color:rgba(120,225,208,.55);color:#BDF4EA;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+/* Main (dark) menu: frosted pill for the active item */
+.nav{border-radius:999px;border:1px solid transparent;transition:background .16s,box-shadow .16s,border-color .16s}
+.nav:hover:not(.on){background:rgba(255,255,255,.07)}
+.nav.on{background:linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.04) 70%),rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 14px -10px rgba(0,0,0,.6)}
+/* Labelled switch (payments advanced, pre-orders): glass track + glossy knob, no black outline */
+.sw i{border:1px solid rgba(17,17,17,.16);background:#fff;box-shadow:inset 0 1px 3px rgba(17,17,17,.22)}
+.sw i::after{background:radial-gradient(circle at 35% 28%,#fff 0%,rgba(255,255,255,.92) 45%,rgba(232,243,241,.85) 100%);box-shadow:0 2px 5px rgba(17,17,17,.32),inset 0 -2px 3px rgba(17,17,17,.1),inset 0 1px 1px #fff}
+.sw[aria-checked=true] i{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 55%),rgba(79,194,180,.95);border-color:transparent;box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -3px 6px rgba(31,110,98,.32)}
+.sw.sw-x{}
+.sn .b,.nav .bdg.new{white-space:nowrap;flex:none}
+.sn{padding:11px 12px 11px 14px}
+.sn .b{padding:2px 8px}
+.sn{gap:10px;white-space:nowrap}
+/* Selected category (menu list) = same smoked glass as selected tabs */
+.cat.on{background:var(--glass-dark);color:#fff;box-shadow:var(--glass-dark-sh);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* Every remaining "selected" dark chip/list item uses the one smoked glass */
+body.h10 .fx-cat.on,body.h10 .fchip.on,body.h10 .mv-chips button.on,body.h10 .cat.on,body.h10 .mv-chips button.on.warn,body.h10 .fchip.on.warn{background:var(--glass-dark)!important;color:#fff!important;box-shadow:var(--glass-dark-sh)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-color:rgba(17,17,17,.4)!important}
+body.h10 .fx-cat{border-radius:999px}
 </style><script id="fb-js">/* ═══════════ Feedback round, Dec 2026: menu review, publish blockers, list view, stock vs availability ═══════════ */
 (function(){
 const has=v=>v!=null&&v!=='';
