@@ -98,3 +98,11 @@ Foodics is already integrated, so data and dashboard can be checked against a li
 ## 8. Next steps
 - Aditya: confirm open items above, send this document to Puneet, review again tomorrow.
 - Puneet: finish the order dashboard, then take settings (before menu).
+
+## Puneet feedback (round 2)
+
+- **Copy from another outlet** (Pickup & delivery, Taxes, Payments, Advanced): on a single-outlet view, once other outlets are set up, a card lets the user pick an outlet; the button then reads "Copy the taxes from this outlet" (taxes) or "Copy the settings from this outlet" (the rest), with a line saying what will be replaced. Copying makes it the outlet's own setting (taxes stay shared with the source outlet). Brand-level inheritance via "All outlets" is unchanged.
+- **Applied everywhere message**: in All outlets view, any saved/toggled setting shows a toast and a banner "<Setting> applied to all N outlets" (plus how many outlets keep their own setting, for Pickup & delivery and Payments).
+- **Add tax layout**: tab controls (type, value type, applied on, calculation) now sit on top of each section, inputs below.
+- **Open**: design variations (about 5 per settings section, condensed to 2) are Aditya's to produce before freeze; final designs plus PRD go to Puneet after.
+- Preview switcher has new "3 outlets" entries to see the copy card and the applied message.

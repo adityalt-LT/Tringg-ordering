@@ -208,10 +208,10 @@ function taxForm(){const t=S.fxTax,isNew=t.id==='new',one=S.outlet!=='all';
   const sec=(n,h,b)=>`<section class="fx-fs"><div class="fx-fh"><i>${n}</i><div><b>${h[0]}</b><span>${h[1]}</span></div></div>${b}</section>`;
   return back('Taxes','fxTaxCancel()')+sH(isNew?'Add tax':'Edit '+esc(t.n||'tax'),'Taxes are created for the brand. The agent reads the total back to callers, including these.',S.outlet==='all'?'all':'')+
   `<div class="scard fx-form">`+
-  sec(1,['What is it','A tax is what the guest owes the government. A charge is something you add.'],`<div class="fx-two"><label>Type${seg([['Tax','Tax'],['Charge','Charge']],t.type,'fxTaxSet.bind(null,\'type\')')}</label><label>Name<input class="inp" value="${esc(t.n)}" placeholder="e.g. Chicago restaurant tax" oninput="fxTaxIn('n',this.value)"></label></div>`)+
-  sec(2,['How much','Delivery fees are not added here. They are set per zone.'],`<div class="fx-two"><label>Value type${seg([['%','Percentage'],['flat','Flat amount']],t.vt,'fxTaxSet.bind(null,\'vt\')')}</label><label>${t.vt==='%'?'Percent':'Amount ($)'}<input class="inp" inputmode="decimal" value="${t.v}" oninput="fxTaxIn('v',this.value)"></label></div>
-   <div class="fx-two"><label>Applied on${seg([['Item','Each item'],['Order','Whole order']],t.on,'fxTaxSet.bind(null,\'on\')')}</label><label>Calculated on<select class="inp" onchange="fxTaxIn('base',this.value)">${['Subtotal','Subtotal − discount'].map(x=>`<option ${t.base===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
-   <div class="fx-two"><label>Calculation${seg([['Additive','On top of the price'],['Inclusive','Included in the price']],t.calc,'fxTaxSet.bind(null,\'calc\')')}</label><label class="fx-chk"><input type="checkbox" ${t.delfee?'checked':''} onchange="fxTaxIn('delfee',this.checked)"> Also charge it on the delivery fee</label></div>`)+
+  sec(1,['What is it','A tax is what the guest owes the government. A charge is something you add.'],`<div class="fx-tabs"><div class="fx-tg"><span class="fx-lb">Type</span>${seg([['Tax','Tax'],['Charge','Charge']],t.type,'fxTaxSet.bind(null,\'type\')')}</div></div><div class="fx-two one"><label>Name<input class="inp" value="${esc(t.n)}" placeholder="e.g. Chicago restaurant tax" oninput="fxTaxIn('n',this.value)"></label></div>`)+
+  sec(2,['How much','Delivery fees are not added here. They are set per zone.'],`<div class="fx-tabs"><div class="fx-tg"><span class="fx-lb">Value type</span>${seg([['%','Percentage'],['flat','Flat amount']],t.vt,'fxTaxSet.bind(null,\'vt\')')}</div><div class="fx-tg"><span class="fx-lb">Applied on</span>${seg([['Item','Each item'],['Order','Whole order']],t.on,'fxTaxSet.bind(null,\'on\')')}</div><div class="fx-tg"><span class="fx-lb">Calculation</span>${seg([['Additive','On top'],['Inclusive','Included']],t.calc,'fxTaxSet.bind(null,\'calc\')')}</div></div>
+   <div class="fx-two"><label>${t.vt==='%'?'Percent':'Amount ($)'}<input class="inp" inputmode="decimal" value="${t.v}" oninput="fxTaxIn('v',this.value)"></label><label>Calculated on<select class="inp" onchange="fxTaxIn('base',this.value)">${['Subtotal','Subtotal − discount'].map(x=>`<option ${t.base===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+   <label class="fx-chk"><input type="checkbox" ${t.delfee?'checked':''} onchange="fxTaxIn('delfee',this.checked)"> Also charge it on the delivery fee</label>`)+
   sec(3,['Where it applies','Channel and outlets.'],`<div class="fx-two"><label>Channel<select class="inp" onchange="fxTaxIn('ch',this.value)">${Object.entries(CH).map(([v,x])=>`<option value="${v}" ${t.ch===v?'selected':''}>${x}</option>`).join('')}</select></label>
    <div><span class="fx-lb">Outlets</span>${one?`<div class="tag">${esc(sn(S.outlet))} only</div>`:`<div class="dchips">${OUTLETS.map(o=>`<button class="${t.outs.includes(o.id)?'on':''}" onclick="fxTaxOut('${o.id}')">${esc(o.short)}</button>`).join('')}</div>`}</div></div>`)+
   `<div class="os-f"><button class="ts-btn" onclick="fxTaxSave()">${isNew?'Add tax':'Save tax'}</button><button class="btn btn-line" onclick="fxTaxCancel()">Cancel</button>${isNew?'':`<button class="ts-link" style="margin-left:auto" onclick="fxTaxDel('${t.id}')">Remove tax</button>`}</div></div>`;}
@@ -291,4 +291,46 @@ window.fxMorePage=function(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?D
 (function(){const _r=window.render;
   window.render=function(){if(S.sdlg||S.ch){S.sdlg=false;S.ch=null;S.xfer=null;S.route='settings';}return _r.apply(this,arguments);};
   window.sdClose=function(){S.sdlg=false;S.ch=null;S.route='overview';render();};
+})();
+
+/* ── copy from another outlet + "applied to all outlets" feedback ── */
+(function(){
+ const KEY={'ord-svc':'svc','ord-tax':'tax','ord-pay':'pay','ord':'adv'};
+ const cl=x=>JSON.parse(JSON.stringify(x));
+ const nm=id=>{try{return ON(id).name}catch(e){return id}};
+ const hasSet=(k,o)=>k==='svc'?!!(DB.svc[o]&&DB.svc[o].set):k==='tax'?DB.taxes.some(t=>t.outs.includes(o)):true;
+ const NOUN={svc:'settings',tax:'taxes',pay:'settings',adv:'settings'};
+ const WHAT={svc:'Pickup & delivery',tax:'Taxes',pay:'Payments',adv:'Advanced settings'};
+ const peOf=o=>{const ov=DB.payOv[o],pk=DB.payPick;return {pick:ov?ov.pick:(pk.call&&pk.store?'both':pk.call?'online':'store'),cod:cl(ov?ov.cod:DB.cod)};};
+ window.fxCopyPick=function(k,v){S.fxCp=S.fxCp||{};S.fxCp[k+':'+S.outlet]=v;render();};
+ window.fxCopy=function(k){const to=S.outlet,from=(S.fxCp||{})[k+':'+to];if(!from||from===to)return;
+  if(k==='svc'){const f=DB.svc[from];DB.svc[to]=Object.assign(cl(f),{own:true});DB.deliveryMode[to]=DB.deliveryMode[from];DB.zones[to]=cl(DB.zones[from]||[]);}
+  else if(k==='tax'){DB.taxes=DB.taxes.filter(t=>!(t.outs.length===1&&t.outs[0]===to));DB.taxes.forEach(t=>{if(t.outs.includes(from)&&!t.outs.includes(to))t.outs.push(to);});DB.taxReuse=DB.taxReuse||{};DB.taxReuse[to]=true;DB.taxOk=true;}
+  else if(k==='pay'){DB.payOv[to]=peOf(from);}
+  else if(k==='adv'){DB.autoAccept[to]=DB.autoAccept[from];DB.pre[to]=cl(DB.pre[from]||{on:false});if(DB.oh[to])DB.oh[to].cut=(DB.oh[from]||{}).cut;}
+  const msg='Copied the '+NOUN[k]+' from '+nm(from)+' to '+nm(to)+'. '+(k==='svc'?'This outlet now has its own '+WHAT[k]+' settings.':k==='tax'?'These taxes now apply here too.':'It is now this outlet’s own setting.');
+  S.fxCp[k+':'+to]='';S.fxApplied={set:S.set,outlet:to,msg,ok:1};render();toast(msg);};
+ function copyCard(k){
+  const others=OUTLETS.filter(o=>o.id!==S.outlet&&hasSet(k,o.id));if(!others.length)return '';
+  const cur=(S.fxCp||{})[k+':'+S.outlet]||'',noun=NOUN[k];
+  return `<div class="scard fx-copy"><div class="fx-cp-h"><b>Copy from another outlet</b><span>Start from an outlet that is already set up instead of filling this in again.</span></div><div class="fx-cp-r"><select class="inp" aria-label="Outlet to copy from" onchange="fxCopyPick('${k}',this.value)"><option value="">Select an outlet</option>${others.map(o=>`<option value="${o.id}" ${cur===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select>${cur?`<button class="ts-btn" onclick="fxCopy('${k}')">Copy the ${noun} from this outlet</button>`:''}</div>${cur?`<p class="fx-cp-n">This replaces the ${WHAT[k].toLowerCase()} ${k==='tax'?'taxes ':''}at <b>${esc(nm(S.outlet))}</b> with the ones at <b>${esc(nm(cur))}</b>. ${k==='tax'?'The taxes stay shared with that outlet.':'Changes you make afterwards stay on this outlet only.'}</p>`:''}</div>`;}
+ const subDone=()=>!(S.fxTax||S.fxStripe);
+ function inject(){
+  if(S.route!=='settings')return;const pg=document.querySelector('.spage');if(!pg||pg.querySelector('.fx-copy,.fx-applied'))return;
+  const k=KEY[S.set],after=pg.querySelector('.inh')||pg.querySelector('.spage-h');if(!after)return;
+  let h='';const A=S.fxApplied;
+  if(A&&A.set===S.set&&A.outlet===S.outlet)h+=`<div class="fx-applied ${A.ok?'ok':''}" role="status"><i>✓</i><span>${A.msg}</span></div>`;
+  if(k&&S.outlet!=='all'&&OUTLETS.length>1&&subDone())h+=copyCard(k);
+  if(h)after.insertAdjacentHTML('afterend',h);}
+ const _r2=window.render;window.render=function(){const r=_r2.apply(this,arguments);try{inject();}catch(e){console.error(e);}return r;};
+ /* all-outlets view: say it out loud when a change is applied everywhere */
+ const snap=()=>JSON.stringify(Object.keys(DB).filter(k=>!/^(items|cats|groups|wins|menuState|pending)$/.test(k)).map(k=>DB[k]));
+ let before='',bSet='';
+ const pre=()=>{if(S.route==='settings'&&S.outlet==='all'){before=snap();bSet=S.set;}else before='';};
+ const post=()=>{if(!before)return;setTimeout(()=>{if(S.route!=='settings'||S.outlet!=='all')return;if(snap()===before)return;before='';
+   const n=OUTLETS.length,ss=bSet,own=OUTLETS.filter(o=>(DB.svc[o.id]&&DB.svc[o.id].own&&ss==='ord-svc')||(DB.payOv[o.id]&&ss==='ord-pay')).length;
+   const msg=(WHAT[KEY[ss]]||'This setting')+' applied to all '+n+' outlets.'+(own?' '+own+' outlet'+(own>1?'s':'')+' with their own setting keep'+(own>1?'':'s')+' it.':'');
+   S.fxApplied={set:ss,outlet:'all',msg};render();toast(msg);},0);};
+ document.addEventListener('click',pre,true);document.addEventListener('change',pre,true);
+ document.addEventListener('click',post,false);document.addEventListener('change',post,false);
 })();
