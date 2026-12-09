@@ -278,3 +278,12 @@ body.h10 .fx-cat{border-radius:999px}
 .odi{padding:8px 10px;gap:8px;font-size:12.5px}
 .odi .odl-b{padding:2px 10px;font-size:11px}
 .odi .odl-n{white-space:nowrap}
+
+/* Taxes list: name left; rate, scope and Edit on one quiet line right */
+.tx-row{align-items:center;gap:16px}
+.tx-row>div:first-child{min-width:0}.tx-row b{display:block}
+.tx-row span{display:block;margin-top:2px;font-size:13px;color:var(--ink-50)}
+.tx-c{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.tx-v{font-size:16px;font-weight:600;min-width:56px;text-align:right}
+.tx-sc{font-style:normal;font-size:12px;font-weight:600;color:#4A4A4A;padding:3px 10px;border-radius:999px;background:var(--glass-clear);border:1px solid rgba(17,17,17,.14);white-space:nowrap}
+@media(max-width:700px){.tx-row{flex-wrap:wrap}.tx-c{width:100%;justify-content:flex-end}}

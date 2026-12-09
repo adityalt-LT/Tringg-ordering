@@ -185,7 +185,7 @@ window.menuOverlay=function(){let h=_mo.apply(this,arguments);const m=S.modal;if
 
 /* ═══════════ Settings: taxes (full page, reuse), payments (Stripe first, advanced rules), ordering cutoff vs real pre-orders ═══════════ */
 (function(){
-const sn=id=>{try{return ON(id).name}catch(e){return id}};
+const sn=id=>{try{return ON(id).short||ON(id).name}catch(e){return id}};
 const outletName=()=>S.outlet==='all'?'All outlets':sn(S.outlet);
 const money=v=>'$'+(+v).toFixed(2).replace(/\.00$/,'');
 const seg=(items,cur,fn)=>`<div class="os-seg">${items.map(x=>`<button class="${cur===x[0]?'on':''}" onclick="${fn}('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
@@ -218,8 +218,10 @@ function taxForm(){const t=S.fxTax,isNew=t.id==='new',one=S.outlet!=='all';
 window.fxTaxPage=function(){if(S.fxTax)return taxForm();
   const all=S.outlet==='all',multi=OUTLETS.length>1,id=S.outlet,list=all?DB.taxes:DB.taxes.filter(t=>t.outs.includes(id));
   const reuse=!all&&multi&&DB.taxes.length&&!(DB.taxReuse||{})[id]&&!list.length;
-  const row=t=>`<div class="pg-r"><div><b>${esc(t.n)}</b><span>${t.type} · ${t.vt==='%'?t.v+'%':money(t.v)} · ${t.on==='Item'?'each item':'whole order'} · ${t.calc==='Additive'?'added on top':'in the price'} · ${CH[t.ch]}${t.delfee?' · on delivery fee':''}${all&&multi?' · '+(t.outs.length===OUTLETS.length?'all outlets':t.outs.map(sn).join(', ')):''}</span></div><div class="pg-c"><button class="btn btn-line btn-sm" onclick="fxTaxEdit('${t.id}')">Edit</button></div></div>`;
-  let h=sH('Taxes',all?'Created once for the brand. The first outlet’s taxes apply to every outlet by default.':'What is added to an order at '+esc(sn(id))+'.',all?'all':'');
+  const chS=t=>({'Delivery + Pickup':'Delivery & pickup','Delivery':'Delivery only','Pickup':'Pickup only'})[CH[t.ch]]||CH[t.ch];
+  const scope=t=>!(all&&multi)?'':(t.outs.length===OUTLETS.length?'<em class="tx-sc" title="Applies to every outlet">All outlets</em>':'<em class="tx-sc" title="'+esc(t.outs.map(sn).join(', '))+'">'+(t.outs.length<=2?esc(t.outs.map(sn).join(', ')):t.outs.length+' outlets')+'</em>');
+  const row=t=>`<div class="pg-r tx-row"><div><b>${esc(t.n)}</b><span>${t.calc==='Additive'?'Added on top':'Included in price'} · ${chS(t)}</span></div><div class="pg-c tx-c"><strong class="tx-v">${t.vt==='%'?t.v+'%':money(t.v)}</strong>${scope(t)}<button class="btn btn-line btn-sm" onclick="fxTaxEdit('${t.id}')">Edit</button></div></div>`;
+  let h=sH('Taxes',all?'Set once for the brand. New outlets start with these.':'What is added to an order at '+esc(sn(id))+'.',all?'all':'');
   if(reuse)h+=`<div class="scard fx-reuse"><div class="fx-fh"><i>↻</i><div><b>These taxes already exist for your brand</b><span>They were set up with your first outlet. Reuse them at ${esc(sn(id))}, or add different ones here.</span></div></div>${DB.taxes.map(row).join('').replace(/<div class="pg-c">.*?<\/div>/gs,'<div class="pg-c"></div>')}<div class="os-f"><button class="ts-btn" onclick="fxTaxReuse()">Reuse these taxes</button><button class="btn btn-line" onclick="fxTaxEdit('new')">Add a different tax</button></div></div>`;
   else h+=`<div class="scard">${list.length?list.map(row).join(''):`<div class="pg-r"><div><b>No tax added yet</b><span>Add the tax you charge. The agent reads the total, including tax, back to callers.</span></div></div>`}
    <div class="os-f"><button class="${list.length?'btn btn-line':'ts-btn'}" onclick="fxTaxEdit('new')">+ Add tax</button>${list.length&&!DB.taxOk?'<button class="ts-btn" onclick="JR.osTaxOk()">Taxes look right</button>':''}${!list.length&&!DB.taxOk?'<button class="ts-link" onclick="JR.osNoTax()">We charge no tax</button>':''}</div>${!all&&multi&&(DB.taxReuse||{})[id]?`<p class="os-hint"><span class="stk ok">Reusing brand taxes</span> Change them in All outlets to update every outlet.</p>`:''}</div>
