@@ -4766,6 +4766,7 @@ body.h10 .fx-cat{border-radius:999px}
 .tx-v{font-size:16px;font-weight:600;min-width:56px;text-align:right}
 .tx-sc{font-style:normal;font-size:12px;font-weight:600;color:#4A4A4A;padding:3px 10px;border-radius:999px;background:var(--glass-clear);border:1px solid rgba(17,17,17,.14);white-space:nowrap}
 @media(max-width:700px){.tx-row{flex-wrap:wrap}.tx-c{width:100%;justify-content:flex-end}}
+.tx-row>div:first-child{flex:1;min-width:200px}
 </style><script id="fb-js">/* ═══════════ Feedback round, Dec 2026: menu review, publish blockers, list view, stock vs availability ═══════════ */
 (function(){
 const has=v=>v!=null&&v!=='';
@@ -4987,7 +4988,7 @@ window.fxTaxPage=function(){if(S.fxTax)return taxForm();
   const all=S.outlet==='all',multi=OUTLETS.length>1,id=S.outlet,list=all?DB.taxes:DB.taxes.filter(t=>t.outs.includes(id));
   const reuse=!all&&multi&&DB.taxes.length&&!(DB.taxReuse||{})[id]&&!list.length;
   const chS=t=>({'Delivery + Pickup':'Delivery & pickup','Delivery':'Delivery only','Pickup':'Pickup only'})[CH[t.ch]]||CH[t.ch];
-  const scope=t=>!(all&&multi)?'':(t.outs.length===OUTLETS.length?'<em class="tx-sc" title="Applies to every outlet">All outlets</em>':'<em class="tx-sc" title="'+esc(t.outs.map(sn).join(', '))+'">'+(t.outs.length<=2?esc(t.outs.map(sn).join(', ')):t.outs.length+' outlets')+'</em>');
+  const scope=t=>!(all&&multi)?'':(t.outs.length===OUTLETS.length?'<em class="tx-sc" title="Applies to every outlet">All outlets</em>':'<em class="tx-sc" title="'+esc(t.outs.map(sn).join(', '))+'">'+(t.outs.length===1?esc(sn(t.outs[0])):t.outs.length+' outlets')+'</em>');
   const row=t=>`<div class="pg-r tx-row"><div><b>${esc(t.n)}</b><span>${t.calc==='Additive'?'Added on top':'Included in price'} · ${chS(t)}</span></div><div class="pg-c tx-c"><strong class="tx-v">${t.vt==='%'?t.v+'%':money(t.v)}</strong>${scope(t)}<button class="btn btn-line btn-sm" onclick="fxTaxEdit('${t.id}')">Edit</button></div></div>`;
   let h=sH('Taxes',all?'Set once for the brand. New outlets start with these.':'What is added to an order at '+esc(sn(id))+'.',all?'all':'');
   if(reuse)h+=`<div class="scard fx-reuse"><div class="fx-fh"><i>↻</i><div><b>These taxes already exist for your brand</b><span>They were set up with your first outlet. Reuse them at ${esc(sn(id))}, or add different ones here.</span></div></div>${DB.taxes.map(row).join('').replace(/<div class="pg-c">.*?<\/div>/gs,'<div class="pg-c"></div>')}<div class="os-f"><button class="ts-btn" onclick="fxTaxReuse()">Reuse these taxes</button><button class="btn btn-line" onclick="fxTaxEdit('new')">Add a different tax</button></div></div>`;

@@ -287,3 +287,4 @@ body.h10 .fx-cat{border-radius:999px}
 .tx-v{font-size:16px;font-weight:600;min-width:56px;text-align:right}
 .tx-sc{font-style:normal;font-size:12px;font-weight:600;color:#4A4A4A;padding:3px 10px;border-radius:999px;background:var(--glass-clear);border:1px solid rgba(17,17,17,.14);white-space:nowrap}
 @media(max-width:700px){.tx-row{flex-wrap:wrap}.tx-c{width:100%;justify-content:flex-end}}
+.tx-row>div:first-child{flex:1;min-width:200px}
