@@ -106,3 +106,12 @@ Foodics is already integrated, so data and dashboard can be checked against a li
 - **Add tax layout**: tab controls (type, value type, applied on, calculation) now sit on top of each section, inputs below.
 - **Open**: design variations (about 5 per settings section, condensed to 2) are Aditya's to produce before freeze; final designs plus PRD go to Puneet after.
 - Preview switcher has new "3 outlets" entries to see the copy card and the applied message.
+
+## Chosen layouts (from the variations page)
+
+- Pickup & delivery: **B**, one card per service with "Callers hear" preview.
+- Delivery zones: **C**, map first, pick a ring to see its fee, minimum and time. Zone drawing still uses the existing "Change area" flow.
+- Taxes: **A**, numbered full-page form, tabs above inputs (already in place).
+- Payments: **A**, Stripe first, options below, Advanced collapsed (already in place).
+- Advanced: **C**, summary cards that expand in place to edit.
+- Also fixed: the Pickup toggle needed two clicks the first time (pre-existing).

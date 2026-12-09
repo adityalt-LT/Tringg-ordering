@@ -258,6 +258,30 @@ window.fxPayPage=function(){if(S.fxStripe)return stripePage();
    grp('Payment options','Pickup and delivery are set separately.',field('Pickup','Card link by text, cash at pickup, or both.',seg([['online','Card link'],['store','At pickup'],['both','Both']],e.mode,'JR.paySet.bind(null,\'mode\')'))+field('Delivery','Paid online by default. Cash only under the advanced rules.',cash?'<span class="stk part">Cash allowed in some cases</span>':'<span class="stk ok">Online only</span>'))+
    adv+(DB.payOk?'':`<div class="os-f"><button class="ts-btn" ${cardOn&&st!=='active'?'aria-disabled="true" style="opacity:.5"':''} onclick="fxPayLook()">Payments look right</button></div>`)+`</div>`;};
 
+/* ── Pickup & delivery: one card per service (variation B) ── */
+window.fxSvcCards=function(P,saveLabel,extra){
+ const d=P.osSvcDef(),pick=P.osg('pick',d.pick?'1':'0')==='1',del=P.osg('del',d.del?'1':'0')==='1',many=OUTLETS.length>1,all=S.outlet==='all'&&many,prep=P.osg('prep',d.prep);
+ const hd=(t,ds,sw)=>`<div class="fx-sh"><div><b>${t}</b><span>${ds}</span></div>${sw}</div>`;
+ const hear=t=>`<div class="fx-hear"><b>Callers hear</b>“${t}”</div>`;
+ const pk=`<div class="scard fx-svc ${pick?'':'off'}">${hd('Pickup','Customers collect at the counter.',P.osSw('pick',pick))}${pick?`<label class="fx-lb">Ready in${P.osNum('prep',d.prep,'min',5)}</label>${hear('Your order will be ready in about '+(+prep||20)+' minutes.')}`:'<p class="fx-offn">Pickup is off. The agent will not offer it.</p>'}</div>`;
+ const warn=del&&!P.deliveryPayable()?'<div class="os-warn"><div><b>Delivery can’t be paid for yet.</b><span>Connect payments or allow cash first.</span></div><button class="btn btn-line btn-sm" onclick="JR.osToPay()">Go to Payments</button></div>':'';
+ const dl=`<div class="scard fx-svc ${del?'':'off'}">${hd('Delivery','A driver brings it to the door.',P.osSwDel(del))}${del?warn+`<p class="fx-hint">${all?'Fee, minimum order and time are set per zone, in each outlet’s own view.':'Fee, minimum order and delivery time are set for each zone in the delivery area below.'}</p>${hear('Delivery depends on your address. I will tell you the fee and the time.')}`:'<p class="fx-offn">Delivery is off. Callers are offered pickup.</p>'}</div>`;
+ let sc='';
+ if(all){const k=P.osg('scope','all'),pks=P.osv().picks||[];
+  sc='<div class="scard fx-scope"><div class="os-r os-scope"><div><b>Apply to</b></div><div class="os-c"><div class="os-seg"><button class="'+(k==='all'?'on':'')+'" onclick="JR.osSet(\'scope\',\'all\')">All '+OUTLETS.length+' outlets</button><button class="'+(k==='pick'?'on':'')+'" onclick="JR.osSet(\'scope\',\'pick\')">Only some</button></div></div></div>'+(k==='pick'?'<div class="os-chips">'+OUTLETS.map(o=>'<button class="ch-chip '+(pks.includes(o.id)?'on':'')+'" onclick="JR.osPickO(\''+o.id+'\')">'+esc(o.short)+'</button>').join('')+'</div>':'')+'</div>';}
+ else if(many)sc='<p class="os-hint">Changes here apply to <b>'+esc(sn(S.outlet))+'</b> only.</p>';
+ return '<div class="fx-svcg">'+pk+dl+'</div>'+sc+(extra||'')+'<div class="os-f"><button class="ts-btn" onclick="JR.osSaveSvc()">'+(saveLabel||'Save')+'</button></div>';};
+/* ── Delivery zones: map first (variation C) ── */
+window.fxZoneSel=function(id,i){S.fxZsel=S.fxZsel||{};S.fxZsel[id]=i;render();};
+window.fxZones=function(id,P){
+ const m=DB.deliveryMode[id],z=DB.zones[id]||[],r=(DB.svc[id]||{}).rad||{};
+ const L=m==='zones'&&z.length?z.map(q=>({c:q.c||'#4FC2B4',n:q.n,mi:P.zoneMi(q)||0,fee:q.fee,min:q.min,eta:q.eta})):[{c:'#4FC2B4',n:'Within '+(r.mi||'—')+' mi',mi:+r.mi||0,fee:r.fee||0,min:r.min||0,eta:r.eta}];
+ const sel=Math.min(((S.fxZsel||{})[id])||0,L.length-1),mx=Math.max(1,...L.map(x=>x.mi||0));
+ const rings=L.map((x,i)=>({x,i,r:x.mi?36+104*x.mi/mx:60+i*30})).sort((a,b)=>b.r-a.r);
+ const svg='<svg viewBox="0 0 300 300" role="img" aria-label="Delivery zones around the outlet">'+rings.map(o=>`<circle cx="150" cy="150" r="${o.r.toFixed(1)}" fill="${o.x.c}" fill-opacity="${o.i===sel?.34:.16}" stroke="${o.x.c}" stroke-width="${o.i===sel?3:1.5}" onclick="fxZoneSel('${id}',${o.i})" style="cursor:pointer"><title>${esc(o.x.n)}</title></circle>`).join('')+'<circle cx="150" cy="150" r="6" fill="#111"/><text x="150" y="172" text-anchor="middle" font-size="11" font-family="Poppins,sans-serif" fill="#111">'+esc((()=>{try{return ON(id).short}catch(e){return id}})())+'</text></svg>';
+ const f=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
+ const list=L.map((x,i)=>i===sel?`<div class="fx-zi on"><div class="fx-zn"><span class="zl-s" style="background:${x.c}"></span><b>${esc(x.n)}</b></div><div class="fx-zg">${x.mi?f('Reaches','up to '+x.mi.toFixed(1)+' mi'):''}${f('Delivery fee',x.fee?money(x.fee):'Free')}${f('Minimum',x.min?money(x.min):'None')}${x.eta?f('Time',x.eta+' min'):''}</div></div>`:`<button class="fx-zi" onclick="fxZoneSel('${id}',${i})"><div class="fx-zn"><span class="zl-s" style="background:${x.c}"></span><b>${esc(x.n)}</b></div><span class="muted">${x.fee?money(x.fee):'Free'} fee · ${x.min?money(x.min)+' min':'no minimum'}${x.eta?' · '+x.eta+' min':''}</span></button>`).join('');
+ return `<div class="fx-zmap"><div class="fx-map">${svg}</div><div class="fx-zl">${list}</div></div>`;};
 /* ── Advanced settings: accepting orders, ordering cutoff, real pre-orders, large orders ── */
 window.fxPre=function(o,k,v){const p=DB.pre[o]=DB.pre[o]||{on:false};if(k==='on')p.on=!p.on;else if(k==='svc'){p[v]=p[v]===false?true:false;}else p[k]=v;render();};
 window.fxWin=function(o,i,k,v){const p=DB.pre[o];if(k==='add')p.wins.push({a:'17:00',b:'21:00'});else if(k==='del')p.wins.splice(i,1);else p.wins[i][k]=v;render();};
@@ -265,7 +289,6 @@ window.fxCut=function(o,v){if(o==='all')DB.cutAll=v;else DB.oh[o].cut=v;render()
 window.fxMorePage=function(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?DB.aaDefault:!!DB.autoAccept[o];
   const pr=o?(DB.pre[o]=Object.assign({on:false,days:3,lead:60,pk:true,dl:true,slot:30,wins:[{a:'11:00',b:'15:00'},{a:'17:00',b:'22:00'}]},DB.pre[o]||{})):{};
   const cut=A?(DB.cutAll||15):((DB.oh[o]||{}).cut||15);
-  const row=(k,t,d,body)=>'<details class="adv" '+(S.advOpen===k?'open':'')+'><summary onclick="event.preventDefault();JR.advOpen(\''+k+'\')"><div><b>'+t+'</b><span>'+d+'</span></div><i>'+(S.advOpen===k?'Close':'Change')+'</i></summary>'+(S.advOpen===k?'<div class="adv-b">'+body+'</div>':'')+'</details>';
   const sec=k=>{try{return CHP.secHtml(k);}catch(e){return '';}};
   const cutBody=`<p class="small muted" style="margin:0 0 10px">Stops new orders shortly before the outlet closes, so the kitchen isn’t handed an order it can’t make. This is not a pre-order.</p>`+field('Stop taking orders','before closing time',`<select class="inp sm" onchange="fxCut('${A?'all':o}',+this.value)">${[0,15,30,45,60].map(x=>`<option value="${x}" ${cut===x?'selected':''}>${x?x+' min':'At closing'}</option>`).join('')}</select>`);
   const t=(k,v)=>`onchange="fxPre('${o}','${k}',${typeof v==='string'?'this.value':'+this.value'})"`;
@@ -279,11 +302,14 @@ window.fxMorePage=function(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?D
    `<div class="pg-r"><div><b>Pre-order windows</b><span>Times of day customers can book. Outside them, slots are not offered.</span></div></div>`+pr.wins.map((w,i)=>`<div class="fx-win"><input type="time" class="inp sm" value="${w.a}" onchange="fxWin('${o}',${i},'a',this.value)" aria-label="From"><span>to</span><input type="time" class="inp sm" value="${w.b}" onchange="fxWin('${o}',${i},'b',this.value)" aria-label="To"><button class="ib" aria-label="Remove window" onclick="fxWin('${o}',${i},'del')">${I.x}</button></div>`).join('')+`<button class="btn btn-line btn-sm" onclick="fxWin('${o}',0,'add')">+ Add window</button>`:'');
   const set=!A&&(DB.svc[o]||{}).set===true;
   const sum=A?'Set for each outlet.':(pr.on?`Up to ${pr.days} day${pr.days>1?'s':''} ahead · ${pr.slot} min slots`:'Pre-orders are off.');
-  return sH('Advanced settings','Accepting orders, ordering cutoff, pre-orders and large orders.',A?'all':'')+'<div class="scard adv-c">'+
-   row('acc','Accepting orders',A?'Choose if orders are accepted automatically.':(aaOn?'Orders are accepted automatically.':'You accept each order yourself.'),sec('accx'))+
-   row('cut','Ordering cutoff',cut?'Orders stop '+cut+' min before closing.':'Orders stop at closing time.',cutBody)+
-   row('pre','Pre-orders',sum,preBody)+
-   (set?row('lg','Large orders and menu link','Hand big orders to your team, and share a link to your menu.',sec('lgx')):'')+'</div>';};
+  const leadT={30:'30 min',60:'1 hour',120:'2 hours',240:'4 hours',1440:'1 day'};
+  const card=(k,label,head,sub,body,extra,full)=>`<div class="scard fx-ac ${full?'full':''}"><div class="lbl">${label}</div><b class="fx-big">${head}</b><span class="muted">${sub}</span>${extra||''}<div><button class="btn btn-line btn-sm" aria-expanded="${S.advOpen===k}" onclick="JR.advOpen('${k}')">${S.advOpen===k?'Close':'Edit'}</button></div>${S.advOpen===k?'<div class="adv-b">'+body+'</div>':''}</div>`;
+  const chips=pr.on&&!A?`<div class="chips">${pr.pk!==false?'<span class="fx-c on">Pickup</span>':''}${pr.dl!==false?'<span class="fx-c on">Delivery</span>':''}${(pr.wins||[]).map(w=>`<span class="fx-c">${w.a} – ${w.b}</span>`).join('')}</div>`:'';
+  return sH('Advanced settings','Accepting orders, ordering cutoff, pre-orders and large orders.',A?'all':'')+'<div class="fx-agrid">'+
+   card('acc','Accepting orders',A?'Set how orders are accepted':(aaOn?'Auto-accept is on':'You accept each order'),A?'Outlets without their own setting follow this.':(aaOn?'Orders go straight to the kitchen.':'The kitchen confirms every order.'),sec('accx'))+
+   card('cut','Ordering cutoff',cut?cut+' min before closing':'At closing time','Stops late orders. This is not a pre-order.',cutBody)+
+   card('pre','Pre-orders',A?'Set for each outlet':(pr.on?`Up to ${pr.days} day${pr.days>1?'s':''} ahead, ${leadT[pr.lead]||pr.lead+' min'} notice`:'Off'),A?'Pick an outlet to change them.':(pr.on?`Customers pick an exact time in ${pr.slot} min slots.`:'Customers can only order for right now.'),preBody,chips,1)+
+   (set?card('lg','Large orders','Handed to your team','Plus a link to share your menu.',sec('lgx')):'')+'</div>';};
 })();
 
 /* ═══════════ Settings are never a dialog: every old "open settings dialog" call lands on the full Settings page ═══════════

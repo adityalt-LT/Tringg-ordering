@@ -124,3 +124,27 @@ body.h10 .stat-ic.gmark{background:#fff;border:1px solid var(--border)}
 /* applied-everywhere confirmation */
 .fx-applied{display:flex;gap:10px;align-items:flex-start;background:#EAF7F5;border:1px solid #BFE7E1;color:#0c4a43;border-radius:14px;padding:12px 16px;font-size:14px}
 .fx-applied i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#4FC2B4;color:#111;display:grid;place-items:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* Pickup & delivery: service cards */
+.fx-svcg{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.fx-svc.off{background:#FAFAF8}.fx-svc.off .fx-sh b{color:var(--ink-50)}
+.fx-sh{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}.fx-sh b{display:block;font-size:17px;font-weight:600}.fx-sh span{display:block;font-size:13px;color:var(--ink-50);margin-top:2px}
+.fx-lb{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.fx-hear{background:var(--sunken);border-radius:14px;padding:12px 14px;font-size:13.5px;color:var(--ink-70)}.fx-hear b{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-50);margin-bottom:3px}
+.fx-offn,.fx-hint{margin:0;font-size:13px;color:var(--ink-50)}
+.fx-scope{padding:18px 22px}
+@media(max-width:820px){.fx-svcg{grid-template-columns:1fr}}
+/* Delivery zones: map first */
+.fx-zmap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.fx-map{background:#EEF3EF;border-radius:16px;aspect-ratio:1/1;max-height:340px;width:100%}.fx-map svg{width:100%;height:100%;display:block}
+.fx-zl{display:flex;flex-direction:column;gap:10px}
+.fx-zi{border:1.5px solid var(--border);background:#fff;border-radius:16px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:4px;font:inherit}
+.fx-zi.on{border-color:#111;gap:10px}button.fx-zi{cursor:pointer}button.fx-zi:hover{border-color:var(--ink-30)}
+.fx-zn{display:flex;gap:8px;align-items:center}.fx-zg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 14px}.fx-zg div{display:flex;flex-direction:column}.fx-zg span{font-size:12px;color:var(--ink-50)}.fx-zg b{font-weight:600}
+@media(max-width:700px){.fx-zmap{grid-template-columns:1fr}}
+/* Advanced: summary cards */
+.fx-agrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.fx-ac.full{grid-column:1/-1}
+.fx-ac{gap:8px}.fx-ac .lbl{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-50)}.fx-big{font-size:17px;font-weight:600}
+.fx-ac .btn{margin-top:6px}.fx-ac .adv-b{margin-top:14px;padding-top:16px;border-top:1px solid var(--border)}
+.fx-ac .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.fx-c{border:1.5px solid var(--border);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:500;background:#fff}.fx-c.on{background:#111;color:#fff;border-color:#111}
+@media(max-width:820px){.fx-agrid{grid-template-columns:1fr}}
