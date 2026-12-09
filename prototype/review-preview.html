@@ -4628,6 +4628,23 @@ body.h10 .stat-ic.gmark{background:#fff;border:1px solid var(--border)}
 .fx-ac .btn{margin-top:6px}.fx-ac .adv-b{margin-top:14px;padding-top:16px;border-top:1px solid var(--border)}
 .fx-ac .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.fx-c{border:1.5px solid var(--border);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:500;background:#fff}.fx-c.on{background:#111;color:#fff;border-color:#111}
 @media(max-width:820px){.fx-agrid{grid-template-columns:1fr}}
+
+/* ── Liquid glass: used on purpose in four places only ── */
+/* 1. primary buttons */
+.ts-btn:not(.line):not(.ghost){background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.12) 48%,rgba(255,255,255,0) 52%),rgba(79,194,180,.78);-webkit-backdrop-filter:blur(12px) saturate(1.7);backdrop-filter:blur(12px) saturate(1.7);border:1.5px solid rgba(17,17,17,.82);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -10px 16px -8px rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.25),0 8px 18px -8px rgba(31,110,98,.55)}
+.ts-btn:not(.line):not(.ghost):hover:not(:disabled){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -10px 16px -8px rgba(255,255,255,.35),4px 5px 0 #111}
+/* 2. switches */
+.tog{box-shadow:inset 0 1px 3px rgba(17,17,17,.25),inset 0 0 0 1px rgba(17,17,17,.06)}
+.tog.on{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 55%),rgba(79,194,180,.92);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -4px 8px rgba(31,110,98,.35),0 0 0 1.5px rgba(17,17,17,.85)}
+.tog::after{background:radial-gradient(circle at 35% 28%,#fff 0%,rgba(255,255,255,.88) 45%,rgba(235,244,242,.8) 100%);box-shadow:0 2px 5px rgba(17,17,17,.32),inset 0 -2px 3px rgba(17,17,17,.1),inset 0 1px 1px #fff;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+/* 3. selected tab in the settings forms */
+.fx-tabs .os-seg button.on,.fx-two .os-seg button.on{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 50%),rgba(17,17,17,.9);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -6px 10px -6px rgba(255,255,255,.2),0 4px 10px -4px rgba(17,17,17,.5)}
+/* 4. floating fix-progress bar */
+.fx-prog{background:rgba(17,17,17,.72);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 16px 36px -12px rgba(17,17,17,.55)}
+.fx-prog .btn:not(.btn-line){background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.7));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 #fff,0 4px 12px -4px rgba(0,0,0,.5)}
+@media(prefers-reduced-transparency:reduce){.fx-prog{background:#111}.ts-btn:not(.line):not(.ghost){background:#4FC2B4}}
+.h10 .tog.on{background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 55%),rgba(79,194,180,.95);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -4px 8px rgba(31,110,98,.35),0 0 0 1.5px rgba(17,17,17,.85)}
+.h10 .tog::after,.h10 .tog.on::after{background:radial-gradient(circle at 35% 28%,#fff 0%,rgba(255,255,255,.9) 45%,rgba(232,243,241,.82) 100%);box-shadow:0 2px 5px rgba(17,17,17,.35),inset 0 -2px 3px rgba(17,17,17,.1),inset 0 1px 1px #fff}
 </style><script id="fb-js">/* ═══════════ Feedback round, Dec 2026: menu review, publish blockers, list view, stock vs availability ═══════════ */
 (function(){
 const has=v=>v!=null&&v!=='';
