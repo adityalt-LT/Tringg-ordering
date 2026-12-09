@@ -288,3 +288,14 @@ body.h10 .fx-cat{border-radius:999px}
 .tx-sc{font-style:normal;font-size:12px;font-weight:600;color:#4A4A4A;padding:3px 10px;border-radius:999px;background:var(--glass-clear);border:1px solid rgba(17,17,17,.14);white-space:nowrap}
 @media(max-width:700px){.tx-row{flex-wrap:wrap}.tx-c{width:100%;justify-content:flex-end}}
 .tx-row>div:first-child{flex:1;min-width:200px}
+
+/* ===== Soft glass pills: teal = done, amber = attention or highlight, blue = information. Same recipe, three hues. ===== */
+:root{--pl-hl:inset 0 1px 0 rgba(255,255,255,.85),0 1px 2px rgba(17,17,17,.06)}
+body.h10 .stk.ok,body.h10 .pill.p-mint,body.h10 .pill.p-green{background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0) 65%),rgba(79,194,180,.24);border:1px solid rgba(31,110,98,.2);color:#0A4040;box-shadow:var(--pl-hl)}
+body.h10 .stk.part,body.h10 .pill.p-amber,body.h10 .fx-sv.amb{background:var(--glass-amber);border:1px solid rgba(160,105,15,.3);color:#5C3D07;box-shadow:var(--glass-amber-sh)}
+body.h10 .stk.ok.stk-in,body.h10 .pill.p-dust,body.h10 .pill.p-sky,body.h10 .tx-sc,body.h10 .fx-sv.blu{background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,0) 65%),rgba(120,170,235,.3);border:1px solid rgba(40,90,160,.24);color:#12406B;box-shadow:var(--pl-hl)}
+body.h10 .stk.out,body.h10 .pill.p-coral,body.h10 .pill.p-red,body.h10 .fx-sv.off{background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0) 65%),rgba(226,106,106,.2);border:1px solid rgba(161,46,46,.22);color:#7A1F1F;box-shadow:var(--pl-hl)}
+body.h10 .stk.na,body.h10 .pill.p-grey{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.2)),#EFEFEC;border:1px solid rgba(17,17,17,.1);color:#555;box-shadow:var(--pl-hl)}
+.stk.ok::before{display:none}
+body.h10 .stk,body.h10 .pill,body.h10 .fx-sv{border-radius:999px}
+body.h10 .stk,body.h10 .stk.ok{padding:3px 10px;display:inline-flex;align-items:center;line-height:1.3}

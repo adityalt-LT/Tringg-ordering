@@ -71,7 +71,7 @@ function priceCell(i,draft){const m=sizesMissing(i);
 
 function svcChips(i,o){const sold=soldAt(i);if(!sold.length)return '<span class="stk na">Not sold</span>';
   const outs=o?[o]:sold.filter(x=>OUTLETS.some(z=>z.id===x));const off=(s)=>outs.length&&outs.every(x=>!svOn(i,x,s));
-  return `<span class="fx-sv ${off('d')?'off':''}">Delivery ${off('d')?'off':'on'}</span><span class="fx-sv ${off('p')?'off':''}">Takeaway ${off('p')?'off':'on'}</span>`;}
+  return `<span class="fx-sv ${off('d')?'off':'blu'}">Delivery ${off('d')?'off':'on'}</span><span class="fx-sv ${off('p')?'off':'amb'}">Takeaway ${off('p')?'off':'on'}</span>`;}
 window.svOn=(i,o,s)=>!((i.svoff||{})[o]||[]).includes(s);
 
 function chipTxt(i){const g=i.groups.map(x=>(gById(x)||{}).n).filter(Boolean);return g.length?'Choices: '+g.map(esc).join(', '):'';}
