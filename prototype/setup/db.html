@@ -4259,7 +4259,7 @@ let LOCKED=[];
 /* ───── Outlets: locked until billing, invites, copy-or-import menu; shared progress and setup panel ───── */
 function progress(done,total,label){const p=total?Math.round(done/total*100):0;return '<div class="prg" role="progressbar" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+done+'" aria-label="'+esc(label||'Setup progress')+'"><span class="prg-t"><b>'+done+' of '+total+'</b> '+esc(label||'steps done')+'</span><span class="prg-b"><i style="width:'+p+'%"></i></span></div>';}
 function billingOn(){DB.billing=true;S.bill=false;toast('Billing is on. Your outlets are unlocked.');render();}
-function outletStatus(o){if(OUTLETS.some(x=>x.id===o.id))return O(o.id).live?['ok','Taking orders']:['part','Setup in progress'];const inv=(DB.invites||{})[o.id];return inv?['part','Manager invited']:['na','Locked'];}
+function outletStatus(o){if(OUTLETS.some(x=>x.id===o.id))return O(o.id).live?['ok','Taking orders']:['part','Setup in progress'];const inv=(DB.invites||{})[o.id];return inv?['part','Manager invited']:['na','Not set up'];}
 function inviteSend(id){const e=document.getElementById('inv-'+id);const v=e?e.value.trim():'';if(!/^\S+@\S+\.\S+$/.test(v)){toast('Enter the manager’s email.');return;}(DB.invites=DB.invites||{})[id]={email:v};toast('Invite sent to '+v+'.');render();}
 function outletsOpen(){S.outlets=true;render();}
 function outletsClose(){S.outlets=false;render();}
@@ -4267,10 +4267,10 @@ function renderOutlets(){let el=document.getElementById('jroutlets');if(!S.outle
  if(!el){el=document.createElement('div');el.id='jroutlets';el.style.cssText='position:relative;z-index:160';document.body.appendChild(el);}
  const all=OUTLETS.map(o=>({id:o.id,name:o.name,short:o.short,on:true})).concat(LOCKED.map(l=>({id:l.id,name:l.name,short:l.short,on:false}))),done=OUTLETS.filter(o=>O(o.id).live).length;
  const rows=all.map(o=>{const st=outletStatus(o),inv=(DB.invites||{})[o.id];return '<div class="ot-r"><div class="ot-n"><b>'+esc(o.short||o.name)+'</b><span class="stk '+st[0]+'">'+st[1]+'</span></div><div class="ot-m">'+(o.on?'<span class="muted">Owner</span>':inv?'<span>'+esc(inv.email)+'</span><button class="ts-link" onclick="JR.inviteSend(\''+o.id+'\')">Resend</button>':'<input id="inv-'+o.id+'" class="inp sm" type="email" placeholder="manager@email.com" aria-label="Manager email for '+esc(o.short||o.name)+'"><button class="btn btn-line btn-sm" onclick="JR.inviteSend(\''+o.id+'\')">Invite manager</button>')+'</div></div>';}).join('');
- const h='<div class="ch-bk" onmousedown="if(event.target===this)JR.outletsClose()"><div class="ch jr ot" role="dialog" aria-modal="true" aria-label="Outlets"><div class="ch-h"><div><h3>Outlets</h3></div><button class="sd-x2" aria-label="Close" onclick="JR.outletsClose()">✕</button></div><div class="ch-b">'+progress(done,all.length,'outlets set up')+(DB.billing?'':'<div class="os-warn"><div><b>Billing is off.</b><span>Your other outlets stay locked until you turn billing on.</span></div><button class="ts-btn sm" onclick="JR.billingOn()">Turn on billing</button></div>')+'<p class="xf-p">Set up each outlet yourself, or invite its manager to do it. Managers only see their own outlet.</p><div class="ot-l">'+rows+'</div></div><div class="ch-ft"><button class="btn btn-line" onclick="JR.outletsClose()">Close</button></div></div></div>';
+ const h='<div class="ch-bk" onmousedown="if(event.target===this)JR.outletsClose()"><div class="ch jr ot" role="dialog" aria-modal="true" aria-label="Outlets"><div class="ch-h"><div><h3>Outlets</h3></div><button class="sd-x2" aria-label="Close" onclick="JR.outletsClose()">✕</button></div><div class="ch-b">'+progress(done,all.length,'outlets set up')+'<p class="xf-p">Set up each outlet yourself, or invite its manager to do it. Managers only see their own outlet.</p><div class="ot-l">'+rows+'</div></div><div class="ch-ft"><button class="btn btn-line" onclick="JR.outletsClose()">Close</button></div></div></div>';
  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}}
-function lockedList(){if(!LOCKED.length)return '';return '<div class="odd-reg">Added, not set up yet</div>'+(DB.billing?'':'<div class="odl-note">Locked until billing is on. <button class="ts-link" onclick="event.stopPropagation();JR.billingOn()">Turn on billing</button></div>')+LOCKED.map(l=>'<div class="odi odi-lock"><span class="lk">'+IC_LK+'</span><span class="odl-n">'+esc(l.short||l.name)+'</span>'+(((DB.invites||{})[l.id])?'<span class="stk part">Invited</span>':'')+'<button class="odl-b" '+(DB.billing?'':'disabled title="Turn on billing to set up this outlet"')+' onclick="event.stopPropagation();JR.unlockAsk(\''+l.id+'\')">Set up</button></div>').join('')+'<button class="odl-m" onclick="event.stopPropagation();S.dd=false;JR.outletsOpen()">Manage outlets and managers</button>';}
-function unlockAsk(id){if(!DB.billing){S.dd=false;S.outlets=true;render();return;}S.dd=false;S.unlock={id:id,menu:'use'};render();}
+function lockedList(){if(!LOCKED.length)return '';return '<div class="odd-reg">Added, not set up yet</div>'+LOCKED.map(l=>'<div class="odi odi-lock" onclick="event.stopPropagation();JR.unlockAsk(\''+l.id+'\')" style="cursor:pointer"><span class="d"></span><span class="odl-n">'+esc(l.short||l.name)+'</span>'+(((DB.invites||{})[l.id])?'<span class="stk part">Invited</span>':'')+'<button class="odl-b" onclick="event.stopPropagation();JR.unlockAsk(\''+l.id+'\')">Set up</button></div>').join('')+'<button class="odl-m" onclick="event.stopPropagation();S.dd=false;JR.outletsOpen()">Manage outlets and managers</button>';}
+function unlockAsk(id){S.dd=false;S.unlock={id:id,menu:'use'};render();}
 function unlockMenu(v){S.unlock.menu=v;render();}
 function unlockGo(){const id=S.unlock&&S.unlock.id,l=LOCKED.find(x=>x.id===id),nm_=S.unlock&&S.unlock.menu;S.unlock=null;if(!l){render();return;}LOCKED=LOCKED.filter(x=>x.id!==id);makeOutlet(l.name,l.short,id);if(nm_==='new'){S.route='menu';toast('Import a new menu for '+l.short+'. The brand menu stays until it is published.');render();}}
 function renderUnlock(){let el=document.getElementById('jrunlock');if(!S.unlock){if(el)el.remove();return;}
@@ -4281,7 +4281,7 @@ function renderUnlock(){let el=document.getElementById('jrunlock');if(!S.unlock)
   '<div class="ul-s"><b>1 Connect the agent</b><p>Emma, your agent, will answer calls here. <span class="stk ok">Connected</span></p></div>'+
   '<div class="ul-s"><b>2 Menu</b><label class="ul-o '+(mu==='use'?'on':'')+'"><input type="radio" name="um" '+(mu==='use'?'checked':'')+' onchange="JR.unlockMenu(\'use\')"><span><b>Use the brand menu</b><i>'+DB.items.length+' items in '+DB.cats.length+' categories. You can change what this outlet sells afterwards.</i></span></label>'+(mu==='use'?'<div class="ul-pv">'+pv+'<span>and more</span></div>':'')+'<label class="ul-o '+(mu==='new'?'on':'')+'"><input type="radio" name="um" '+(mu==='new'?'checked':'')+' onchange="JR.unlockMenu(\'new\')"><span><b>Import a new menu</b><i>For an outlet with a different menu.</i></span></label></div>'+
   '<div class="ul-cp"><div><b>Copied from the brand</b><ul><li>Menu items, categories and choices</li><li>Pickup and delivery settings</li><li>Taxes and payment rules</li></ul></div><div><b>Stays per outlet</b><ul><li>Availability and out of stock</li><li>Delivery area</li><li>Opening hours</li><li class="ul-ph">Prices per outlet: to be decided</li></ul></div></div></div>'+
-  '<div class="ch-ft"><button class="btn btn-line" onclick="JR.unlockNo()">Keep locked</button><button class="btn btn-dark" onclick="JR.unlockGo()">Set up outlet</button></div></div></div>';
+  '<div class="ch-ft"><button class="btn btn-line" onclick="JR.unlockNo()">Not now</button><button class="btn btn-dark" onclick="JR.unlockGo()">Set up outlet</button></div></div></div>';
  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}}
 function whatNext(){return '<div class="wn"><div><b>What next</b><span>Ordering is set up. A few things worth doing now.</span></div><ul><li><button onclick="toast(\'Call your Tringg number to hear Emma take an order.\')">Place a test call</button></li><li><button onclick="S.route=\'menu\';render()">Check the menu once more</button></li><li><button onclick="JR.outletsOpen()">Set up your other outlets</button></li></ul></div>';}
 function setupPanel(o){const n=o.steps.filter(s=>s[0]==='done').length,t=o.steps.length;
@@ -4737,6 +4737,26 @@ body.h10 .fx-cat{border-radius:999px}
 .p-amber,.pill.warn,.chip.warn{background:var(--glass-amber);border:1px solid rgba(160,105,15,.32);color:#5C3D07;box-shadow:var(--glass-amber-sh)}
 .sn.on .b{background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 65%),rgba(245,196,85,.92);border-color:rgba(255,226,150,.7);color:#4A3004}
 .nav .bdg.new{background:linear-gradient(180deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 65%),rgba(240,185,70,.62);border-color:rgba(255,220,140,.7);color:#2E1D02}
+
+/* Set up pill goes back to teal glass (active dark item gets a brighter teal) */
+.sn .b{background:var(--glass-pill);border:1px solid rgba(31,110,98,.34);color:#0B4A40;box-shadow:var(--glass-pill-sh)}
+.sn.on .b{background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 65%),rgba(79,194,180,.9);border-color:rgba(190,245,235,.6);color:#05302A}
+.nav .bdg.new{background:linear-gradient(180deg,rgba(255,255,255,.3) 0%,rgba(255,255,255,0) 65%),rgba(79,194,180,.42);border-color:rgba(120,225,208,.6);color:#CFF8F0;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.odi-lock:hover{background:rgba(17,17,17,.05)}
+
+/* ===== Outlet switcher: frosted glass on the dark rail ===== */
+.outlet-btn{border:1px solid rgba(255,255,255,.2);border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.03) 70%),rgba(255,255,255,.06);color:#F2F2F2;padding:0 16px;-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 14px -10px rgba(0,0,0,.7);transition:background .16s,border-color .16s,transform .16s}
+.outlet-btn:hover{border-color:rgba(255,255,255,.34);background:linear-gradient(180deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.05) 70%),rgba(255,255,255,.09);transform:translateY(-1px)}
+.outlet-dd{border-radius:20px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02)),rgba(30,30,30,.82);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 18px 36px -14px rgba(0,0,0,.7);padding:6px}
+.odi{border-radius:999px;padding:9px 12px}
+.odi:hover{background:rgba(255,255,255,.08)}
+.odi.on{background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.04) 70%),rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.odi .odd-new,.odi .stk.part{background:linear-gradient(180deg,rgba(255,255,255,.3) 0%,rgba(255,255,255,0) 65%),rgba(79,194,180,.42);border:1px solid rgba(120,225,208,.6);color:#CFF8F0;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;margin-left:auto;white-space:nowrap}
+.odi .odl-b{border-radius:999px;border:1px solid rgba(120,225,208,.6);background:linear-gradient(180deg,rgba(255,255,255,.3) 0%,rgba(255,255,255,0) 65%),rgba(79,194,180,.42);color:#CFF8F0;font-weight:600}
+.odl-m{border-radius:999px}
+.odi{padding:8px 10px;gap:8px;font-size:12.5px}
+.odi .odl-b{padding:2px 10px;font-size:11px}
+.odi .odl-n{white-space:nowrap}
 </style><script id="fb-js">/* ═══════════ Feedback round, Dec 2026: menu review, publish blockers, list view, stock vs availability ═══════════ */
 (function(){
 const has=v=>v!=null&&v!=='';
