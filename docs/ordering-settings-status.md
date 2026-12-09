@@ -125,3 +125,13 @@ One restrained system, defined once as tokens in `prototype/setup/fb.css` (`--gl
 **Do not use it on**: cards, tables, inputs, sidebar, page backgrounds, text links, small status pills. Anything that holds content stays flat so the glass reads as "something you can press".
 
 **Rules**: one soft top highlight, a hairline rim (no heavy black outlines), blur 10 to 14px, no more than one glass layer stacked on another, and a solid fallback when the user has "reduce transparency" on.
+
+## Looks: Original, Glass 1, Glass 2 (switch in the prototype bar, bottom right)
+
+The bar has a **Look** group that switches onboarding and the dashboard together. The choice is remembered in the browser.
+
+- **Original**: the design before the liquid glass pass (black hard-shadow buttons in onboarding, black selected tabs and pills in the dashboard).
+- **Glass 1** (default): restrained. Glass only on things you press: primary and secondary buttons, chips and tabs, switches, nav selection, progress and step badge. Cards, inputs and backgrounds stay flat. Applies to onboarding too, which had no glass before.
+- **Glass 2**: expressive. Everything in Glass 1, plus frosted cards, top bar and rail, softer inputs and fully round buttons, over a faint teal / amber / blue backdrop.
+
+Files: `glass.css` and `ob-glass.css` (Glass 1), `glass2.css` and `ob-glass2.css` (Glass 2, stacked on Glass 1), `look.js` (switch). Original = both sheets disabled. Run `python3 prototype/setup/build.py` after editing.
