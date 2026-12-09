@@ -115,3 +115,13 @@ Foodics is already integrated, so data and dashboard can be checked against a li
 - Payments: **A**, Stripe first, options below, Advanced collapsed (already in place).
 - Advanced: **C**, summary cards that expand in place to edit.
 - Also fixed: the Pickup toggle needed two clicks the first time (pre-existing).
+
+## Liquid glass: where it is used, and the rules
+
+One restrained system, defined once as tokens in `prototype/setup/fb.css` (`--glass-teal`, `--glass-clear`, `--glass-dark`).
+
+**Use it on**: primary CTA (translucent teal), secondary CTA and unselected chips (clear frosted, hairline rim), selected tab or segment (smoked glass), switches (glass track and knob), floating overlays that sit over content (the fix-progress bar, toasts).
+
+**Do not use it on**: cards, tables, inputs, sidebar, page backgrounds, text links, small status pills. Anything that holds content stays flat so the glass reads as "something you can press".
+
+**Rules**: one soft top highlight, a hairline rim (no heavy black outlines), blur 10 to 14px, no more than one glass layer stacked on another, and a solid fallback when the user has "reduce transparency" on.

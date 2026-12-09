@@ -4630,17 +4630,21 @@ body.h10 .stat-ic.gmark{background:#fff;border:1px solid var(--border)}
 
 /* ── Liquid glass: primary buttons, switches and every tab / selected chip ── */
 :root{
- --glass-dark:linear-gradient(180deg,rgba(255,255,255,.36) 0%,rgba(255,255,255,.07) 46%,rgba(255,255,255,0) 54%,rgba(255,255,255,.12) 100%),rgba(17,17,17,.74);
- --glass-dark-sh:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 2px rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.12),0 6px 14px -6px rgba(17,17,17,.55);
- --glass-teal:linear-gradient(180deg,rgba(255,255,255,.8) 0%,rgba(255,255,255,.22) 42%,rgba(255,255,255,.04) 56%,rgba(120,220,208,.35) 100%),rgba(79,194,180,.46);
- --glass-teal-sh:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -2px 5px rgba(31,110,98,.28),inset 0 0 0 1px rgba(255,255,255,.35),0 12px 24px -10px rgba(31,110,98,.6),0 2px 4px rgba(17,17,17,.08);
+ --glass-dark:linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,0) 55%),rgba(17,17,17,.88);
+ --glass-dark-sh:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.06),0 5px 12px -7px rgba(17,17,17,.55);
+ --glass-teal:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 60%),rgba(79,194,180,.66);
+ --glass-teal-sh:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.2),0 6px 16px -8px rgba(31,110,98,.55);
  --glass-light:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55)),rgba(255,255,255,.6);
  --glass-light-sh:inset 0 1px 1px #fff,inset 0 -1px 2px rgba(17,17,17,.06),0 3px 10px -3px rgba(17,17,17,.22);
 }
-/* 1. primary buttons: translucent teal pill */
-.ts-btn:not(.line):not(.ghost){background:var(--glass-teal);-webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);border:1px solid rgba(31,110,98,.5);color:#05302A;box-shadow:var(--glass-teal-sh);text-shadow:0 1px 0 rgba(255,255,255,.5)}
-.ts-btn:not(.line):not(.ghost):hover:not(:disabled){transform:translateY(-1px);box-shadow:var(--glass-teal-sh),0 16px 28px -10px rgba(31,110,98,.7)}
-.ts-btn:not(.line):not(.ghost):active:not(:disabled){transform:translateY(0)}
+/* 1. CTAs. Primary = translucent teal, secondary = clear frosted, both with a hairline rim and one soft highlight */
+:root{--glass-clear:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.5));--glass-clear-sh:inset 0 1px 0 #fff,0 1px 2px rgba(17,17,17,.05),0 6px 14px -10px rgba(17,17,17,.28)}
+.h10 .btn-dark:not(:disabled),.h10 .ts-btn:not(.line):not(.ghost):not(:disabled),.ts-btn:not(.line):not(.ghost):not(:disabled){background:var(--glass-teal);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);border:1px solid rgba(31,110,98,.38);color:#05302A;font-weight:600;box-shadow:var(--glass-teal-sh);text-shadow:none;transition:box-shadow .18s,transform .18s,background .18s}
+.h10 .btn-dark:hover:not(:disabled),.h10 .ts-btn:not(.line):not(.ghost):hover:not(:disabled){background:linear-gradient(180deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 60%),rgba(79,194,180,.78);color:#05302A;transform:translateY(-1px);box-shadow:var(--glass-teal-sh),0 12px 22px -10px rgba(31,110,98,.6)}
+.h10 .btn-dark:active:not(:disabled),.h10 .ts-btn:not(.line):not(.ghost):active:not(:disabled){transform:translateY(0);box-shadow:inset 0 1px 2px rgba(31,110,98,.3)}
+.h10 .btn-line,.h10 .btn-soft,.h10 .ts-btn.line,.btn-line,.btn-soft,.ts-btn.line{background:var(--glass-clear);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);border:1px solid rgba(17,17,17,.16);color:#111;box-shadow:var(--glass-clear-sh);text-shadow:none}
+.h10 .btn-line:hover:not(:disabled),.h10 .btn-soft:hover:not(:disabled),.h10 .ts-btn.line:hover:not(:disabled){background:linear-gradient(180deg,#fff,rgba(255,255,255,.72));border-color:rgba(17,17,17,.3);transform:translateY(-1px);box-shadow:var(--glass-clear-sh),0 10px 18px -10px rgba(17,17,17,.3)}
+.h10 .btn-line:active:not(:disabled),.h10 .btn-soft:active:not(:disabled),.h10 .ts-btn.line:active:not(:disabled){transform:translateY(0)}
 /* 2. switches: no dark outline */
 .tog{box-shadow:inset 0 1px 3px rgba(17,17,17,.22)}
 .tog.on,.h10 .tog.on{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 55%),rgba(79,194,180,.95);border-color:transparent;box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -3px 6px rgba(31,110,98,.32)}
@@ -4656,7 +4660,7 @@ body.h10 .stat-ic.gmark{background:#fff;border:1px solid var(--border)}
 /* 4. floating fix-progress bar */
 .fx-prog{background:rgba(17,17,17,.7);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 16px 36px -12px rgba(17,17,17,.55)}
 .fx-prog .btn:not(.btn-line){background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.7));box-shadow:inset 0 1px 0 #fff,0 4px 12px -4px rgba(0,0,0,.5)}
-@media(prefers-reduced-transparency:reduce){.fx-prog{background:#111}.ts-btn:not(.line):not(.ghost){background:#4FC2B4}}
+@media(prefers-reduced-transparency:reduce){.fx-prog{background:#111}.h10 .btn-dark,.h10 .ts-btn:not(.line):not(.ghost){background:#4FC2B4!important}.h10 .btn-line,.h10 .btn-soft,.h10 .ts-btn.line{background:#fff!important}}
 
 /* menu review tabs (Items / Modifiers / Stock): glass pill instead of underline */
 .fx-tabs{border-bottom:0;gap:6px;margin-bottom:14px}
@@ -4671,6 +4675,11 @@ body.h10 .stat-ic.gmark{background:#fff;border:1px solid var(--border)}
 .h10 .ptab.on,.h10 .utab.on{background:var(--glass-dark)!important;color:#fff!important;font-weight:600;-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);box-shadow:var(--glass-dark-sh)}
 .h10 .ptab.on .n,.h10 .utab.on .n,.h10 .ptab.on span,.h10 .utab.on span{color:rgba(255,255,255,.75)}
 .fx-tabs>button:not(.on):not(.fx-why){background:rgba(255,255,255,.55)!important}
+/* secondary controls and unselected chips: hairline rim, never a heavy black outline */
+.h10 .btn-line,.h10 .btn-soft,.h10 .ts-btn.line,.h10 .mv-chips button:not(.on),.h10 .jr-tabs button:not(.on),.h10 .segp button:not(.on){border-color:rgba(17,17,17,.16)!important}
+.h10 .btn-line:hover:not(:disabled),.h10 .btn-soft:hover:not(:disabled),.h10 .ts-btn.line:hover:not(:disabled),.h10 .mv-chips button:not(.on):hover,.h10 .segp button:not(.on):hover{border-color:rgba(17,17,17,.3)!important}
+.h10 .mv-chips button:not(.on),.h10 .jr-tabs button:not(.on),.h10 .segp button:not(.on){background:var(--glass-clear);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:var(--glass-clear-sh)}
+.h10 .mv-chips button.on,.h10 .jr-tabs button.on,.h10 .segp button.on{border-color:transparent!important}
 </style><script id="fb-js">/* ═══════════ Feedback round, Dec 2026: menu review, publish blockers, list view, stock vs availability ═══════════ */
 (function(){
 const has=v=>v!=null&&v!=='';
