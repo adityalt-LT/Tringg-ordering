@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tringg ordering settings · design variations</title>
+<meta name="claude:search" content="Design comparison page: three layout variations for each Tringg ordering setting (pickup and delivery, delivery zones, taxes, payments, advanced settings), with a pick button per variation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--canvas:#F2F1ED;--panel:#fff;--sunken:#F5F4EF;--ink:#111;--ink-70:#3F3F3F;--ink-50:#6B6B6B;--ink-30:#A3A3A0;--ink-15:#CFCDC7;--border:#E6E4DE;--border-s:#D6D4CD;--mint:#4FC2B4;--mint-d:#1F6E62;--mint-50:#DDF2EE;--amb:#9A6A12;--amb-bg:#FFF1CF;--red:#A12E2E;--red-bg:#FBE3E1;--sage:#1F6B2D;--sage-bg:#E3F2DE}
+*{box-sizing:border-box;margin:0}
+body{font-family:Poppins,system-ui,sans-serif;background:var(--canvas);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{background:#111;color:#fff;padding:22px 32px 0;position:sticky;top:0;z-index:20}
+.top h1{font-size:20px;font-weight:600;letter-spacing:-.4px}.top p{color:#bbb;font-size:13px;margin-top:2px}
+.tabs{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+.tabs a{padding:10px 16px;border-radius:12px 12px 0 0;color:#cfcfcf;text-decoration:none;font-weight:500;font-size:13.5px;white-space:nowrap}
+.tabs a.on{background:var(--canvas);color:var(--ink)}
+.tabs a i{font-style:normal;margin-left:6px;font-size:11px;background:var(--mint);color:#06332D;border-radius:99px;padding:1px 7px}
+main{max-width:1180px;margin:0 auto;padding:28px 32px 120px}
+.sec{display:none}.sec.on{display:block}
+.sec>h2{font-size:26px;font-weight:600;letter-spacing:-.8px}.sec>.lead{color:var(--ink-50);margin:2px 0 22px;max-width:720px}
+.var{margin-bottom:36px}
+.vh{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.vh .tag{width:30px;height:30px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-weight:600}
+.vh b{font-size:16px}.vh .why{color:var(--ink-50);flex:1;min-width:240px}
+.pick{height:38px;padding:0 18px;border-radius:12px;border:1.5px solid #111;background:#fff;font-weight:600;font-size:13.5px}
+.pick:hover{box-shadow:3px 4px 0 #111;transform:translate(-2px,-2px)}
+.pick.on{background:var(--mint);color:#06332D}
+.frame{background:var(--canvas);border:1.5px solid var(--border-s);border-radius:22px;padding:28px 30px;display:flex;flex-direction:column;gap:16px}
+.var.sel .frame{border-color:#111;box-shadow:6px 7px 0 #111}
+/* page parts */
+.mh{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}.mh>div:first-child{flex:1 1 340px}
+.mt{font-size:30px;font-weight:600;letter-spacing:-.9px;line-height:1.15}.md{color:var(--ink-50);margin-top:4px}.ms{color:var(--ink-50);padding-top:8px;font-size:13.5px}
+.card{background:#fff;border-radius:20px;padding:24px 26px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 2px rgba(17,17,17,.04)}
+.card.dash{border:1.5px dashed var(--border-s);box-shadow:none}
+.row{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+.row:first-child{padding-top:0}.row:last-child{border-bottom:0;padding-bottom:0}
+.row b{display:block;font-weight:600}.row span.d{display:block;color:var(--ink-50);font-size:13px}
+.tog{width:44px;height:26px;border-radius:99px;background:var(--ink-15);border:0;position:relative;flex-shrink:0;transition:background .2s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.tog.on{background:#111}.tog.on::after{transform:translateX(18px)}
+.seg{display:inline-flex;border:1.5px solid var(--border);border-radius:99px;padding:3px;gap:2px;background:#fff}
+.seg button{border:0;background:none;border-radius:99px;padding:8px 16px;font-weight:500;font-size:13.5px;color:var(--ink-70)}
+.seg button.on{background:#111;color:#fff}
+.seg.full{display:flex;width:100%}.seg.full button{flex:1}
+.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.in{height:44px;border:1.5px solid var(--border);border-radius:12px;padding:0 14px;font:inherit;font-weight:400;font-size:14px;background:#fff;width:100%;display:flex;align-items:center;color:var(--ink)}
+.in.sm{width:110px}.in em{font-style:normal;color:var(--ink-50);margin-left:auto;padding-left:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+.btn{height:44px;padding:0 22px;border-radius:12px;border:1.5px solid #111;background:var(--mint);color:#06332D;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.btn.line{background:#fff;color:#111;font-weight:500}.btn.sm{height:34px;padding:0 14px;font-size:13px;border-radius:10px}
+.btn:hover{box-shadow:3px 4px 0 #111;transform:translate(-2px,-2px)}
+.pill{display:inline-block;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:600}
+.p-grn{background:var(--sage-bg);color:var(--sage)}.p-amb{background:var(--amb-bg);color:var(--amb)}.p-gry{background:#ECEBE5;color:var(--ink-70)}.p-mint{background:var(--mint-50);color:var(--mint-d)}
+.muted{color:var(--ink-50);font-size:13px}.lbl{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-50)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--border);background:#fff;border-radius:99px;padding:7px 14px;font-weight:500;font-size:13.5px}.chip.on{background:#111;color:#fff;border-color:#111}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#111;color:#fff;font-weight:600;font-size:13px;flex-shrink:0}
+.num.done{background:var(--mint);color:#06332D}
+.cp{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border:1.5px dashed var(--border-s);border-radius:16px;padding:14px 18px}
+.cp span{font-weight:600;flex:1;min-width:200px}.cp .in{width:230px}
+.sub{display:grid;gap:12px}
+.bub{background:var(--sunken);border-radius:16px;padding:14px 16px;font-size:13.5px;color:var(--ink-70)}.bub b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-50);margin-bottom:4px}
+table{border-collapse:collapse;width:100%}th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-50);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)}
+td{padding:14px 10px;border-bottom:1px solid var(--border)}tr:last-child td{border-bottom:0}
+.zc{border:1.5px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}.zc.on{border-color:#111}
+.zc .nm{display:flex;align-items:center;gap:8px;font-weight:600}.dot{width:12px;height:12px;border-radius:50%}
+.acc{border:1.5px solid var(--border);border-radius:16px;overflow:hidden}.acc+.acc{margin-top:10px}
+.acc>button{width:100%;display:flex;align-items:center;gap:12px;padding:16px 18px;border:0;background:#fff;text-align:left}
+.acc>button b{flex:1}.acc .bd{padding:4px 18px 18px;display:none;gap:14px;flex-direction:column}.acc.open .bd{display:flex}.acc.open>button{background:var(--sunken)}
+.acc .ch{transition:transform .2s}.acc.open .ch{transform:rotate(90deg)}
+.steps{display:flex;flex-direction:column}.st{display:grid;grid-template-columns:30px 1fr;gap:14px}.st .rail{display:flex;flex-direction:column;align-items:center}.st .rail i{flex:1;width:2px;background:var(--border);margin:4px 0}.st:last-child .rail i{display:none}.st .bd{padding-bottom:22px}
+.picks{position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;padding:12px 32px;display:flex;gap:16px;align-items:center;z-index:30;flex-wrap:wrap}
+.picks b{font-weight:600}.picks span.i{color:#cfcfcf;font-size:13px}.picks .sp{flex:1}
+.picks button{height:36px;border-radius:10px;border:1.5px solid #fff;background:#fff;color:#111;padding:0 16px;font-weight:600}
+.row[style*="padding:0"]{border-bottom:0}
+@media(max-width:760px){.frame{padding:16px}.card{padding:18px;overflow-x:auto}.g2[style]{grid-template-columns:1fr!important}.seg{flex-wrap:wrap;max-width:100%;border-radius:18px}.mt{font-size:24px}main{padding:20px 14px 120px}.top{padding:18px 14px 0}}
+.mapb{background:#EEF3EF;border-radius:16px;position:relative;min-height:300px;overflow:hidden}
+</style></head><body>
+<div class="top"><h1>Ordering settings · design variations</h1><p>Three layouts for each setting, same Tringg design system. Click around, then press “Pick” on the one you like.</p><div class="tabs" id="tabs"></div></div>
+<main id="main"></main>
+<div class="picks"><b>Your picks</b><span class="i" id="pk">None yet</span><span class="sp"></span><button onclick="copyPicks()" id="cpb">Copy summary</button></div>
+<script>
+const CH='<svg class="ch" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#6B6B6B" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>';
+const tog=on=>`<button class="tog ${on?'on':''}" onclick="this.classList.toggle('on')" aria-label="toggle"></button>`;
+const seg=(a,i,full)=>`<div class="seg ${full?'full':''}">${a.map((x,k)=>`<button class="${k===i?'on':''}" onclick="segSel(this)">${x}</button>`).join('')}</div>`;
+const inp=(l,v,s)=>`<label class="f">${l}<div class="in">${v}${s?`<em>${s}</em>`:''}</div></label>`;
+const hdr=(t,d,s='Outlet · ROSSA River North')=>`<div class="mh"><div><div class="mt">${t}</div><div class="md">${d}</div></div><div class="ms">${s}</div></div>`;
+const cp=n=>`<div class="cp"><span>Copy the ${n} from another outlet</span><div class="in">Select an outlet<em>⌄</em></div></div>`;
+const row=(t,d,c)=>`<div class="row"><div><b>${t}</b><span class="d">${d}</span></div>${c}</div>`;
+let uid=0;
+const tabs=a=>{const id='t'+(uid++);return `<div data-tabs="${id}"><div class="seg" style="margin-bottom:16px">${a.map((x,k)=>`<button class="${k?'':'on'}" onclick="tabSel(this,${k})">${x[0]}</button>`).join('')}</div>${a.map((x,k)=>`<div class="tp" ${k?'hidden':''}>${x[1]}</div>`).join('')}</div>`;};
+const acc=(t,sum,body,open)=>`<div class="acc ${open?'open':''}"><button onclick="this.parentNode.classList.toggle('open')"><b>${t}<span class="muted" style="display:block;font-weight:400">${sum}</span></b>${CH}</button><div class="bd">${body}</div></div>`;
+
+const V={};
+/* ───────── Pickup & delivery ───────── */
+V.svc={t:'Pickup & delivery',lead:'How customers get their order. The agent reads these back to callers.',v:[
+['Rows, one per option','Closest to today. Compact, easy to scan, best when there are only a few fields.',
+ hdr('Pickup & delivery','How customers get their order.')+cp('settings')+`<div class="card">${row('Pickup','Customers can order for pickup.',tog(1))}${row('Ready in','Callers hear this time once the order is accepted.','<div class="in sm">20<em>min</em></div>')}${row('Delivery','Customers can order for delivery.',tog(1))}${row('Minimum order','Smaller orders are offered pickup.','<div class="in sm">$15</div>')}${row('Delivery fee','Added to delivery orders. Zones can override it.','<div class="in sm">$3.00</div>')}<div><button class="btn">Save</button></div></div>`],
+['One card per service','Each service owns its fields, so what turns off is obvious. Good when delivery has many options.',
+ hdr('Pickup & delivery','Turn each service on and set how it works.')+cp('settings')+`<div class="g2"><div class="card"><div class="row" style="padding:0"><div><b style="font-size:16px">Pickup</b><span class="d">Customers collect at the counter.</span></div>${tog(1)}</div>${inp('Ready in','20','min')}<div class="bub"><b>Callers hear</b>“Your order will be ready in about 20 minutes.”</div></div><div class="card"><div class="row" style="padding:0"><div><b style="font-size:16px">Delivery</b><span class="d">A driver brings it to the door.</span></div>${tog(1)}</div><div class="g2">${inp('Ready in','40','min')}${inp('Minimum order','$15')}</div>${inp('Delivery fee','$3.00')}<div class="bub"><b>Callers hear</b>“Delivery is $3, minimum $15, about 40 minutes.”</div></div></div><div><button class="btn">Save</button></div>`],
+['Tabs on top, preview beside','Tabs choose the service, fields sit below. A live preview shows exactly what the agent will say.',
+ hdr('Pickup & delivery','Choose a service, then set it up.')+cp('settings')+`<div class="card">`+tabs([['Pickup <span class="pill p-grn">On</span>',`<div class="g2"><div class="sub"><div class="row" style="padding:0"><div><b>Accept pickup orders</b></div>${tog(1)}</div>${inp('Ready in','20','min')}</div><div class="bub"><b>What the agent says</b>“Sure, pickup. It will be ready in about 20 minutes.”</div></div>`],['Delivery <span class="pill p-grn">On</span>',`<div class="g2"><div class="sub"><div class="row" style="padding:0"><div><b>Accept delivery orders</b></div>${tog(1)}</div><div class="g2">${inp('Ready in','40','min')}${inp('Minimum','$15')}</div>${inp('Delivery fee','$3.00')}</div><div class="bub"><b>What the agent says</b>“Delivery is $3 with a $15 minimum, about 40 minutes.”</div></div>`]])+`<div><button class="btn">Save</button></div></div>`]]};
+/* ───────── Delivery zones ───────── */
+V.zones={t:'Delivery zones',lead:'Where the outlet delivers, and what each ring costs.',v:[
+['Zone cards','Each zone is a card with its numbers visible. Easy to compare at a glance.',
+ hdr('Delivery zones','Callers outside every zone are offered pickup.')+`<div class="g3"><div class="zc"><div class="nm"><span class="dot" style="background:#4FC2B4"></span>Zone 1 · Nearby</div><div class="muted">0 – 2 mi</div><div><b>$2.00</b> fee · $15 min · ~30 min</div><button class="btn line sm" style="align-self:flex-start">Edit</button></div><div class="zc"><div class="nm"><span class="dot" style="background:#C99344"></span>Zone 2 · Extended</div><div class="muted">2 – 4 mi</div><div><b>$4.00</b> fee · $25 min · ~45 min</div><button class="btn line sm" style="align-self:flex-start">Edit</button></div><div class="zc" style="border-style:dashed;align-items:center;justify-content:center;color:var(--ink-50);font-weight:600;min-height:140px">+ Add zone</div></div>`],
+['Table with inline switches','Dense and sortable. Best for outlets with many zones, but less visual.',
+ hdr('Delivery zones','Callers outside every zone are offered pickup.')+`<div class="card"><table><tr><th>Zone</th><th>Distance</th><th>Fee</th><th>Min order</th><th>Time</th><th>On</th></tr><tr><td><b>Nearby</b></td><td>0 – 2 mi</td><td>$2.00</td><td>$15</td><td>30 min</td><td>${tog(1)}</td></tr><tr><td><b>Extended</b></td><td>2 – 4 mi</td><td>$4.00</td><td>$25</td><td>45 min</td><td>${tog(1)}</td></tr><tr><td><b>Far</b></td><td>4 – 6 mi</td><td>$6.00</td><td>$35</td><td>60 min</td><td>${tog(0)}</td></tr></table><div><button class="btn line sm">+ Add zone</button></div></div>`],
+['Map first','The map is the control. Pick a ring and edit it on the right. Best for understanding coverage.',
+ hdr('Delivery zones','Pick a ring on the map to edit it.')+`<div class="g2"><div class="mapb"><svg viewBox="0 0 300 300" width="100%" height="100%" style="position:absolute;inset:0"><circle cx="150" cy="150" r="130" fill="#C99344" fill-opacity=".18" stroke="#C99344" stroke-width="2"/><circle cx="150" cy="150" r="85" fill="#4FC2B4" fill-opacity=".25" stroke="#4FC2B4" stroke-width="2"/><circle cx="150" cy="150" r="7" fill="#111"/><text x="150" y="175" text-anchor="middle" font-size="11" fill="#111" font-family="Poppins">River North</text></svg></div><div class="sub"><div class="zc on"><div class="nm"><span class="dot" style="background:#4FC2B4"></span>Nearby · 0 – 2 mi</div><div class="g3">${inp('Fee','$2')}${inp('Min','$15')}${inp('Time','30','min')}</div></div><div class="zc"><div class="nm"><span class="dot" style="background:#C99344"></span>Extended · 2 – 4 mi</div><div class="muted">$4 fee · $25 min · ~45 min</div></div><button class="btn line sm" style="justify-self:start">+ Add zone</button></div></div>`]]};
+/* ───────── Taxes ───────── */
+const taxForm=`<div class="sub" style="gap:16px"><div class="g3"><div class="f">Type${seg(['Tax','Charge'],0,1)}</div><div class="f">Value type${seg(['Percentage','Flat'],0,1)}</div><div class="f">Applied on${seg(['Each item','Whole order'],0,1)}</div></div><div class="g2">${inp('Name','Chicago restaurant tax')}${inp('Percent','10.25','%')}</div><div class="g2"><div class="f">Calculation${seg(['On top','Included'],0,1)}</div>${inp('Calculated on','Subtotal − discount','⌄')}</div></div>`;
+V.tax={t:'Taxes',lead:'Created once for the brand. A second outlet reuses them. This is the Add tax flow in three layouts.',v:[
+['Numbered sections, full page','Add tax opens its own page with numbered steps. Most guided, least likely to miss a field.',
+ hdr('Add tax','Taxes are created for the brand.')+`<div class="card"><div class="row" style="padding:0;border:0"><div style="display:flex;gap:12px"><span class="num">1</span><div><b>What is it</b><span class="d">A tax is what the guest owes the government.</span></div></div></div><div class="f">Type${seg(['Tax','Charge'],0)}</div>${inp('Name','Chicago restaurant tax')}<hr style="border:0;border-top:1px solid var(--border)"><div style="display:flex;gap:12px"><span class="num">2</span><div><b>How much</b><span class="muted" style="display:block">Delivery fees are set per zone.</span></div></div><div class="g3"><div class="f">Value type${seg(['Percentage','Flat'],0,1)}</div><div class="f">Applied on${seg(['Each item','Whole order'],0,1)}</div><div class="f">Calculation${seg(['On top','Included'],0,1)}</div></div><div class="g2">${inp('Percent','10.25','%')}${inp('Calculated on','Subtotal − discount')}</div><div style="display:flex;gap:10px"><button class="btn">Add tax</button><button class="btn line">Cancel</button></div></div>`],
+['Inline editor in the list','No page change. Click a tax and it opens in place. Fastest for small edits, can get long.',
+ hdr('Taxes','What is added to an order.')+`<div class="card">${acc('Chicago restaurant tax','Tax · 10.25% · each item · added on top',taxForm,1)}${acc('Service charge','Charge · 3% · whole order · included','<span class="muted">Click to edit</span>')}<div><button class="btn line">+ Add tax</button></div></div>`],
+['List and editor side by side','Master-detail with a live example. Easiest to understand what a tax does to a real order.',
+ hdr('Taxes','Pick a tax to edit it, or add a new one.')+`<div class="g2" style="grid-template-columns:1fr 1.6fr"><div class="card" style="gap:10px"><div class="zc on"><div class="nm">Chicago restaurant tax</div><div class="muted">10.25% · each item</div></div><div class="zc"><div class="nm">Service charge</div><div class="muted">3% · whole order</div></div><button class="btn line sm" style="justify-self:start;align-self:flex-start">+ Add tax</button></div><div class="card">${taxForm}<div class="bub"><b>On a $20.00 order</b>Tax $2.05 · total <b style="display:inline;color:var(--ink);text-transform:none;letter-spacing:0;font-size:inherit">$22.05</b></div><div><button class="btn">Save tax</button></div></div></div>`]]};
+/* ───────── Payments ───────── */
+V.pay={t:'Payments',lead:'Connect Stripe, choose how customers pay, then optional safety rules.',v:[
+['Stripe first, options below','Connection status leads. Choices follow. Advanced stays hidden until needed.',
+ hdr('Payments','How customers pay.')+`<div class="card"><div class="row" style="padding:0;border:0"><div><b style="font-size:16px">Card payments</b><span class="d">Paid straight to your own Stripe account.</span></div><span class="pill p-amb">Not connected</span></div><div style="display:flex;gap:10px"><button class="btn">Connect Stripe</button><button class="btn line">Not now</button></div></div><div class="card">${row('Pickup','How pickup customers pay.',seg(['Card link','At pickup','Both'],2))}${row('Delivery','Paid online by default.',seg(['Online only','Cash under limit'],0))}</div>${acc('Advanced','Cash limit and unpaid orders','<div class="g2">'+inp('Cash up to a total','$100')+inp('Repeat customers after','3','orders')+'</div>')}`],
+['Method matrix','Services as rows, methods as columns. Dense, shows every combination in one place.',
+ hdr('Payments','Choose what each service accepts.')+`<div class="card"><div class="row" style="padding:0;border:0"><div><b>Stripe</b><span class="d">Needed for card links.</span></div><div style="display:flex;gap:10px;align-items:center"><span class="pill p-amb">Not connected</span><button class="btn sm">Connect</button></div></div><table><tr><th></th><th>Card link</th><th>Cash</th></tr><tr><td><b>Pickup</b></td><td>${tog(1)}</td><td>${tog(1)}</td></tr><tr><td><b>Delivery</b></td><td>${tog(1)}</td><td>${tog(0)}</td></tr></table><div class="bub"><b>Result</b>Pickup: card link or cash at pickup. Delivery: card link only.</div></div>`],
+['Checklist','Three steps in order, with progress. Best for first-time setup, slower for edits.',
+ hdr('Payments','Finish these in order.')+`<div class="card steps"><div class="st"><div class="rail"><span class="num">1</span><i></i></div><div class="bd"><b>Connect Stripe</b><span class="muted" style="display:block;margin-bottom:10px">About 10 minutes. Verification takes 1 to 3 days.</span><button class="btn">Continue to Stripe</button></div></div><div class="st"><div class="rail"><span class="num" style="background:var(--ink-15);color:#fff">2</span><i></i></div><div class="bd" style="opacity:.55"><b>Choose how customers pay</b><span class="muted" style="display:block">Card link, cash at pickup, or both.</span></div></div><div class="st"><div class="rail"><span class="num" style="background:var(--ink-15);color:#fff">3</span></div><div class="bd" style="opacity:.55"><b>Safety rules <span class="pill p-gry">Optional</span></b><span class="muted" style="display:block">Cash limits and what happens to unpaid orders.</span></div></div></div>`]]};
+/* ───────── Advanced ───────── */
+const pre=`<div class="sub"><div class="f">Services${'<div class="chips"><span class="chip on">Pickup</span><span class="chip on">Delivery</span></div>'}</div><div class="g3">${inp('How many days ahead','3','days')}${inp('Minimum lead time','60','min')}${inp('Slot size','30','min')}</div><div class="f">Order windows<div class="chips"><span class="chip">11:00 – 15:00</span><span class="chip">17:00 – 22:00</span><span class="chip">+ Add window</span></div></div></div>`;
+V.adv={t:'Advanced settings',lead:'Accepting orders, the ordering cutoff, pre-orders (future day and time) and large orders.',v:[
+['Accordion rows','Everything on one page, each setting collapsed to a one-line summary.',
+ hdr('Advanced settings','Accepting orders, cutoff, pre-orders and large orders.')+`<div class="card">${acc('Accepting orders','Auto-accept is on','<div class="row" style="padding:0;border:0"><div><b>Auto-accept orders</b><span class="d">The kitchen is not asked to confirm each order.</span></div>'+tog(1)+'</div>')}${acc('Ordering cutoff','Orders stop 15 min before closing','<div style="max-width:320px">'+inp('Stop taking orders','15 min before closing','⌄')+'</div><span class="muted">This is not a pre-order.</span>')}${acc('Pre-orders','On · up to 3 days ahead',pre,1)}${acc('Large orders','Over 12 items need a callback','<span class="muted">Click to edit</span>')}</div>`],
+['Tabs','One topic at a time with room to breathe. Best when pre-orders grow more options.',
+ hdr('Advanced settings','Pick a topic.')+`<div class="card">`+tabs([['Orders','<div class="row" style="padding:0;border:0"><div><b>Auto-accept orders</b><span class="d">The kitchen is not asked to confirm each order.</span></div>'+tog(1)+'</div>'],['Cutoff','<div style="max-width:320px">'+inp('Stop taking orders','15 min before closing','⌄')+'</div>'],['Pre-orders <span class="pill p-mint">New</span>',`<div class="row" style="padding:0 0 12px"><div><b>Allow pre-orders</b><span class="d">Customers order now for a future day and time.</span></div>${tog(1)}</div>`+pre],['Large orders','<div style="max-width:320px">'+inp('Needs a callback over','12','items')+'</div>']])+`<div><button class="btn">Save</button></div></div>`],
+['Summary cards','Four cards, each with a plain-English summary and Edit. Quick overview, details in a drawer.',
+ hdr('Advanced settings','A summary of how orders behave.')+`<div class="g2"><div class="card"><div class="lbl">Accepting orders</div><b style="font-size:17px">Auto-accept is on</b><span class="muted">Orders go straight to the kitchen.</span><button class="btn line sm" style="align-self:flex-start">Edit</button></div><div class="card"><div class="lbl">Ordering cutoff</div><b style="font-size:17px">15 min before closing</b><span class="muted">Not a pre-order. Stops late orders.</span><button class="btn line sm" style="align-self:flex-start">Edit</button></div><div class="card" style="grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl">Pre-orders</div>${tog(1)}</div><b style="font-size:17px">Up to 3 days ahead, 60 min notice</b><div class="chips"><span class="chip on">Pickup</span><span class="chip on">Delivery</span><span class="chip">11:00 – 15:00</span><span class="chip">17:00 – 22:00</span></div><button class="btn line sm" style="align-self:flex-start">Edit pre-orders</button></div><div class="card"><div class="lbl">Large orders</div><b style="font-size:17px">Over 12 items: callback</b><button class="btn line sm" style="align-self:flex-start">Edit</button></div></div>`]]};
+
+/* ───────── render ───────── */
+const KEYS=Object.keys(V);let picks={};try{picks=JSON.parse(localStorage.getItem('tvPicks')||'{}')}catch(e){}
+const main=document.getElementById('main'),tb=document.getElementById('tabs');
+main.innerHTML=KEYS.map((k,i)=>`<section class="sec ${i?'':'on'}" id="s-${k}"><h2>${V[k].t}</h2><p class="lead">${V[k].lead}</p>${V[k].v.map((v,j)=>`<div class="var" data-k="${k}" data-j="${j}"><div class="vh"><span class="tag">${'ABC'[j]}</span><b>${v[0]}</b><span class="why">${v[1]}</span><button class="pick" onclick="pickV('${k}',${j})">Pick ${'ABC'[j]}</button></div><div class="frame">${v[2]}</div></div>`).join('')}</section>`).join('');
+tb.innerHTML=KEYS.map((k,i)=>`<a href="#${k}" class="${i?'':'on'}" data-k="${k}" onclick="showSec('${k}');return false">${V[k].t}<i id="b-${k}" hidden></i></a>`).join('');
+function showSec(k){document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));tb.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.k===k));scrollTo(0,0);}
+function segSel(b){[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));}
+function tabSel(b,i){segSel(b);const w=b.closest('[data-tabs]');w.querySelectorAll(':scope>.tp').forEach((p,k)=>p.hidden=k!==i);}
+function pickV(k,j){picks[k]=picks[k]===j?undefined:j;try{localStorage.setItem('tvPicks',JSON.stringify(picks))}catch(e){}paint();}
+function paint(){document.querySelectorAll('.var').forEach(v=>{const on=picks[v.dataset.k]===+v.dataset.j;v.classList.toggle('sel',on);const b=v.querySelector('.pick');b.classList.toggle('on',on);b.textContent=(on?'Picked ':'Pick ')+'ABC'[v.dataset.j];});
+ KEYS.forEach(k=>{const b=document.getElementById('b-'+k);b.hidden=picks[k]==null;b.textContent=picks[k]==null?'':'ABC'[picks[k]];});
+ const s=KEYS.filter(k=>picks[k]!=null).map(k=>V[k].t+': '+'ABC'[picks[k]]);document.getElementById('pk').textContent=s.length?s.join('  ·  '):'None yet';}
+function copyPicks(){const t='Ordering settings picks — '+(KEYS.map(k=>V[k].t+': '+(picks[k]==null?'undecided':'ABC'[picks[k]]+' ('+V[k].v[picks[k]][0]+')')).join('; '));(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{document.getElementById('cpb').textContent='Copied';setTimeout(()=>document.getElementById('cpb').textContent='Copy summary',1500)}).catch(()=>{prompt('Copy this',t)});}
+paint();
+</script></body></html>
