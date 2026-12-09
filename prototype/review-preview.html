@@ -4421,7 +4421,7 @@ function payPage10_old(){const all=S.outlet==='all',multi=OUTLETS.length>1,e=pay
   (DB.payOk?'':'<div class="os-f"><button class="ts-btn" onclick="JR.payOk()">Payments look right</button></div>')+'</div>';}
 /* Advanced settings: each setting opens in place */
 function advOpen(k){S.advOpen=S.advOpen===k?null:k;render();}
-function morePage10(){return window.fxMorePage();}
+function morePage10(){return morePage10_old();}
 function morePage10_old(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?DB.aaDefault:!!DB.autoAccept[S.outlet],pr=DB.pre[o]||{};
  const row=(k,t,d,body)=>'<details class="adv" '+(S.advOpen===k?'open':'')+'><summary onclick="event.preventDefault();JR.advOpen(\''+k+'\')"><div><b>'+t+'</b><span>'+d+'</span></div><i>'+(S.advOpen===k?'Close':'Change')+'</i></summary>'+(S.advOpen===k?'<div class="adv-b">'+body+'</div>':'')+'</details>';
  const preBody=A?'<p class="small muted">Pre-orders are set for each outlet. Pick an outlet to change them.</p>':'<div class="pg-r"><div><b>Allow pre-orders</b><span>Customers can order for later today.</span></div><div class="pg-c"><button class="sw" role="switch" aria-checked="'+!!pr.on+'" onclick="(DB.pre[\''+o+'\']=DB.pre[\''+o+'\']||{on:false,lead:60,days:3,pk:true,dl:true}).on=!DB.pre[\''+o+'\'].on;render()"><i></i><span>'+(pr.on?'On':'Off')+'</span></button></div></div>'+(pr.on?'<div class="pg-r"><div><b>Shortest lead time</b></div><div class="pg-c"><select class="inp sm" onchange="DB.pre[\''+o+'\'].lead=+this.value">'+[30,60,90,120].map(x=>'<option value="'+x+'" '+((pr.lead||60)===x?'selected':'')+'>'+x+' min</option>').join('')+'</select></div></div>':'');
@@ -4691,6 +4691,10 @@ body.h10 .btn-ghost:hover:not(:disabled),body.h10 .ts-btn.ghost:hover:not(:disab
 body.h10 .btn-red{background:var(--glass-clear);border:1px solid rgba(180,60,50,.3);color:#B3372B}
 body.h10 .btn-red:hover:not(:disabled){background:linear-gradient(180deg,#fff,rgba(255,235,232,.8));border-color:rgba(180,60,50,.5)}
 body.h10 .btn-dark:active:not(:disabled),body.h10 .ts-btn:not(.line):not(.ghost):active:not(:disabled),body.h10 .btn-line:active:not(:disabled),body.h10 .btn-soft:active:not(:disabled),body.h10 .ts-btn.line:active:not(:disabled){transform:translateY(0)}
+
+/* Accordion "Change / Edit" pills (taxes, advanced) = secondary glass, same hover as every secondary CTA */
+.h10 .tx-r summary i,.h10 .adv summary i{background:var(--glass-clear);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);border:1px solid rgba(17,17,17,.16);color:#111;font-weight:600;padding:6px 16px;box-shadow:var(--glass-clear-sh);transition:transform .16s cubic-bezier(.2,.7,.2,1),box-shadow .18s,border-color .15s;cursor:pointer}
+.h10 .tx-r summary:hover i,.h10 .adv summary:hover i{background:linear-gradient(180deg,#fff,rgba(255,255,255,.72));border-color:rgba(17,17,17,.3);transform:translateY(-1px);box-shadow:var(--glass-clear-sh),0 10px 18px -10px rgba(17,17,17,.3)}
 </style><script id="fb-js">/* ═══════════ Feedback round, Dec 2026: menu review, publish blockers, list view, stock vs availability ═══════════ */
 (function(){
 const has=v=>v!=null&&v!=='';
