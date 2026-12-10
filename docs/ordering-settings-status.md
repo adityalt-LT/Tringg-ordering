@@ -134,3 +134,7 @@ The bar has a **Look** group (Original / Liquid glass) that switches onboarding 
 - **Liquid glass**: glass only on things you press (buttons, chips, tabs, switches, nav selection, progress, step badge), in onboarding and the dashboard. Cards, inputs and page backgrounds stay flat, same as Original. A more expressive "Glass 2" variant (frosted cards, tinted backdrop) was tried and dropped.
 
 Files: `glass.css` (dashboard), `ob-glass.css` (onboarding), `look.js` (switch). Original = sheet disabled. Run `python3 prototype/setup/build.py` after editing.
+
+## Pricing options: A Tiers, B Metered, C Per outcome
+
+Internal switcher in the prototype bar ("Internal: pricing option", or `?pricing=A|B|C`). It changes the go-live plan picker, checkout, Settings › Billing, the Subscribe modal and plan gating (locked Reservations, Ordering and Private events with an upgrade action). All prices and rules live in `prototype/setup/pricing.js` (`PRICING_CONFIG`, `PLAN_RULES`); styles in `pricing.css`. `build.py` also writes `prototype-pricing-A-tiers.html`, `-B-metered.html`, `-C-per-outcome.html` (same file, different default option). Values marked [PROPOSED] in `pricing.js` need sign-off.

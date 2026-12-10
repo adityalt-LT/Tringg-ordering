@@ -12,6 +12,12 @@ LOOK_JS = rd('look.js')
 def looks(g1):
     return '<style id="look-g1">%s</style><script id="look-js">%s</script>' % (rd(g1), LOOK_JS)
 
+PR_BLOCK = '<!--PR-BEGIN--><style id="pr-css">%s</style><script id="pr-js">%s</script><!--PR-END-->' % (rd('pricing.css'), rd('pricing.js'))
+def inject_pr(h):
+    if '<!--PR-BEGIN-->' in h:
+        return re.sub(r'<!--PR-BEGIN-->.*<!--PR-END-->', lambda m: PR_BLOCK, h, flags=re.S)
+    i = h.find('</head>'); i = i if i >= 0 else h.index('</title>') + 8; return h[:i] + PR_BLOCK + h[i:]
+
 # dashboard
 db = rd('db.html')
 block = '<!--FB-BEGIN--><style id="fb-css">%s</style>%s<script id="fb-js">%s</script><!--FB-END-->' % (
@@ -22,6 +28,7 @@ else:
     anchor = '<script>/* Tells the wrapper which screen'
     assert anchor in db
     db = db.replace(anchor, block + anchor, 1)
+db = inject_pr(db)
 (d / 'db.html').write_text(db, encoding='utf-8')
 
 # onboarding
@@ -32,10 +39,14 @@ if '<!--LK-BEGIN-->' in ob:
 else:
     i = ob.rfind('</body>'); assert i > 0
     ob = ob[:i] + oblock + ob[i:]
+ob = inject_pr(ob)
 (d / 'ob.html').write_text(ob, encoding='utf-8')
 
 enc = lambda f: base64.b64encode((d / f).read_bytes()).decode()
 w = rd('wrapper.html')
 out = w.replace('/*__SRC__*/', 'const SRC={ob:"%s",db:"%s"};' % (enc('ob.html'), enc('db.html')))
-(d.parent / 'ordering-setup.html').write_text(out, encoding='utf-8')
+# the combined file (switcher; default option A) and three files that open on one option
+(d.parent / 'ordering-setup.html').write_text(out.replace('/*__PRDEF__*/', 'A'), encoding='utf-8')
+for k, n in (('A', 'A-tiers'), ('B', 'B-metered'), ('C', 'C-per-outcome')):
+    (d.parent / ('prototype-pricing-%s.html' % n)).write_text(out.replace('/*__PRDEF__*/', k), encoding='utf-8')
 print('built', d.parent / 'ordering-setup.html', len(out))

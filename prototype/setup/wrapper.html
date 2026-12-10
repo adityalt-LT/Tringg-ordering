@@ -15,7 +15,7 @@ iframe[hidden]{display:none}
 </style></head><body>
 <iframe id="ob" title="Onboarding"></iframe>
 <iframe id="db" title="Dashboard" hidden></iframe>
-<div class="sw c" id="sw" role="group" aria-label="Prototype screens"><button class="tgl" id="b-tg" aria-label="Hide or show the prototype bar" title="Show the bar">‹</button><span>H10 · All outlets added locked, outlet-level delivery, import checks</span><button id="b-ob" class="on">Onboarding</button><button id="b-db">Dashboard</button><button id="b-rd" title="Everything set up, with reservations and orders">Sample data</button><button id="b-rs" title="Clear everything and start again">Start over</button><span class="lk">Look</span><button data-look="orig" title="The design before the liquid glass pass">Original</button><button data-look="g1" title="Restrained glass: buttons, tabs, switches, nav">Liquid glass</button></div>
+<div class="sw c" id="sw" role="group" aria-label="Prototype screens"><button class="tgl" id="b-tg" aria-label="Hide or show the prototype bar" title="Show the bar">‹</button><span>H10 · All outlets added locked, outlet-level delivery, import checks</span><button id="b-ob" class="on">Onboarding</button><button id="b-db">Dashboard</button><button id="b-rd" title="Everything set up, with reservations and orders">Sample data</button><button id="b-rs" title="Clear everything and start again">Start over</button><span class="lk">Look</span><button data-look="orig" title="The design before the liquid glass pass">Original</button><button data-look="g1" title="Restrained glass: buttons, tabs, switches, nav">Liquid glass</button><span class="lk">Internal: pricing option</span><button data-pr="A" title="Three tiers, unlimited minutes">A Tiers</button><button data-pr="B" title="Platform fee with 100 minutes, then per minute">B Metered</button><button data-pr="C" title="Platform fee, then per reservation or order">C Per outcome</button></div>
 <script>
 /*__SRC__*/
 const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)));
@@ -23,6 +23,15 @@ const ob=document.getElementById('ob'),db=document.getElementById('db');
 let STATE=null;
 window.__LOOK=(function(){try{return localStorage.getItem('tringg-look')||'g1';}catch(e){return 'g1';}})();
 if(window.__LOOK!=='orig')window.__LOOK='g1';
+/* pricing option: ?pricing=A|B|C wins, then the last choice, then this file's default */
+window.__PR=(function(){var q=(new URLSearchParams(location.search).get('pricing')||'').toUpperCase(),o=/^[ABC]$/.test(q)?q:null;
+ if(!o){try{o=localStorage.getItem('tringg-pricing');}catch(e){}}
+ if(!/^[ABC]$/.test(o||''))o='/*__PRDEF__*/';
+ return{opt:o,plan:'plus',yearly:false,events:false,cap:null};})();
+function setPricing(o){window.__PR.opt=o;window.__PR.more=false;try{localStorage.setItem('tringg-pricing',o);}catch(e){}
+ document.querySelectorAll('button[data-pr]').forEach(b=>b.classList.toggle('on',b.dataset.pr===o));
+ [ob,db].forEach(f=>{try{f.contentWindow.postMessage({tringg:'pricing'},'*');}catch(e){}});}
+document.querySelectorAll('button[data-pr]').forEach(b=>{b.classList.toggle('on',b.dataset.pr===window.__PR.opt);b.addEventListener('click',()=>setPricing(b.dataset.pr));});
 function setLook(v){window.__LOOK=v;try{localStorage.setItem('tringg-look',v);}catch(e){}
  document.documentElement.setAttribute('data-look',v);
  [ob,db].forEach(f=>{try{f.contentWindow.postMessage({tringg:'look',v:v},'*');}catch(e){}});
@@ -36,6 +45,7 @@ const other=src=>src===ob.contentWindow?db.contentWindow:ob.contentWindow;
 window.addEventListener('message',e=>{const m=e.data;if(!m||!m.tringg)return;
  if(m.tringg==='state'){STATE=m.s;const o=other(e.source);if(o)o.postMessage({tringg:'state',s:STATE},'*');}
  if(m.tringg==='hello'&&STATE)e.source.postMessage({tringg:'state',s:STATE},'*');
+ if(m.tringg==='pricing-sync'){const o=other(e.source);if(o)o.postMessage({tringg:'pricing'},'*');}
  if(m.tringg==='handoff'){show('db');db.contentWindow.postMessage({tringg:'enter',newOutlet:m.newOutlet||null},'*');}
  if(m.tringg==='addoutlet'){show('ob');ob.contentWindow.postMessage({tringg:'newoutlet'},'*');}});
 document.getElementById('b-tg').onclick=()=>{const s=document.getElementById('sw'),c=s.classList.toggle('c');document.getElementById('b-tg').textContent=c?'\u2039':'\u203a';document.getElementById('b-tg').title=c?'Show the bar':'Hide the bar';};
