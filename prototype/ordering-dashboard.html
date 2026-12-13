@@ -3362,8 +3362,8 @@ function agentModal(){const g=S.ag,d=g.d,T=[['id','Identity'],['voice','Voice'],
 /* ════════ SETTINGS ════════
    All-outlets view holds the ordering settings (with per-outlet rows) so owners don't hop between outlets.
    Single-outlet view keeps what is truly per location: phone, basic info, hours, FAQ. */
-const SETNAV_ALL=[['PHONE',[['phone-all','Phone numbers']]],['RESERVATIONS',[['res-set','Booking rules']]],['ORDERING',[['ord-cmp','Compare outlets'],['ord-svc','Pickup & delivery'],['ord-tax','Taxes'],['ord-pay','Payments'],['ord-pos','POS connection']]],['ACCOUNT',[['msg','Messaging agent'],['team','Users & roles'],['billing','Billing']]]];
-const SETNAV_ONE=[['PHONE',[['phone','Phone number']]],['OUTLET',[['info','Basic info'],['hours','Outlet hours'],['faq','FAQ / Knowledge']]],['RESERVATIONS',[['res-set','Booking rules']]],['ORDERING',[['ord-svc','Pickup & delivery'],['ord-area','Delivery area'],['ord-tax','Taxes'],['ord-pay','Payments'],['ord-pos','POS connection']]],['ACCOUNT',[['msg','Messaging agent'],['team','Users & roles'],['billing','Billing']]]];
+const SETNAV_ALL=[['PHONE',[['phone-all','Phone numbers']]],['RESERVATIONS',[['res-set','Booking rules']]],['ORDERING',[['ord-cmp','Compare outlets'],['ord-svc','Pickup & delivery'],['ord-tax','Taxes'],['ord-pay','Payments'],['ord','Advanced settings'],['ord-pos','POS connection']]],['ACCOUNT',[['mods','Services'],['msg','Messaging agent'],['team','Users & roles'],['billing','Billing']]]];
+const SETNAV_ONE=[['PHONE',[['phone','Phone number']]],['OUTLET',[['info','Basic info'],['hours','Outlet hours'],['faq','FAQ / Knowledge']]],['RESERVATIONS',[['res-set','Booking rules']]],['ORDERING',[['ord-svc','Pickup & delivery'],['ord-area','Delivery area'],['ord-tax','Taxes'],['ord-pay','Payments'],['ord','Advanced settings'],['ord-pos','POS connection']]],['ACCOUNT',[['mods','Services'],['msg','Messaging agent'],['team','Users & roles'],['billing','Billing']]]];
 const SETIC={'ord-cmp':'menu','ord-area':'store','ord-svc':'bag','ord-tax':'doc','ord-pay':'card','phone-all':'phone',phone:'phone',info:'doc',hours:'clock',faq:'menu',ord:'bag','ord-pos':'pos','ord-outlet':'bag',msg:'phone',mods:'agent',team:'agent',billing:'card'};
 function lgOf(id){DB.lg=DB.lg||{};if(!DB.lg[id])DB.lg[id]={on:false,amt:250};return DB.lg[id];}
 function lgSet(id,k,v){lgOf(id)[k]=v;render();}
@@ -3375,7 +3375,7 @@ function vSettings(){
   if(!nav.flatMap(g=>g[1]).some(i=>i[0]===S.set))S.set=nav[0][1][0][0];
   const badge=k=>k==='ord'&&((!DB.payOk&&DB.stripe!=='active')||(S.outlet==='all'?OUTLETS.some(o=>DB.svc[o.id].set!==true):DB.svc[S.outlet].set!==true))?'<span class="b">Set up</span>':'';
   const ic=k=>(I[SETIC[k]]||'').replace(/width="\d+" height="\d+"/,'width="18" height="18"');
-  return `<div class="sset"><nav class="snav" aria-label="Settings">${nav.map(g=>(g[0]==='ORDERING'&&window.fxMasterNav?fxMasterNav():'')+`<div class="sn-sec">${g[0]}</div>`+g[1].map(i=>`<button class="sn ${S.set===i[0]?'on':''} ${window.fxNavOff?fxNavOff(i[0]):''}" onclick="S.set='${i[0]}';render()">${ic(i[0])}${i[1]}${(window.JR&&JR.navBadge&&JR.navBadge(i[0]))||badge(i[0])||(window.fxNavBadge?fxNavBadge(i[0]):'')}</button>`).join('')).join('')}
+  return `<div class="sset"><nav class="snav" aria-label="Settings">${nav.map(g=>`<div class="sn-sec">${g[0]}</div>`+g[1].map(i=>`<button class="sn ${S.set===i[0]?'on':''} ${window.fxNavOff?fxNavOff(i[0]):''}" onclick="S.set='${i[0]}';render()">${ic(i[0])}${i[1]}${(window.JR&&JR.navBadge&&JR.navBadge(i[0]))||badge(i[0])||(window.fxNavBadge?fxNavBadge(i[0]):'')}</button>`).join('')).join('')}
    <div class="scope-note" ${OUTLETS.length>1?'':'hidden'}>${S.outlet==='all'?'<b>All outlets.</b> These are the brand settings. Pick an outlet in the left menu to override them there.':'<b>'+esc(ON(S.outlet).short)+'.</b> Each setting uses the brand settings until you override it for this outlet.'}</div></nav>
    <div class="scroll"><div class="spage">${R()==='staff'?`<div class="banner b-dust" style="pointer-events:auto;opacity:1">${I.lock}<div><b>View only.</b> Staff can see how the outlet is set up. A Manager or Owner changes settings.</div></div>`:''}${(()=>{const c=(SET[S.set]||SET['ord-controls'])();return window.fxWrap?fxWrap(S.set,c):c;})()}</div></div></div>`;
 }
@@ -3420,17 +3420,18 @@ const SET={
    <div class="segp sm"><button class="${DB.posPush==='arrive'?'on':''}" onclick="DB.posPush='arrive';render();toast('Orders go to the POS as soon as they arrive')">As soon as it arrives</button><button class="${DB.posPush==='accept'?'on':''}" onclick="DB.posPush='accept';render();toast('Orders go to the POS after staff accept them here')">After staff accept it here</button></div>
    <div class="small muted">${DB.posPush==='accept'?'Staff review each order in Orders › Needs approval, accept it, and it is pushed to the POS.':'Orders reach the POS the moment they arrive, and the kitchen accepts them there.'}</div></div>
   <div class="scard"><div class="scard-h"><div><div class="h3">Connect another POS</div><div class="fh">Toast, Square, Clover, SpotOn, SkyTab, Lightspeed, NCR Aloha and more. You sign in to your POS to approve it.</div></div><div class="r"><button class="btn btn-line" onclick="openPos()">Connect POS</button></div></div></div>`,
+ /* TODO(product): Services is the master switch for ordering. Decide whether it stays per outlet (today) or becomes brand-wide. Kept at its current outlet / brand level for now. */
  mods:()=>{const all=S.outlet==='all',N=OUTLETS.length,A=[['res','Reservations','The agent takes table requests and bookings.'],['ord','Ordering','The agent takes pickup and delivery orders by phone.']];
   const sum=`<div class="small muted">Reservations at ${svcN('res')} of ${N} outlets · Ordering at ${svcN('ord')} of ${N}. The agent takes bookings or orders only at outlets where they are on, and answers enquiries everywhere. Its capabilities in Agents follow this page.</div>`;
-  if(!all){const o=S.outlet;return sH('Services','Choose what the agent handles at this outlet. Switching one off keeps its settings, and the screens stay visible but greyed out for this outlet.')+`<div class="svc-grid">${A.map(x=>`<button class="svc-card ${svcOf(o,x[0])?'on':''}" onclick="setOm('${o}','${x[0]}')" aria-pressed="${svcOf(o,x[0])}"><span class="ck">${svcOf(o,x[0])?I.check:''}</span><div class="h2">${x[1]}</div><div class="fh">${x[2]}</div><div class="small ${svcOf(o,x[0])?'':'muted'}">${svcOf(o,x[0])?'On':'Off at this outlet'}</div></button>`).join('')}</div>${!svcOf(o,'res')&&!svcOf(o,'ord')?`<div class="banner b-grey">${I.phoneL}<div><b>Enquiries only.</b> At this outlet ${BRAND.agent} answers questions about hours, location and FAQs, and passes other calls to your team.</div></div>`:''}${sum}`;}
+  if(!all){const o=S.outlet;return sH('Services','Choose what the agent handles at this outlet. Switching one off keeps its settings, and the screens stay visible but greyed out for this outlet. Turning Ordering off stops the agent taking orders and disables every Ordering setting for this outlet.')+`<div class="svc-grid">${A.map(x=>`<button class="svc-card ${svcOf(o,x[0])?'on':''}" onclick="setOm('${o}','${x[0]}')" aria-pressed="${svcOf(o,x[0])}"><span class="ck">${svcOf(o,x[0])?I.check:''}</span><div class="h2">${x[1]}</div><div class="fh">${x[2]}</div><div class="small ${svcOf(o,x[0])?'':'muted'}">${svcOf(o,x[0])?'On':'Off at this outlet'}</div></button>`).join('')}</div>${!svcOf(o,'res')&&!svcOf(o,'ord')?`<div class="banner b-grey">${I.phoneL}<div><b>Enquiries only.</b> At this outlet ${BRAND.agent} answers questions about hours, location and FAQs, and passes other calls to your team.</div></div>`:''}${sum}`;}
   const allSeg=k=>{const n=svcN(k);return `<div class="segp sm"><button class="${n===N?'on':''}" onclick="setAllK('${k}',true)">On for all</button><button class="${n===0?'on':''}" onclick="setAllK('${k}',false)">Off for all</button></div>`;};
-  return sH('Services','Choose what the agent handles, outlet by outlet. Switching one off keeps its settings, and its screens stay visible but greyed out for that outlet.','all')+`<div class="scard"><div class="svc-bulk"><div><div class="fl">Reservations</div>${allSeg('res')}</div><div><div class="fl">Ordering</div>${allSeg('ord')}</div></div>${sum}</div>
+  return sH('Services','Choose what the agent handles, outlet by outlet. Switching one off keeps its settings, and its screens stay visible but greyed out for that outlet. Turning Ordering off at an outlet stops the agent taking orders there and disables every Ordering setting for it.','all')+`<div class="scard"><div class="svc-bulk"><div><div class="fl">Reservations</div>${allSeg('res')}</div><div><div class="fl">Ordering</div>${allSeg('ord')}</div></div>${sum}</div>
   <div class="scard"><div class="tblw"><table class="tbl"><thead><tr><th>Outlet</th><th>Agent</th><th>Reservations</th><th>Ordering</th><th>The agent handles</th></tr></thead><tbody>${OUTLETS.map(o=>{const r=svcOf(o.id,'res'),d=svcOf(o.id,'ord');return `<tr><td style="font-weight:600">${esc(o.name)}</td><td class="small">${esc(agentOf(o.id).n)}</td><td>${otog(r,'Reservations at '+o.short,`setOm('${o.id}','res')`)}</td><td>${otog(d,'Ordering at '+o.short,`setOm('${o.id}','ord')`)}</td><td class="small">${r||d?['Enquiries',r?'Reservations':null,d?'Ordering':null].filter(Boolean).join(' · '):'<b>Enquiries only</b>'}</td></tr>`;}).join('')}</tbody></table></div></div>`;},
  msg:()=>sH('Messaging agent','Your existing messaging agent settings. Unchanged by ordering.','all')+`<div class="scard"><div class="soft-empty">Existing page · not part of this prototype</div></div>`,
  team:()=>sH('Users & roles','Who can see and act on orders.','all')+`<div class="scard"><div class="tblw"><table class="tbl"><thead><tr><th>Permission</th><th>Owner</th><th>Manager</th><th>Staff</th></tr></thead><tbody>${[['View orders, reservations and calls',1,1,1],['Accept, decline and advance orders',1,1,1],['Turn menu items on or off',1,1,1],['Delivery zones, prep times and ordering hours',1,1,0],['Auto-accept, pause ordering and go live',1,1,0],['Payments, payouts and cash-on-delivery rules',1,0,0],['Billing and team',1,0,0]].map(r=>`<tr><td>${r[0]}</td>${[1,2,3].map(i=>`<td>${r[i]?'<span style="color:var(--sage-700)">'+I.check+'</span>':'<span class="muted">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`,
  billing:()=>sH('Billing','One subscription covers everything.','all')+`<div class="scard"><div class="scard-h"><div><div class="eyebrow">Tringg subscription</div><div class="h1" style="margin-top:4px">$350 <span class="small muted" style="font-weight:400">${OUTLETS.length>1?'/ outlet / month':'/ month'}</span></div></div><div class="r">${pill('p-green','Active')}</div></div>
    <div class="dchips">${[['Enquiries',true],['Reservations',MODS.res],['Ordering',MODS.ord]].map(x=>`<span class="tag" style="${x[1]?'background:var(--mint-50);color:var(--mint-700)':'opacity:.5'};border-color:transparent">${x[1]?'✓ ':'○ '}${x[0]}</span>`).join('')}</div>
-   <div class="small muted">Nothing is sold per module. Turn Ordering and Reservations on or off in Settings.</div></div>`
+   <div class="small muted">Nothing is sold per module. Choose what the agent handles in <button class="u-link" onclick="goSet('mods')">Settings › Services</button>.</div></div>`
 };
 const OPEN=['11:00 AM','10:00 PM'];
 S.notif=S.notif||{ord:{e:true,s:true},res:{e:true,s:false},call:{e:true,s:false},sum:{e:true,s:false}};
@@ -4409,12 +4410,7 @@ function payPage10_old(){const all=S.outlet==='all',multi=OUTLETS.length>1,e=pay
   (DB.payOk?'':'<div class="os-f"><button class="ts-btn" onclick="JR.payOk()">Payments look right</button></div>')+'</div>';}
 /* Advanced settings: each setting opens in place */
 function advOpen(k){S.advOpen=S.advOpen===k?null:k;render();}
-function morePage10(){return morePage10_old();}
-function morePage10_old(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?DB.aaDefault:!!DB.autoAccept[S.outlet],pr=DB.pre[o]||{};
- const row=(k,t,d,body)=>'<details class="adv" '+(S.advOpen===k?'open':'')+'><summary onclick="event.preventDefault();JR.advOpen(\''+k+'\')"><div><b>'+t+'</b><span>'+d+'</span></div><i>'+(S.advOpen===k?'Close':'Change')+'</i></summary>'+(S.advOpen===k?'<div class="adv-b">'+body+'</div>':'')+'</details>';
- const preBody=A?'<p class="small muted">Pre-orders are set for each outlet. Pick an outlet to change them.</p>':'<div class="pg-r"><div><b>Allow pre-orders</b><span>Customers can order for later today.</span></div><div class="pg-c"><button class="sw" role="switch" aria-checked="'+!!pr.on+'" onclick="(DB.pre[\''+o+'\']=DB.pre[\''+o+'\']||{on:false,lead:60,days:3,pk:true,dl:true}).on=!DB.pre[\''+o+'\'].on;render()"><i></i><span>'+(pr.on?'On':'Off')+'</span></button></div></div>'+(pr.on?'<div class="pg-r"><div><b>Shortest lead time</b></div><div class="pg-c"><select class="inp sm" onchange="DB.pre[\''+o+'\'].lead=+this.value">'+[30,60,90,120].map(x=>'<option value="'+x+'" '+((pr.lead||60)===x?'selected':'')+'>'+x+' min</option>').join('')+'</select></div></div>':'');
- const sec=k=>{try{return CHP.secHtml(k);}catch(e){return "";}};
- return sH('Advanced settings','Accepting orders, pre-orders and large orders.',A?'all':'')+'<div class="scard adv-c">'+row('acc','Accepting orders',A?'Choose if orders are accepted automatically.':(aaOn?'Orders are accepted automatically.':'You accept each order yourself.'),sec('accx'))+row('pre','Pre-orders',A?'Set for each outlet.':(pr.on?'Customers can order for later.':'Pre-orders are off.'),preBody)+(!A&&svcSet(S.outlet)?row('lg','Large orders and menu link','Hand big orders to your team, and share a link to your menu.',sec('lgx')):'')+'</div>';}
+function morePage10(){return window.fvAdvPage();}
 function menuChips(pool,F,fl,draft){const c=k=>pool.filter(fl[k]).length,items=[['all','All items',pool.length],['info','Missing info',c('info')],['oos','Out of stock',c('oos')],['pop','Popular',c('pop')],['sug','Suggested',pool.filter(i=>i.sug).length]];if(draft||c('check'))items.splice(1,0,['check','Needs a check',c('check')]);
  const HELP={info:'These items are missing a description, a price or a veg / non-veg tag. The agent needs all three to sell and describe them.',check:'Imported items that need a quick look before they go live.',oos:'Items marked out of stock at one or more outlets. The agent will not offer them there.',pop:'Items marked popular. The agent suggests these first.',sug:'Items the agent offers as an add-on, for example a side with a pizza.',notype:'Items without a veg / non-veg tag.'};
  const can=!draft&&(F==='pop'||F==='oos'||F==='sug');
@@ -5134,14 +5130,11 @@ window.fxZones=function(id,P){
 .fv-ch{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .fv-cmp td button{font:inherit;text-align:left;border:0;background:none;padding:0;cursor:pointer;color:var(--ink);font-size:13px;line-height:1.4}.fv-cmp td button em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--cream-700)}
 .fv-cmp td.fv-d{background:var(--cream-50)}.fv-cmp tr.fv-br td{background:#EAF6F3!important;font-size:13px}.fv-cmp td,.fv-cmp th{min-width:150px;vertical-align:top}.fv-cmp td:first-child,.fv-cmp th:first-child{min-width:130px;position:sticky;left:0;background:var(--panel);z-index:1}.fv-cmp td.fv-d{background:var(--cream-50)!important}
-.fv-master{margin:0 12px 14px;padding:12px 14px;border-radius:16px;background:#fff;border:1.5px solid var(--ink);display:flex;flex-direction:column;gap:6px}
-.fv-master.off{border-color:var(--cream-500);background:#FFFBF3}.fv-mh{display:flex;justify-content:space-between;align-items:center;gap:8px}.fv-mh b{font-size:15px}
-.fv-ms{font-size:13px;font-weight:600}.fv-mx{font-size:12px;color:var(--ink-50);line-height:1.45}
-.res-master{margin:0 0 14px}
 .fv-offb{display:flex;gap:12px;align-items:flex-start;background:var(--cream-50);border:1px solid var(--cream-500);color:var(--cream-700);border-radius:14px;padding:12px 16px;margin:0 0 14px;font-size:13.5px}.fv-offb svg{flex:none;margin-top:2px}
 .fv-dis{opacity:.5;filter:grayscale(.4);pointer-events:none;user-select:none}
 .snav .sn.off{opacity:.5}
 .fv-sb .inp.sm{min-width:235px}.pg-s .fv-adv{box-shadow:none;padding:4px 0 0;margin-top:0;border-top:1px solid #f2f2f2;border-radius:0}
+.fv-grp{margin-top:20px}.fv-gh{padding:0 4px 10px}.fv-gh b{display:block;font-size:16px}.fv-gh span{font-size:13px;color:var(--ink-50)}.fv-offb .btn{margin-left:auto;flex:none}
 </style><script>
 /* ═══════════ Settings v2 ═══════════
    One inheritance model for every Ordering setting:
@@ -5158,7 +5151,7 @@ const cl=x=>JSON.parse(JSON.stringify(x));
 const mny=v=>'$'+(+v).toFixed(2).replace(/\.00$/,'');
 const multi=()=>OUTLETS.length>1;
 const inAll=()=>S.outlet==='all';
-const ORD_SETS=['ord-svc','ord-tax','ord-pay','ord-area','ord-pos'];
+const ORD_SETS=['ord-svc','ord-tax','ord-pay','ord','ord-area','ord-pos'];
 const PAGE={svc:'ord-svc',tax:'ord-tax',pay:'ord-pay',aa:'ord-svc',cut:'ord-svc',pre:'ord-svc',lg:'ord-svc'};
 const LEAD=[[30,'30 minutes'],[60,'1 hour'],[120,'2 hours'],[240,'4 hours'],[1440,'1 day']];
 const preDef=()=>({on:false,pk:true,dl:true,days:3,lead:60,slot:30,wins:[{a:'11:00',b:'15:00'},{a:'17:00',b:'22:00'}]});
@@ -5188,7 +5181,7 @@ function syncAdv(){
 }
 function sync(){store();syncTax();syncAdv();}
 const _r0=window.render;
-window.render=function(){try{sync();}catch(e){console.error(e);}if(S.set==='ord'||S.set==='mods')S.set='ord-svc';return _r0.apply(this,arguments);};
+window.render=function(){try{sync();}catch(e){console.error(e);}return _r0.apply(this,arguments);};
 
 const own=(sec,o)=>sec==='svc'?!!(DB.svc[o]&&DB.svc[o].own):sec==='tax'?!!DB.taxOvr[o]:sec==='pay'?!!DB.payOv[o]:sec==='aa'?(o in DB.aaExc):(o in DB.advO[sec]);
 /* brand = all outlets view, or the only outlet. follow = linked to brand. own = outlet-specific */
@@ -5230,7 +5223,6 @@ window.fvReset=function(sec,oo){const o=oo||S.outlet;
 window.fvGoAll=function(){S.outlet='all';render();};
 window.fvOpenOutlet=function(sec,o){S.outlet=o;S.set=PAGE[sec];render();};
 window.fvDiff=function(sec){S.fvDiff=S.fvDiff||{};S.fvDiff[sec]=!S.fvDiff[sec];render();};
-window.fvAdv=function(k){S.fvAdv=S.fvAdv||{};S.fvAdv[k]=!S.fvAdv[k];render();};
 window.fvCopyPick=function(sec,v){S.fvCp=S.fvCp||{};S.fvCp[sec]=v;render();};
 window.fvCopy=function(sec){const o=S.outlet,from=(S.fvCp||{})[sec];if(!from)return;
  if(sec==='svc'){const f=DB.svc[from],s=DB.svc[o];s.pick=f.pick;s.prep=f.prep;s.del=f.del;s.set=true;s.own=true;
@@ -5262,8 +5254,6 @@ function copyRow(sec){
 function setCard(sec,title,desc,body,note){const c=ctx(sec),o=S.outlet;
  const act=!multi()?'':inAll()?diffChip(sec):c==='follow'?`<span class="fvt brand">Using brand settings</span><button class="btn btn-line btn-sm" onclick="fvOverride('${sec}')">Override for this outlet</button>`:`<span class="fvt own">Outlet-specific</span><button class="btn btn-line btn-sm" onclick="fvReset('${sec}')">Reset to brand settings</button>`;
  return `<div class="fv-set"><div class="fv-sh"><div><b>${title}</b><span>${desc}</span></div><div class="fv-sa">${act}</div></div>${diffList(sec)}<div class="fv-sb">${ro(sec,body)}</div>${note?`<p class="fv-note">${note}</p>`:''}</div>`;}
-function advBlock(key,sum,inner){const open=(S.fvAdv||{})[key];
- return `<section class="fv-adv"><button class="fv-advh" aria-expanded="${!!open}" onclick="fvAdv('${key}')"><div><b>Advanced settings</b><span>${sum}</span></div><i>${open?'Hide':'Show'}</i></button>${open?`<div class="fv-advb">${inner}</div>`:''}</section>`;}
 const row=(l,h,c)=>`<div class="pg-r"><div><b>${l}</b>${h?`<span>${h}</span>`:''}</div><div class="pg-c">${c}</div></div>`;
 const swb=(on,fn,l,dis)=>`<button class="sw" role="switch" aria-checked="${!!on}" aria-label="${l}" ${dis?'disabled':''} onclick="${fn}"><i></i><span>${on?'On':'Off'}</span></button>`;
 const seg=(items,cur,fn)=>`<div class="os-seg">${items.map(x=>`<button class="${cur===x[0]?'on':''}" onclick="${fn}('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
@@ -5284,14 +5274,19 @@ window.fvSvcPage=function(P){
  h+=ro('svc','<div class="fx-svcg">'+pk+dl+'</div>');
  if(c!=='follow')h+='<div class="os-f"><button class="ts-btn" onclick="JR.osSaveSvc()">'+(nx?'Save and continue':'Save')+'</button></div>';
  if(!all&&DB.svc[o]&&DB.svc[o].del&&DB.svc[o].set)h+=areaCard(o);
- h+=advOrder();
  return h;};
 function areaCard(o){const drawn=!!FK().O(o).area;
  return `<div class="scard fv-areac"><div class="fv-ar"><div><b>Delivery area</b><span>${drawn?'Drawn. Callers outside it are offered pickup.':'Not drawn yet. Callers can’t order delivery until it is.'}</span></div><div class="fv-ac"><span class="stk ${drawn?'ok':'na'}">${drawn?'Drawn':'To do'}</span><button class="${drawn?'btn btn-line':'ts-btn'}" onclick="fvGoArea()">${drawn?'View delivery area':'Draw delivery area'}</button></div></div></div>`;}
 window.fvGoArea=function(){S.set='ord-area';render();};
 
-/* ── Advanced settings of Pickup & delivery (order handling) ── */
-function advOrder(){
+/* ── Advanced settings: one page, every setting with the same inherit / override behaviour ── */
+function payAdvRows(){const e=pay(),c=e.cod,cash=c.capOn||c.repeatOn,rs=!cash?'Delivery is paid online only.':c.capOn&&c.repeatOn?'Cash on delivery for repeat customers, or for orders up to '+mny(c.cap)+'. Everyone else pays online.':c.capOn?'Cash on delivery for orders up to '+mny(c.cap)+'. Others pay online.':'Cash on delivery for repeat customers only. New customers pay online.';
+return row('Cash on delivery limit','Customers can pay cash on delivery when the order total is at or under this amount.','<span class="os-num"><em>$</em><input type="number" min="1" value="'+c.cap+'" '+(c.capOn?'':'disabled')+' aria-label="Cash on delivery limit" onchange="JR.paySet(\'cap\',+this.value||0)"></span>'+swb(c.capOn,"JR.paySet('capOn',"+!c.capOn+")",'Cash on delivery limit'))+
+  row('Cash for repeat customers','Customers who have completed this many orders here can pay cash on delivery, whatever the total.','<span class="os-num"><input type="number" min="1" value="'+c.repeatN+'" '+(c.repeatOn?'':'disabled')+' aria-label="Orders needed" onchange="JR.paySet(\'repeatN\',Math.max(1,+this.value||1))"><em>orders</em></span>'+swb(c.repeatOn,"JR.paySet('repeatOn',"+!c.repeatOn+")",'Cash for repeat customers'))+
+  `<p class="pg-n"><b>Result:</b> ${rs}</p>`+
+  row('If a delivery is not paid online','When the card link expires: switch to cash if the order meets the cash rules above. Otherwise cancel it.',swb(DB.payFall.dl&&cash,"JR.paySet('dl',"+!DB.payFall.dl+")",'If a delivery is not paid online',!cash))+
+  row('If a pickup is not paid online','Keep the order and let the customer pay at pickup. <b>Not built in the agent yet.</b>','<span class="stk na">Planned</span>');}
+window.fvAdvPage=function(){
  const A=inAll();
  const aaV=A||!multi()?DB.aaDefault:effAdv('aa',S.outlet);
  const aa=setCard('aa','Accepting orders','Whether staff approve each order first.',
@@ -5302,7 +5297,10 @@ function advOrder(){
  const lg=curAdv('lg');
  const lgc=setCard('lg','Large orders','For catering and big lunches.',
   row('Hand off orders over','Above this total the agent connects the caller to your team instead of building the cart. The outlet needs a fallback phone number. If nobody answers, the agent takes a callback request.',`<span class="os-num"><em>$</em><input type="number" min="50" step="10" value="${lg.amt}" ${lg.on?'':'disabled'} aria-label="Large order limit" onchange="fvLg('amt',+this.value||0)"></span>${swb(lg.on,"fvLg('on')",'Hand off large orders')}`));
- return advBlock('svc','Accepting orders, ordering cutoff, pre-orders, large orders'+(A?'':' and the menu link'),aa+cut+preCard()+lgc+(A?menuLinkAll():menuLinkCard()));}
+ const m=multi(),grp=(t,d,b)=>`<div class="fv-grp"><div class="fv-gh"><b>${t}</b><span>${d}</span></div><div class="scard">${b}</div></div>`;
+ const intro=!m?`<div class="fvi"><span class="fvt brand">Brand settings</span><span>Outlets you add later use these until they override them.</span></div>`:A?`<div class="fvi"><span class="fvt brand">Brand settings</span><span>Used by every outlet that has not overridden them. Each setting overrides on its own.</span></div>`:`<div class="fvi"><span class="fvt brand">Setting by setting</span><span>Each setting uses the brand settings until you override it for ${esc(sn(S.outlet))}.</span></div>`;
+ const payc=setCard('pay','Cash on delivery and unpaid orders','Rules for cash orders and for orders that are not paid online.',payAdvRows(),'These are part of Payments. Overriding them overrides all Payments settings at this outlet.');
+ return sH('Advanced settings','How orders are accepted, scheduled and paid for.',A?'all':'')+intro+grp('Order handling','How orders are accepted and scheduled.',aa+cut+preCard()+lgc)+grp('Payments','Cash on delivery and unpaid orders.',payc)+grp('Menu link','The link callers get by text.',A?menuLinkAll():menuLinkCard());};
 window.fvAa=function(){if(ctx('aa')==='own')DB.aaExc[S.outlet]=!DB.aaExc[S.outlet];else{DB.aaDefault=!DB.aaDefault;}render();};
 window.fvCut=function(v){if(ctx('cut')==='own')DB.advO.cut[S.outlet]=v;else DB.advB.cut=v;render();};
 window.fvLg=function(k,v){const t=tgt('lg');if(k==='on')t.on=!t.on;else t[k]=v;render();};
@@ -5341,7 +5339,7 @@ const chS=t=>({'Delivery + Pickup':'Delivery & pickup','Delivery only':'Delivery
 const rate=t=>t.vt==='%'?t.v+'%':mny(t.v);
 const taxEditable=()=>ctx('tax')!=='follow';
 window.fvTaxLay=function(v){S.fvTaxLay=v;S.fxTax=null;render();};
-window.fxTaxEdit=function(id){const t=id==='new'?TXD():Object.assign({},DB.taxes.find(x=>x.id===id));S.fxTax=t;S.fvTaxAdv=false;render();};
+window.fxTaxEdit=function(id){const t=id==='new'?TXD():Object.assign({},DB.taxes.find(x=>x.id===id));S.fxTax=t;render();};
 window.fxTaxSet=function(k,v){S.fxTax[k]=v;render();};
 window.fxTaxIn=function(k,v){S.fxTax[k]=v;};
 window.fxTaxCancel=function(){S.fxTax=null;render();};
@@ -5351,7 +5349,6 @@ window.fxTaxSave=function(){const t=S.fxTax;if(!String(t.n).trim()){toast('Name 
  else{const k=DB.taxes.findIndex(x=>x.id===t.id);DB.taxes[k]=Object.assign({},DB.taxes[k],o);}
  DB.taxOk=true;S.fxTax=null;toast('Tax saved.');render();};
 window.fxTaxDel=function(id){DB.taxes=DB.taxes.filter(t=>t.id!==id);S.fxTax=null;toast('Tax removed.');render();};
-window.fvTaxAdvT=function(){S.fvTaxAdv=!S.fvTaxAdv;render();};
 function taxFields(){const t=S.fxTax,isNew=t.id==='new';
  const f=(l,c)=>`<div class="fx-tg"><span class="fx-lb">${l}</span>${c}</div>`;
  const sg=(items,cur,k)=>seg(items,cur,`fxTaxSet.bind(null,'${k}')`);
@@ -5361,8 +5358,7 @@ function taxFields(){const t=S.fxTax,isNew=t.id==='new';
   <label class="fv-l">${t.vt==='%'?'Percent':'Amount ($)'}<input class="inp" inputmode="decimal" value="${t.v}" oninput="fxTaxIn('v',this.value)"></label>
   <div class="fx-fg">${f('Applied on',sg([['Item','Each item'],['Order','Whole order']],t.on,'on'))}${f('Calculation',sg([['Additive','On top of the price'],['Inclusive','Included in the price']],t.calc,'calc'))}</div>
   <label class="fv-l">Applies to<select class="inp" onchange="fxTaxIn('ch',this.value)">${Object.entries(CH).map(([v,x])=>`<option value="${v}" ${t.ch===v?'selected':''}>${x}</option>`).join('')}</select></label>
-  <button class="fv-advh sm" aria-expanded="${!!S.fvTaxAdv}" onclick="fvTaxAdvT()"><div><b>Advanced settings</b><span>What the percentage is calculated on, and delivery fees</span></div><i>${S.fvTaxAdv?'Hide':'Show'}</i></button>
-  ${S.fvTaxAdv?`<div class="fv-advb"><label class="fv-l">Percentage calculated on<select class="inp" onchange="fxTaxIn('base',this.value)">${['Subtotal','Subtotal − discount'].map(x=>`<option ${t.base===x?'selected':''}>${x}</option>`).join('')}</select></label><label class="fx-chk"><input type="checkbox" ${t.delfee?'checked':''} onchange="fxTaxIn('delfee',this.checked)"> Also apply it to the delivery fee</label></div>`:''}
+  <label class="fv-l">Percentage calculated on<select class="inp" onchange="fxTaxIn('base',this.value)">${['Subtotal','Subtotal − discount'].map(x=>`<option ${t.base===x?'selected':''}>${x}</option>`).join('')}</select></label><label class="fx-chk"><input type="checkbox" ${t.delfee?'checked':''} onchange="fxTaxIn('delfee',this.checked)"> Also apply it to the delivery fee</label>
   <div class="os-f"><button class="ts-btn" onclick="fxTaxSave()">${isNew?'Add':'Save'} ${t.type==='Charge'?'charge':'tax'}</button><button class="btn btn-line" onclick="fxTaxCancel()">Cancel</button>${isNew?'':`<button class="ts-link" style="margin-left:auto" onclick="fxTaxDel('${t.id}')">Remove</button>`}</div></div>`;}
 function taxList(){return inAll()||!multi()?DB.taxes.filter(t=>t.brand):effTax(S.outlet);}
 function taxLayouts(){const L=S.fvTaxLay||'a';return `<div class="fv-lay" role="group" aria-label="Compare Taxes layouts"><span>Compare layouts</span>${[['a','A · Table'],['b','B · Grouped'],['c','C · List and editor']].map(x=>`<button class="${L===x[0]?'on':''}" aria-pressed="${L===x[0]}" onclick="fvTaxLay('${x[0]}')">${x[1]}</button>`).join('')}</div>`;}
@@ -5402,14 +5398,10 @@ window.fxPayPage=function(){if(S.fxStripe)return stripePage();
   :row('Stripe','Needed to take cards. Without it callers can only pay cash. It is shared by all outlets.','<button class="ts-btn sm" onclick="fxStripeGo()">Connect Stripe</button>');
  const warn=cardOn&&st!=='active'?`<div class="banner b-amber" style="margin:10px 0">${I.warn}<div><b>Card payments are not live yet.</b> ${st==='pending'?'Waiting for Stripe to verify you.':'Connect Stripe so callers can pay by link.'} Orders can’t be taken by card until then.</div></div>`:'';
  const cash=c.capOn||c.repeatOn,rs=!cash?'Delivery is paid online only.':c.capOn&&c.repeatOn?'Cash on delivery for repeat customers, or for orders up to '+mny(c.cap)+'. Everyone else pays online.':c.capOn?'Cash on delivery for orders up to '+mny(c.cap)+'. Others pay online.':'Cash on delivery for repeat customers only. New customers pay online.';
- const adv=row('Cash on delivery limit','Customers can pay cash on delivery when the order total is at or under this amount.','<span class="os-num"><em>$</em><input type="number" min="1" value="'+c.cap+'" '+(c.capOn?'':'disabled')+' aria-label="Cash on delivery limit" onchange="JR.paySet(\'cap\',+this.value||0)"></span>'+swb(c.capOn,"JR.paySet('capOn',"+!c.capOn+")",'Cash on delivery limit'))+
-  row('Cash for repeat customers','Customers who have completed this many orders here can pay cash on delivery, whatever the total.','<span class="os-num"><input type="number" min="1" value="'+c.repeatN+'" '+(c.repeatOn?'':'disabled')+' aria-label="Orders needed" onchange="JR.paySet(\'repeatN\',Math.max(1,+this.value||1))"><em>orders</em></span>'+swb(c.repeatOn,"JR.paySet('repeatOn',"+!c.repeatOn+")",'Cash for repeat customers'))+
-  `<p class="pg-n"><b>Result:</b> ${rs}</p>`+
-  row('If a delivery is not paid online','When the card link expires: switch to cash if the order meets the cash rules above. Otherwise cancel it.',swb(DB.payFall.dl&&cash,"JR.paySet('dl',"+!DB.payFall.dl+")",'If a delivery is not paid online',!cash))+
-  row('If a pickup is not paid online','Keep the order and let the customer pay at pickup. <b>Not built in the agent yet.</b>','<span class="stk na">Planned</span>');
+
  let h=sH('Payments',all?'How customers pay. These are the brand settings.':(m?'How customers pay at '+esc(sn(S.outlet))+'.':'How customers pay.'),all?'all':'')+bar('pay')+copyRow('pay');
  h+=`<div class="scard pg-s">`+grp('Card payments','Stripe is required to take cards. One account for the whole brand.',stripe+warn);
- h+=ro('pay',grp('Payment options','Pickup and delivery are set separately.',row('Pickup','Card link by text, cash at pickup, or both.',seg([['online','Card link'],['store','At pickup'],['both','Both']],e.mode,'JR.paySet.bind(null,\'mode\')'))+row('Delivery','Paid online by default. Cash only under the cash rules in Advanced settings.',cash?'<span class="stk part">Cash allowed in some cases</span>':'<span class="stk ok">Online only</span>')))+advBlock('pay','Cash on delivery rules and unpaid orders',ro('pay',adv));
+ h+=ro('pay',grp('Payment options','Pickup and delivery are set separately.',row('Pickup','Card link by text, cash at pickup, or both.',seg([['online','Card link'],['store','At pickup'],['both','Both']],e.mode,'JR.paySet.bind(null,\'mode\')'))+row('Delivery','Paid online by default. Cash only under the <button class="ts-link" onclick="S.set=\'ord\';render()">cash rules in Advanced settings</button>.',cash?'<span class="stk part">Cash allowed in some cases</span>':'<span class="stk ok">Online only</span>')));
  if(!follow&&!DB.payOk)h+=`<div class="os-f"><button class="ts-btn" ${cardOn&&st!=='active'?'aria-disabled="true" style="opacity:.5"':''} onclick="fxPayLook()">Payments look right</button></div>`;
  return h+'</div>';};
 
@@ -5435,25 +5427,36 @@ SET['ord-cmp']=function(){
  return sH('Compare outlets','Every Ordering setting for every outlet in one place. Highlighted cells differ from the brand settings.','all')+
  `<div class="scard"><div class="fv-ch"><span class="small">${nd?nd+' setting'+(nd>1?'s differ':' differs')+' from the brand settings.':'Every outlet uses the brand settings.'}</span><label class="fx-chk"><input type="checkbox" ${only?'checked':''} onchange="fvCmpOnly()"> Only outlets that differ</label></div><div class="tblw"><table class="tbl fv-cmp"><thead><tr><th>Outlet</th>${cols.map(c=>`<th>${LABEL[c]}</th>`).join('')}</tr></thead><tbody><tr class="fv-br"><td><b>Brand settings</b></td>${cols.map(c=>`<td>${sumOf(c,'brand')}</td>`).join('')}</tr>${rows.map(o=>`<tr><td><b>${esc(o.short)}</b>${needsSetup(o.id)?' <span class="stk na">Not live</span>':''}</td>${cols.map(c=>cell(c,o)).join('')}</tr>`).join('')}</tbody></table></div></div>`;};
 
-/* ── Master control: Ordering on/off (and Reservations) ── */
+/* ── Services (Ordering on/off) stays in Account › Services, as in the original. When Ordering is off, the Ordering pages show disabled. ── */
 const ordOff=()=>inAll()?svcN('ord')===0:!svcOf(S.outlet,'ord');
-const resOff=()=>inAll()?svcN('res')===0:!svcOf(S.outlet,'res');
-/* TODO(product): decide whether the master switch lives per outlet (today), or only for the whole brand. Kept at its current outlet / brand level for now. */
-window.fvMaster=function(k,v){if(!isOwner()){toast('Only an owner can change this.');return;}
- if(inAll()){setAllK(k,v);return;}
- if(svcOf(S.outlet,k)!==v)setOm(S.outlet,k);};
-function masterHtml(k){const A=inAll(),N=OUTLETS.length,n=svcN(k),on=A?n>0:svcOf(S.outlet,k),name=k==='ord'?'Ordering':'Reservations',ow=isOwner();
- const what=k==='ord'?'the agent takes pickup and delivery orders by phone':'the agent takes table bookings by phone';
- const ctl=A?(N>1?`<div class="segp sm"><button class="${n===N?'on':''}" ${ow?'':'disabled'} onclick="fvMaster('${k}',true)">On for all</button><button class="${n===0?'on':''}" ${ow?'':'disabled'} onclick="fvMaster('${k}',false)">Off for all</button></div>`:swb(on,`fvMaster('${k}',${!on})`,name,!ow)):swb(on,`fvMaster('${k}',${!on})`,name,!ow);
- const be=k==='res'?'are':'is',st=A?(N>1?name+' '+be+' on at '+n+' of '+N+' outlets.':name+' '+be+' '+(on?'on':'off')+'.'):name+' '+be+' '+(on?'on':'off')+' at '+esc(sn(S.outlet))+'.';
- return `<div class="fv-master ${on?'':'off'}" role="group" aria-label="${name} master control"><div class="fv-mh"><b>${name}</b>${ctl}</div><span class="fv-ms">${st}</span><span class="fv-mx">${on?'Turn it off to stop '+name.toLowerCase()+'. The settings below are kept but disabled.':'Off: '+what.replace('the agent takes','the agent no longer takes')+'. The settings below are kept but disabled.'}</span></div>`;}
-window.fxMasterNav=function(){return masterHtml('ord');};
-window.fxNavOff=function(k){return (ORD_SETS.includes(k)&&ordOff())||(k==='res-set'&&resOff())?'off':'';};
+window.fxNavOff=function(k){return (ORD_SETS.includes(k)&&ordOff())||(!DB.mods.res&&k==='res-set')?'off':'';};
 window.fxNavBadge=function(k){if(k==='ord-area'&&S.outlet!=='all'){const v=DB.svc[S.outlet]||{};if(v.set&&v.del&&!FK().O(S.outlet).area)return '<span class="b">To do</span>';}return '';};
 window.fxWrap=function(set,c){
- if(ORD_SETS.includes(set)&&ordOff())return `<div class="fv-offb">${I.lock}<div><b>Ordering is off${inAll()&&OUTLETS.length>1?' at every outlet':' at '+esc(sn(S.outlet))}.</b> The agent is not taking orders, so these settings are disabled. They are kept, and apply again when you turn ordering back on.</div></div><div class="fv-dis" inert>${c}</div>`;
- if(set==='res-set')return masterHtml('res')+(resOff()?`<div class="fv-offb">${I.lock}<div><b>Reservations are off${inAll()&&OUTLETS.length>1?' at every outlet':' at '+esc(sn(S.outlet))}.</b> These settings are kept but disabled.</div></div><div class="fv-dis" inert>${c}</div>`:c);
+ if(ORD_SETS.includes(set)&&ordOff())return `<div class="fv-offb">${I.lock}<div><b>Ordering is off${inAll()&&OUTLETS.length>1?' at every outlet':' at '+esc(sn(S.outlet))}.</b> The agent is not taking orders, so these settings are disabled. They are kept, and apply again when you turn ordering back on.</div><button class="btn btn-line btn-sm" onclick="S.set='mods';render()">Open Services</button></div><div class="fv-dis" inert>${c}</div>`;
+ if(set==='res-set'&&!DB.mods.res)return greyed(c,'res');
  return c;};
+})();
+
+/* Demo data, only when this file is opened on its own (not inside the prototype wrapper). Add ?plain to the address to skip it.
+   Edit freely: this is the sample state used to preview the Settings module with several outlets. */
+(function(){
+ let wrapped=false;try{wrapped=window.parent!==window&&!!parent.document.getElementById('db');}catch(e){}
+ if(wrapped||/plain/.test(location.search))return;
+ setTimeout(function(){try{
+  const cl=x=>JSON.parse(JSON.stringify(x));
+  DB.svc.wl={set:true,pick:true,prep:20,del:true,rad:{mi:3,fee:3,min:15}};DB.deliveryMode.wl='radius';
+  DB.taxes=[{id:'t1',type:'Tax',n:'Chicago restaurant tax',on:'Item',base:'Subtotal − discount',calc:'Additive',vt:'%',v:10.25,ch:'both',delfee:false,outs:['wl']},{id:'t2',type:'Charge',n:'Service charge',on:'Order',base:'Subtotal',calc:'Additive',vt:'%',v:5,ch:'both',delfee:false,outs:['wl']}];
+  DB.taxOk=true;DB.payOk=true;
+  render();
+  FXK.J().def={pick:true,del:true,prep:20,mi:3,fee:3,min:15};
+  ['lp','lk','ls'].forEach(id=>{const o=OUTLETS_ALL.find(x=>x.id===id);OUTLETS.push(o);DB.svc[id]=cl(DB.svc.wl);DB.svc[id].own=false;DB.deliveryMode[id]='radius';});
+  FXK.J().outl.wl={area:true,live:true};FXK.J().outl.lp={area:true,live:true};
+  render();
+  fvOverride('svc','lp');DB.svc.lp.prep=35;          /* Loop: own pickup time */
+  fvOverride('tax','ls');                             /* Logan Square: own taxes */
+  fvOverride('pre','lp');DB.advO.pre.lp.on=true;      /* Loop: pre-orders on */
+  S.route='settings';S.outlet='all';S.set='ord-cmp';render();
+ }catch(e){console.error(e);}},700);
 })();
 
 </script><!--FB-END--><script>/* Tells the wrapper which screen the user is on, so Katie can talk about it. */
