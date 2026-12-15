@@ -12,6 +12,8 @@ db = dict(re.findall(r'(\w+):"([A-Za-z0-9+/=]+)"', m.group(1)))['db']
 html = base64.b64decode(db).decode('utf-8')
 
 html = re.sub(r'<title>.*?</title>', '<title>Tringg Ordering · Settings</title>', html, 1, re.S)
+# original look (no liquid glass): the wrapper normally injects the glass look
+html = html.replace("var v='g1';try{v=parent.__LOOK||'g1';}catch(e){}", "var v='orig';")
 # the wrapper's voice guide / state sync is not needed standalone
 html = re.sub(r'<script>/\* Tells the wrapper which screen.*?</script>', '', html, flags=re.S)
 
