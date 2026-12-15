@@ -2514,12 +2514,35 @@ function ordPage(){
  window.ORD_P=P;const more=['acc','pre','lg'].filter(k=>one||k==='acc').map(k=>P[k]||'').join('');
  if(more)h+=`<div class="eyebrow" style="margin:14px 4px 0">More settings</div>`+more;
  return h;}
+
+/* Accepting orders (auto-accept): lives on the POS connection page */
+function aaMinOf(id){DB.aaMin=DB.aaMin||{};return DB.aaMin[id]||15;}
+function aaMinSet(id,m){DB.aaMin=DB.aaMin||{};DB.aaMin[id]=m;render();toast('Orders not accepted in '+m+' min are cancelled and refunded');}
+function aaPick(id,v){aaSet(id,v);render();toast(ON(id).short+': '+(v?'orders go straight to the kitchen':'you approve each order in Orders'));}
+function aaAll(v){if(!isOwner())return;DB.aaDefault=v;DB.aaExc={};aaSync();render();toast('Every outlet: '+(v?'auto-accept':'approve each order'));}
+function aaSection(){
+ const one=S.outlet!=='all',own=isOwner();
+ const opts=[[false,'Approve each order','Staff tap Accept in Orders before the kitchen starts.'],[true,'Auto-accept','Sent straight to the kitchen as soon as the caller pays.']];
+ if(one){const id=S.outlet,o=ON(id),on=!!DB.autoAccept[id],m=aaMinOf(id),pos=o.pos&&DB.posSync?o.pos:'';
+  const after=pos?'Accepted orders are sent to '+esc(pos)+', which then controls the status.':'Statuses are updated on this dashboard.';
+  return `<div class="scard aa-c" id="ordsec-acc"><div class="scard-h"><div><div class="h2">Accepting orders${tip('After acceptance the caller can’t change or cancel by phone: the agent flags a cancellation request and connects them to the restaurant.')}</div><div class="fh">When a phone order comes in, should it wait for your OK?</div></div></div>
+  <div class="aa-opts" role="radiogroup" aria-label="Accepting orders">${opts.map(x=>`<button class="aa-o ${on===x[0]?'on':''}" role="radio" aria-checked="${on===x[0]}" onclick="aaPick('${id}',${x[0]})"><span class="aa-r"></span><span><b>${x[1]}</b><span>${x[0]?x[2]:'Not accepted in '+m+' min? It’s cancelled and paid orders are refunded.'}</span></span></button>`).join('')}</div>
+  ${on?'':`<div class="aa-t"><div><b>Time to accept</b><span>Orders nobody accepts in time are cancelled.</span></div><div class="segp sm">${[5,10,15].map(x=>`<button class="${m===x?'on':''}" onclick="aaMinSet('${id}',${x})">${x} min</button>`).join('')}</div></div>`}
+  <div class="aa-n">${I.arrow}<span><b>Then:</b> ${after}</span></div></div>`;}
+ const rows=OUTLETS.map(x=>{if(!svcOf(x.id,'ord'))return `<tr class="aa-off"><td style="font-weight:600">${esc(x.name)}</td><td class="small">Ordering isn’t turned on here yet. <button class="u-link" onclick="pickOutlet('${x.id}');S.set='mods';render()">Turn it on</button></td></tr>`;
+  const on=!!DB.autoAccept[x.id],pos=x.pos&&DB.posSync;
+  return `<tr><td style="font-weight:600">${esc(x.name)}${pos?`<span class="aa-pos">${esc(x.pos)}</span>`:''}</td><td><div class="segp sm aa-seg" role="radiogroup" aria-label="${esc(x.name)}">${opts.map(y=>`<button class="${on===y[0]?'on':''}" role="radio" aria-checked="${on===y[0]}" onclick="aaPick('${x.id}',${y[0]})">${y[1]}</button>`).join('')}</div></td></tr>`;}).join('');
+ const allOn=OUTLETS.every(x=>DB.autoAccept[x.id]),allOff=OUTLETS.every(x=>!DB.autoAccept[x.id]);
+ return `<div class="scard aa-c" id="ordsec-acc"><div class="scard-h"><div><div class="h2">Accepting orders${tip('After acceptance the caller can’t change or cancel by phone: the agent flags a cancellation request and connects them to the restaurant.')}</div><div class="fh">Choose, for each outlet, whether phone orders wait for your OK.</div></div></div>
+  <div class="aa-two"><div><b>Approve each order</b><span>Waits for someone to tap Accept. Cancelled and refunded if nobody does in time.</span></div><div><b>Auto-accept</b><span>Accepted as soon as the caller pays. Nothing to tap.</span></div></div>
+  ${own?`<div class="aa-all"><span>Set every outlet to</span><div class="dchips"><button class="${allOff?'on':''}" onclick="aaAll(false)">Approve each order</button><button class="${allOn?'on':''}" onclick="aaAll(true)">Auto-accept</button></div></div>`:''}
+  <div class="tblw"><table class="tbl"><thead><tr><th>Outlet</th><th>When an order comes in</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="small muted"><b>New outlets start with:</b> ${DB.aaDefault?'Auto-accept':'Approve each order'}. Only new orders follow a change.</div></div>`;}
 function posOne(){const o=ON(S.outlet),has=!!o.pos;
   return sH('POS connection','')+(has?`<div class="scard"><div class="scard-h"><span class="stat-ic ic-mint" style="width:44px;height:44px">${I.pos}</span><div><div class="h3">${esc(o.pos)} · ${esc(o.short)}${tip('When a POS is connected it is the source of truth: statuses after hand-off come from it, and staff move orders there.')}</div><div class="fh">Menu synced 4 min ago · status webhooks on</div></div><div class="r">${otog(DB.posSync,'POS sync','togglePos()')}</div></div>
    <div class="flow"><div class="fnode"><div class="k">Tringg</div><div class="t">Order accepted</div><div class="s">Sent to ${esc(o.pos)}</div></div><span class="farrow">${I.arrow}</span><div class="fnode"><div class="k">${esc(o.pos)}</div><div class="t">Ready</div><div class="s">Updates the order here</div></div><span class="farrow">${I.arrow}</span><div class="fnode g"><div class="k">${esc(o.pos)}</div><div class="t">Completed</div><div class="s">Picked up or delivered</div></div></div></div>
-  <div class="scard"><div class="h3">When an order goes to the POS${tip('After hand-off the POS controls the status, so later steps are locked on this dashboard.')}</div>
-   <div class="segp sm"><button class="${DB.posPush==='arrive'?'on':''}" onclick="DB.posPush='arrive';render();toast('Orders go to the POS as soon as they arrive')">As soon as it arrives</button><button class="${DB.posPush==='accept'?'on':''}" onclick="DB.posPush='accept';render();toast('Orders go to the POS after staff accept them here')">After staff accept it here</button></div></div>`
-  :`<div class="scard"><div class="empty" style="padding:30px 20px"><div class="empty-i">${I.pos}</div><div class="empty-t">${esc(o.short)} has no POS connected</div><div class="empty-s">Orders are accepted and updated on this dashboard.</div><div style="margin-top:10px"><button class="btn btn-dark" onclick="openPos()">Connect POS</button></div></div></div>`)+(has?`<div class="scard"><div class="scard-h"><div class="h3">Use a different POS${tip('Toast, Square, Clover, SpotOn, SkyTab, Lightspeed, NCR Aloha and more. You sign in to your POS to approve it.')}</div><div class="r"><button class="btn btn-line" onclick="openPos()">Change POS</button></div></div></div>`:'');}
+  ${aaSection()}`
+  :`<div class="scard"><div class="empty" style="padding:30px 20px"><div class="empty-i">${I.pos}</div><div class="empty-t">${esc(o.short)} has no POS connected</div><div class="empty-s">Orders are accepted and updated on this dashboard.</div><div style="margin-top:10px"><button class="btn btn-dark" onclick="openPos()">Connect POS</button></div></div></div>`)+(has?`<div class="scard"><div class="scard-h"><div class="h3">Use a different POS${tip('Toast, Square, Clover, SpotOn, SkyTab, Lightspeed, NCR Aloha and more. You sign in to your POS to approve it.')}</div><div class="r"><button class="btn btn-line" onclick="openPos()">Change POS</button></div></div></div>`:aaSection());}
 function goOrd(id,sec){S.set='ord';pickOutlet(id);if(sec)setTimeout(()=>{const e=document.getElementById('ordsec-'+sec);if(e)e.scrollIntoView({block:'start',behavior:'smooth'})},80);}
 function ordTable(){const nm={menu:'Menu',svc:'Pickup & delivery',tax:'Taxes',pay:'Payments'};
  const rows=OUTLETS.map(x=>{if(!svcOf(x.id,'ord'))return `<tr style="opacity:.55"><td style="font-weight:600">${esc(x.name)}</td><td>${pill('p-grey','Ordering off')}</td><td class="small">${isOwner()?`<button class="u-link" onclick="setOm('${x.id}','ord')">Turn on</button>`:'Ask the owner to turn it on'}</td><td></td></tr>`;const m=ordMissUI(x.id),live=DB.svc[x.id].set===true&&!m.filter(k=>k!=='svc').length&&!!(DB.subscribed&&DB.orderingOn);return `<tr class="orow-go" onclick="goOrd('${x.id}')"><td style="font-weight:600">${esc(x.name)}</td><td>${live?pill('p-green','Taking orders'):pill('p-amber','Setup '+(4-m.length)+' of 4')}</td><td class="small">${m.length?m.map(k=>`<button class="u-link" onclick="event.stopPropagation();goOrd('${x.id}','${k}')">${nm[k]}</button>`).join(' · '):'Nothing left'}</td><td style="text-align:right"><span class="u-link">Open ›</span></td></tr>`;}).join('');
@@ -2675,7 +2698,7 @@ function ordTable2(){const nm={menu:'Menu',svc:'Pickup & delivery',tax:'Taxes',p
   ${todo.map(i=>`<div class="ol-todo"><div><b>${esc(i.x.name)}</b><span>Setup ${4-i.m.length} of 4. Still to do: ${i.m.map(k=>`<button class="u-link" onclick="goOrd('${i.x.id}','${k}')">${nm[k]}</button>`).join(' · ')}</span></div><button class="btn btn-dark btn-sm" onclick="goOrd('${i.x.id}')">Continue setup</button></div>`).join('')}
   <div class="ol-grid">${info.map(i=>`<button class="ol-c ${i.live?'g':i.off?'x':'a'}" onclick="goOrd('${i.x.id}')"><i></i>${esc(i.x.short)}</button>`).join('')}</div></div>`;}
 function txChips(t){return `<div class="tx-chips">${t.outs.map(id=>`<button class="tx-chip" onclick="goOrd('${id}','tax')">${esc(ON(id).short)}</button>`).join('')}</div>`;}
-function goAA(){go('settings');S.set='ord';render();setTimeout(()=>{const e=document.getElementById('ordsec-acc');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},80);}
+function goAA(){go('settings');S.set='ord-pos';render();setTimeout(()=>{const e=document.getElementById('ordsec-acc');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},80);}
 function aaTog(id){aaSet(id,!DB.autoAccept[id]);render();toast(DB.autoAccept[id]?'Auto-accept on at '+ON(id).short:'Auto-accept off at '+ON(id).short+'. Accept orders in Needs approval.');}
 function autoPill(o){return (o.auto||(DB.autoAccept[o.outlet]&&['ACCEPTED','PREPARED','DISPATCHED','DELIVERED','PICKED_UP'].includes(o.state)))?pill('p-grey','Auto-accepted'):'';}
 function aaStrip(){
@@ -3388,7 +3411,7 @@ function vSettings(){
   const badge=k=>k==='ord'&&((!DB.payOk&&DB.stripe!=='active')||(S.outlet==='all'?OUTLETS.some(o=>DB.svc[o.id].set!==true):DB.svc[S.outlet].set!==true))?'<span class="b">Set up</span>':'';
   const ic=k=>(I[SETIC[k]]||'').replace(/width="\d+" height="\d+"/,'width="18" height="18"');
   return `<div class="sset"><nav class="snav" aria-label="Settings">${nav.map(g=>`<div class="sn-sec">${g[0]}</div>`+g[1].map(i=>`<button class="sn ${S.set===i[0]?'on':''} ${(!DB.mods.ord&&['ord','ord-svc','ord-tax','ord-pay','ord-pos'].includes(i[0]))||(!DB.mods.res&&i[0]==='res-set')?'off':''}" onclick="S.set='${i[0]}';render()">${ic(i[0])}${i[1]}${(window.JR&&JR.navBadge&&JR.navBadge(i[0]))||badge(i[0])}</button>`).join('')).join('')}
-   <div class="scope-note" ${OUTLETS.length>1?'':'hidden'}>${S.outlet==='all'?'<b>All outlets.</b> Pick an outlet in the left menu to set it up.':'<b>'+esc(ON(S.outlet).short)+'.</b> Payments, taxes and auto-accept are set once for every outlet.'}</div></nav>
+   <div class="scope-note" ${OUTLETS.length>1?'':'hidden'}>${S.outlet==='all'?'<b>All outlets.</b> Pick an outlet in the left menu to set it up.':'<b>'+esc(ON(S.outlet).short)+'.</b> Payments and taxes are set once for every outlet.'}</div></nav>
    <div class="scroll"><div class="spage">${R()==='staff'?`<div class="banner b-dust" style="pointer-events:auto;opacity:1">${I.lock}<div><b>View only.</b> Staff can see how the outlet is set up. A Manager or Owner changes settings.</div></div>`:''}${(()=>{const c=(SET[S.set]||SET['ord-controls'])();return !DB.mods.ord&&['ord','ord-svc','ord-tax','ord-pay','ord-pos'].includes(S.set)?greyed(c,'ord'):(!DB.mods.res&&S.set==='res-set'?greyed(c,'res'):c);})()}</div></div></div>`;
 }
 const sH=(t,d,scope)=>`<div class="spage-h"><div><div class="h1-lg">${t}</div>${d?`<p class="desc" style="margin-top:6px">${d}</p>`:''}</div><div class="scope">${scope==='all'?'All outlets':'Outlet · '+esc(ON(S.outlet).name)}</div></div>`;
@@ -3430,9 +3453,7 @@ const SET={
   <div class="scard"><div class="scard-h"><span class="stat-ic ic-mint" style="width:44px;height:44px">${I.pos}</span><div><div class="h3">Square · Wicker Park, River North</div><div class="fh">Menu synced 4 min ago · 31 orders sent today · status webhooks on</div></div><div class="r"><button class="tog ${DB.posSync?'on':''}" aria-label="POS sync" onclick="togglePos()"></button></div></div>
    <div class="flow"><div class="fnode"><div class="k">Tringg</div><div class="t">Order accepted</div><div class="s">Sent to Square</div></div><span class="farrow">${I.arrow}</span><div class="fnode"><div class="k">Square webhook</div><div class="t">Ready</div><div class="s">Updates the order here</div></div><span class="farrow">${I.arrow}</span><div class="fnode g"><div class="k">Square webhook</div><div class="t">Completed</div><div class="s">Picked up or delivered</div></div></div>
    <div class="small muted">ROSSA Loop has no POS, so its orders are always updated from the dashboard. The switch is also at the top right of Orders.</div></div>
-  <div class="scard"><div class="h3">When an order goes to the POS</div><div class="fh" style="margin-top:-10px">Choose whether staff review orders here first. After the hand-off the POS controls the status, so later steps are locked on this dashboard.</div>
-   <div class="segp sm"><button class="${DB.posPush==='arrive'?'on':''}" onclick="DB.posPush='arrive';render();toast('Orders go to the POS as soon as they arrive')">As soon as it arrives</button><button class="${DB.posPush==='accept'?'on':''}" onclick="DB.posPush='accept';render();toast('Orders go to the POS after staff accept them here')">After staff accept it here</button></div>
-   <div class="small muted">${DB.posPush==='accept'?'Staff review each order in Orders › Needs approval, accept it, and it is pushed to the POS.':'Orders reach the POS the moment they arrive, and the kitchen accepts them there.'}</div></div>
+  ${aaSection()}
   <div class="scard"><div class="scard-h"><div><div class="h3">Connect another POS</div><div class="fh">Toast, Square, Clover, SpotOn, SkyTab, Lightspeed, NCR Aloha and more. You sign in to your POS to approve it.</div></div><div class="r"><button class="btn btn-line" onclick="openPos()">Connect POS</button></div></div></div>`,
  mods:()=>{const all=S.outlet==='all',N=OUTLETS.length,A=[['res','Reservations','The agent takes table requests and bookings.'],['ord','Ordering','The agent takes pickup and delivery orders by phone.']];
   const sum=`<div class="small muted">Reservations at ${svcN('res')} of ${N} outlets · Ordering at ${svcN('ord')} of ${N}. The agent takes bookings or orders only at outlets where they are on, and answers enquiries everywhere. Its capabilities in Agents follow this page.</div>`;
@@ -5109,8 +5130,7 @@ window.fxMorePage=function(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?D
   const leadT={30:'30 min',60:'1 hour',120:'2 hours',240:'4 hours',1440:'1 day'};
   const card=(k,label,head,sub,body,extra,full)=>`<div class="scard fx-ac ${full?'full':''}"><div class="lbl">${label}</div><b class="fx-big">${head}</b><span class="muted">${sub}</span>${extra||''}<div><button class="btn btn-line btn-sm" aria-expanded="${S.advOpen===k}" onclick="JR.advOpen('${k}')">${S.advOpen===k?'Close':'Edit'}</button></div>${S.advOpen===k?'<div class="adv-b">'+body+'</div>':''}</div>`;
   const chips=pr.on&&!A?`<div class="chips">${pr.pk!==false?'<span class="fx-c on">Pickup</span>':''}${pr.dl!==false?'<span class="fx-c on">Delivery</span>':''}${(pr.wins||[]).map(w=>`<span class="fx-c">${w.a} – ${w.b}</span>`).join('')}</div>`:'';
-  return sH('Advanced settings','Accepting orders, ordering cutoff, pre-orders and large orders.',A?'all':'')+'<div class="fx-agrid">'+
-   card('acc','Accepting orders',A?'Set how orders are accepted':(aaOn?'Auto-accept is on':'You accept each order'),A?'Outlets without their own setting follow this.':(aaOn?'Orders go straight to the kitchen.':'The kitchen confirms every order.'),sec('accx'))+
+  return sH('Advanced settings','Ordering cutoff, pre-orders and large orders.',A?'all':'')+'<div class="fx-agrid">'+
    card('cut','Ordering cutoff',cut?cut+' min before closing':'At closing time','Stops late orders. This is not a pre-order.',cutBody)+
    card('pre','Pre-orders',A?'Set for each outlet':(pr.on?`Up to ${pr.days} day${pr.days>1?'s':''} ahead, ${leadT[pr.lead]||pr.lead+' min'} notice`:'Off'),A?'Pick an outlet to change them.':(pr.on?`Customers pick an exact time in ${pr.slot} min slots.`:'Customers can only order for right now.'),preBody,chips,1)+
    (set?card('lg','Large orders','Handed to your team','Plus a link to share your menu.',sec('lgx')):'')+'</div>';};
@@ -5185,5 +5205,26 @@ window.fxMorePage=function(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?D
 .sch-call{margin-top:18px;background:#000;color:#fff;border-radius:20px;padding:22px 24px}
 .sch-pill{display:inline-block;background:var(--mint-500);color:#000;font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:7px 14px;margin-bottom:16px}
 .sch-l{color:#9a9a9a;font-size:14px;margin:4px 0 2px}.sch-l.g{color:var(--mint-500);margin-top:14px}.sch-t{font-size:15px;line-height:1.45}
+</style>
+<style>/* Accepting orders */
+.aa-c{display:flex;flex-direction:column;gap:16px}
+.aa-opts{display:grid;gap:10px}
+.aa-o{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;padding:16px 18px;border-radius:16px;border:1.5px solid var(--border);background:var(--panel);cursor:pointer;font:inherit;color:inherit}
+.aa-o b{display:block;font-size:15px;font-weight:600}.aa-o span span{display:block;margin-top:3px;font-size:13.5px;color:var(--ink-60,#666)}
+.aa-o.on{border-color:#000;box-shadow:0 0 0 1px #000 inset}
+.aa-r{flex:none;width:20px;height:20px;margin-top:1px;border-radius:50%;border:1.5px solid #999;position:relative;background:#fff}
+.aa-o.on .aa-r{border-color:#000}.aa-o.on .aa-r:after{content:"";position:absolute;inset:3px;border-radius:50%;background:#000}
+.aa-t{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-top:4px}
+.aa-t b{display:block;font-size:14px}.aa-t span{font-size:13px;color:var(--ink-60,#666)}
+.aa-n{display:flex;gap:10px;align-items:center;background:var(--canvas);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.aa-n svg{flex:none;width:16px;height:16px}
+.aa-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.aa-two>div{background:var(--canvas);border-radius:14px;padding:14px 16px}.aa-two b{display:block;font-size:14px}.aa-two span{display:block;margin-top:3px;font-size:13px;color:var(--ink-60,#666)}
+.aa-all{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.aa-pos{margin-left:8px;font-size:11.5px;font-weight:500;color:var(--ink-60,#666);background:var(--canvas);border-radius:999px;padding:2px 8px}
+.aa-off td{opacity:.6}
+.aa-seg button{white-space:nowrap}
+.role-staff .spage .aa-o,.role-staff .spage .aa-seg button{pointer-events:none;opacity:.55}
+@media(max-width:700px){.aa-two{grid-template-columns:1fr}}
 </style>
 
