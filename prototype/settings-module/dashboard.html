@@ -3383,7 +3383,8 @@ function schBlock(){const o=S.outlet,c=preOf(o);
   const ahead=c.days===0?'Callers can pick a time later today.':c.days===1?'Callers can pick a time up to tomorrow.':'Callers can pick a time up to '+c.days+' days ahead.';
   return `<div class="scard sch"><div class="scard-h"><div><div class="h2">Scheduled orders${tip('Lets callers order now for pickup or delivery at a later day and time. The order lands in Orders marked with that time.')}</div><div class="fh">Callers can order for a later time, inside the ordering hours above.</div></div><div class="r" style="display:flex;align-items:center;gap:12px"><b class="small">${c.on?'On':'Off'}</b>${otog(c.on,'Take scheduled orders',`schSet('on')`)}</div></div>
    <div class="${c.on?'':'goff'}" ${c.on?'':'inert'}><div class="sep"></div><div class="h3">How far ahead?</div><div class="fh" style="margin:4px 0 14px">${ahead}</div>
-   <div class="dchips" role="group" aria-label="How far ahead">${AH.map(a=>`<button class="${c.days===a[0]?'on':''}" aria-pressed="${c.days===a[0]}" onclick="schSet('days',${a[0]})">${a[1]}</button>`).join('')}</div></div></div>`;}
+   <div class="dchips" role="group" aria-label="How far ahead">${AH.map(a=>`<button class="${c.days===a[0]?'on':''}" aria-pressed="${c.days===a[0]}" onclick="schSet('days',${a[0]})">${a[1]}</button>`).join('')}</div>
+   <div class="small muted" style="display:flex;gap:8px;align-items:center;margin-top:14px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg><span>Callers can only pick times inside your <button class="u-link" style="color:inherit;font-weight:700;text-decoration-color:currentColor" onclick="goSet('ord-hours')">Ordering hours</button>, at least your prep time (${((DB.svc[o]||{}).prep)||20} min) from now.</span></div></div></div>`;}
 function vSettings(){
   const nav0=roleNav(S.outlet==='all'?SETNAV_ALL:SETNAV_ONE),nav=(S.outlet!=='all'&&OUTLETS.length>1)?nav0.map(g=>[g[0],g[1].filter(i=>!['billing','team'].includes(i[0]))]).filter(g=>g[1].length):nav0;
   if(!nav.flatMap(g=>g[1]).some(i=>i[0]===S.set))S.set=nav[0][1][0][0];
@@ -5864,8 +5865,7 @@ function post(){validate();
  const act=d().n.filter(n=>n.st==='active');
  nd.innerHTML=act.map(n=>'<div class="banner b-dust sv-n" role="status">'+I.bell+'<div><div>'+E(ntext(n))+'</div>'+(chan()?'<div class="small muted">'+chan()+'</div>':'')+'<div class="sv-na">'+nacts(n)+'</div></div><button class="sd-x2" aria-label="Dismiss" onclick="SV.nd('+n.id+')">✕</button></div>').join('');
  const top=document.querySelector('.top');
- if(top){let c=top.querySelector('.sv-clk');if(!c){c=document.createElement('div');c.className='sv-clk';top.insertBefore(c,top.querySelector('.ibtn')||null);}
-  c.innerHTML='<span class="sv-ck">Prototype clock</span><b>'+DN[dow(d().t)]+' '+f12(d().t)+'</b><button class="btn btn-line btn-sm" onclick="SV.skip()">Skip to the next nudge</button>';
+ if(top){const oc=top.querySelector('.sv-clk');if(oc)oc.remove();
   const bl=top.querySelector('.ibtn[aria-label="Notifications"]');if(bl){bl.setAttribute('onclick','SV.bell()');const un=d().n.some(n=>!n.read);const dot=bl.querySelector('.dot');if(un&&!dot)bl.insertAdjacentHTML('beforeend','<span class="dot"></span>');if(!un&&dot)dot.remove();}}
  document.querySelectorAll('.rail-nav .nav').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/go\('(orders|reservations)'\)/);if(!m)return;const k=m[1]==='orders'?'ord':'res';if(!scope(k).length)return;const old=b.querySelector('.bdg');if(old)old.remove();b.insertAdjacentHTML('beforeend','<span class="bdg off">Paused</span>');});
  if(S.route==='orders'||S.route==='reservations'){const k=S.route==='orders'?'ord':'res',ps=scope(k),sc=document.querySelector('#view .scroll');
