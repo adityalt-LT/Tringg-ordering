@@ -2098,7 +2098,7 @@ const R=()=>(typeof S!=='undefined'&&S.role)||'owner';
 const isOwner=()=>R()==='owner',isMgr=()=>R()==='manager',notStaff=()=>R()!=='staff';
 function applyRole(all){const a=all?null:ROLE_OUT[R()];OUTLETS.length=0;OUTLETS.push(...OUTLETS_ALL.filter(o=>!a||a.includes(o.id)));}
 function setRole(r){S.role=r;applyRole();S.outlet=OUTLETS.length>1?'all':OUTLETS[0].id;S.dd=false;S.orders.sel=null;S.calls.sel=null;if(S.route==='agents'&&r==='staff'&&typeof SLICE==='undefined')S.route='overview';toast('Viewing as '+ROLE_N[r]+(r==='owner'?' · all outlets':' · '+OUTLETS.length+' outlet'+(OUTLETS.length>1?'s':'')));render();}
-const setAllowed=k=>{const r=R();if(k==='mods')return r==='owner';if(r==='owner')return true;if(!k.startsWith('ord-'))return true;if(r==='manager')return !['ord-pay','ord-pos'].includes(k);return ['ord-delivery','ord-pre'].includes(k);};
+const setAllowed=k=>{const r=R();if(k==='mods')return r!=='staff';if(r==='owner')return true;if(!k.startsWith('ord-'))return true;if(r==='manager')return !['ord-pay','ord-pos'].includes(k);return ['ord-delivery','ord-pre'].includes(k);};
 const roleNav=n=>n.map(g=>[g[0],g[1].filter(i=>setAllowed(i[0]))]).filter(g=>g[1].length);
 const ON=id=>OUTLETS_ALL.find(o=>o.id===id)||{};
 
@@ -3445,9 +3445,9 @@ const SET={
    <div class="small muted">Nothing is sold per module. Choose what the agent handles in <button class="u-link" onclick="goSet('mods')">Settings › Services</button>.</div></div>`
 };
 const OPEN=['11:00 AM','10:00 PM'];
-S.notif=S.notif||{ord:{e:true,s:true},res:{e:true,s:false},call:{e:true,s:false},sum:{e:true,s:false}};
+S.notif=S.notif||{sv:{e:true,s:true},ord:{e:true,s:true},res:{e:true,s:false},call:{e:true,s:false},sum:{e:true,s:false}};
 function notifTog(k,c){S.notif[k][c]=!S.notif[k][c];render();}
-function vProfile(){const u=me(),r=R(),on=DB.mods,nr=[['ord','New order needs approval','Orders waiting for you to accept.','ord'],['res','New reservation request','Table requests waiting for a reply.','res'],['call','Missed or transferred calls','Calls the agent could not finish.',null],['sum','Daily summary','Calls, orders and bookings, every morning.',null]];
+function vProfile(){const u=me(),r=R(),on=DB.mods,nr=[['ord','New order needs approval','Orders waiting for you to accept.','ord'],['res','New reservation request','Table requests waiting for a reply.','res'],['sv','Pauses and returns','Reminders before a paused service comes back, and when it is back on.',null],['call','Missed or transferred calls','Calls the agent could not finish.',null],['sum','Daily summary','Calls, orders and bookings, every morning.',null]];
   const outs=OUTLETS.map(o=>esc(o.name));
   return `<div class="scroll"><div class="spage" style="max-width:820px;margin:0 auto;padding:28px 24px;display:flex;flex-direction:column;gap:18px">
   <div class="scard"><div class="prof-h"><span class="prof-av">${u.ini}</span><div style="min-width:0;flex:1"><div class="h1" style="margin:0">${u.n}</div><div class="fh">${u.e}</div><div class="dchips" style="margin-top:8px"><span class="tag">${ROLE_N[r]}</span><span class="tag">${BRAND.name}</span></div></div><button class="btn btn-line" onclick="S.acct=false;toast('Signed out (prototype)')">${I.back} Sign out</button></div></div>
@@ -3636,8 +3636,8 @@ const VIEWS={overview:vOverview,reservations:modT(vReservations,'res'),orders:mo
  TS.host.render=()=>render();TS.host.phone=()=>{if(S.outlet==='all')S.outlet=CUR;S.set='phone';S.sdlg=true;S.ch=null;render();};TS.host.collapse=()=>{S.setupCollapsed=true;render();};TS.host.expand=()=>{S.setupCollapsed=false;S.growSetup=true;go('overview');};
  window.applyTS=function(){const s=TS.get(),d=s.d,done=k=>!!s.done[k],sv=d.svc,p=d.pay,t=d.tax;
   if(FULL){DB.subscribed=TS.active();BRAND.agent=d.agent.name;if(DB.agents[0])DB.agents[0].n=d.agent.name;syncMods();return;}
-  OUTLETS_ALL.forEach(o=>{DB.om[o.id]={res:!!s.svc.res,ord:!!s.svc.ord};});
-  MODS.res=!!s.svc.res;MODS.ord=!!s.svc.ord;DB.caps.res=!!s.svc.res;DB.subscribed=TS.active();
+  if(!DB.svSaved){OUTLETS_ALL.forEach(o=>{DB.om[o.id]={res:!!s.svc.res,ord:!!s.svc.ord};});
+  MODS.res=!!s.svc.res;MODS.ord=!!s.svc.ord;DB.caps.res=!!s.svc.res;}DB.subscribed=TS.active();
   if(!window.TS_JOURNEY)DB.menuState=done('ord.menu')?'live':'none';if(!window.TS_JOURNEY)DB.menuSource=done('ord.menu')?({google:'Google profile',square:'Square POS',pos:'Your POS',web:'Website',agg:'Delivery app',upload:'Uploaded menu',scratch:'Built in Tringg'}[d.menu.src]||'Imported'):null;
   if(!window.TS_JOURNEY)DB.taxOk=done('ord.tax');if(!window.TS_JOURNEY)DB.taxes=done('ord.tax')&&t.on?[{id:'t1',type:t.type,n:t.n,on:t.app,base:t.base,calc:t.calc,vt:t.vt,v:t.v,ch:t.ch,delfee:!!t.delfee,outs:[CUR]}]:[];
   if(!window.TS_JOURNEY)DB.payOk=done('ord.pay');if(!window.TS_JOURNEY)DB.stripe=p.conn?'active':'none';if(!window.TS_JOURNEY)DB.payPick={call:p.pick!=='store',store:p.pick!=='online'};
@@ -5704,4 +5704,203 @@ SET.hours=function(){return window.fxHoursPage();};
 .hx-bar{position:sticky;bottom:16px;z-index:20;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:14px 18px;display:flex;flex-direction:column;gap:10px;margin-top:16px}
 .hx-wn{background:#FCEBD2;border-radius:10px;padding:10px 14px;font-size:13.5px}
 .hx-br{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.hx-pill{background:#FDE2E0;color:#b42318;font-weight:600;font-size:12.5px;border-radius:999px;padding:5px 11px}.hx-bt{flex:1;font-size:13.5px;color:var(--ink-60,#666)}
+</style>
+
+<script>/* ── Services: per-outlet on/off, status, pause, nudges ── */
+(function(){
+const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],T0=20*60+30,pad=n=>String(n).padStart(2,'0');
+const SVN={res:'Reservations',ord:'Ordering'},SVL={res:'reservations',ord:'ordering'};
+const d=()=>DB.sv||(DB.sv={t:T0,p:{},by:{},n:[],seq:0,asked:{}});
+const tz=o=>(ON(o).tz||0);
+const loc=o=>d().t+tz(o)*60,dow=l=>(1+Math.floor(l/1440))%7;
+const f12=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60);return ((h%12)||12)+':'+pad(m%60)+' '+(h>=12?'PM':'AM');};
+const mn=t=>{const a=String(t).split(':');return (+a[0])*60+(+a[1]);},en=t=>{const m=mn(t);return m===0?1440:m;};
+const jn=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const nm=o=>ON(o).short||ON(o).name;const jo=a=>a.length>3?a.length+' outlets':jn(a.map(nm));
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hx(o){return (DB.hx&&DB.hx[o])||{weekly:{sets:[{days:[1,2,3,4,5,6],rows:[['11:00','22:00']]}]},same:true};}
+function rows(o,k,dw){const h=hx(o),v=DB.svc[o]||{};let ms;if(k==='res'||h.same)ms=[h.weekly];else{ms=[];if(h.pick&&v.pick!==false)ms.push(h.pick);if(h.del&&v.del)ms.push(h.del);if(!ms.length)ms=[h.weekly];}
+ const out=[];ms.forEach(m=>m.sets.forEach(s=>{if(s.days.includes(dw))s.rows.forEach(r=>out.push([mn(r[0]),en(r[1])]));}));return out;}
+/* last orders (absolute minute index in the outlet's local time) for the local day of local minute l */
+function lastOrd(o,k,l){const day=Math.floor(l/1440),r=rows(o,k,dow(l));if(!r.length)return null;return day*1440+Math.max(...r.map(x=>x[1]));}
+function openFrom(o,k,l,minDay){for(let i=minDay;i<9;i++){const day=Math.floor(l/1440)+i,r=rows(o,k,dow(day*1440)).map(x=>day*1440+x[0]).filter(x=>x>l).sort((a,b)=>a-b);if(r.length)return r[0];}return l+1440;}
+const toAbs=(o,l)=>l-tz(o)*60;
+function bk(o,abs){const l=abs+tz(o)*60,dd=Math.floor(l/1440)-Math.floor(loc(o)/1440);return dd===0?'at '+f12(l):(dd===1?'tomorrow':DN[dow(l)])+' at '+f12(l);}
+function opts(k){return k==='ord'?[['m30','30 minutes',30],['h1','1 hour',60],['h2','2 hours',120],['tom','Until opening tomorrow'],['open','Until I turn it on']]:[['tom','Until opening tomorrow'],['open','Until I turn it on']];}
+function untilOf(o,k,key){const t=d().t;if(key==='tom')return toAbs(o,openFrom(o,k,loc(o),1));if(key==='open')return null;const m={m30:30,h1:60,h2:120}[key];return t+m;}
+/* ── status ── */
+function steps(o,k){const out=[];if(k==='res'){const s=TS.stat('res');if(!s.complete)out.push({l:'Finish reservations setup',go:'res',n:s.left});return out;}
+ const v=DB.svc[o]||{},m=ordMissUI(o);
+ if(m.includes('menu'))out.push({l:'Set up your menu',go:'menu'});
+ const noSvc=!(v.pick||v.del);if(noSvc)out.push({l:'Turn on pickup or delivery',go:'svc'});else if(m.includes('svc'))out.push({l:'Set up pickup & delivery',go:'svc'});else if(window.needAreaIds&&needAreaIds().includes(o))out.push({l:'Set your delivery area',go:'svc'});
+ if(m.includes('tax'))out.push({l:'Add taxes',go:'tax'});if(m.includes('pay'))out.push({l:'Set up payments',go:'pay'});return out;}
+function isLive(o,k){if(!DB.subscribed)return false;if(k==='res')return TS.ready('res')&&!!TS.get().done['go.fwd'];return !!(window.outletState&&outletState(o).live);}
+function st(o,k){if(!svcOf(o,k))return {s:'off'};const p=d().p[o]&&d().p[o][k];if(p)return {s:'paused',p};
+ let m=[];try{m=steps(o,k);}catch(e){}if(isLive(o,k)&&!m.length)return {s:'live'};if(m.length)return {s:'needs',m};return {s:'ready'};}
+const open=(o,k)=>k==='ord'?DB.orders.filter(x=>x.outlet===o&&!DONE.includes(x.state)&&!CLOSED.includes(x.state)).length:DB.res.filter(r=>r.outlet===o&&['pending','confirmed','seated'].includes(r.st)).length;
+/* ── state helpers ── */
+const snap=()=>JSON.stringify({om:DB.om,sv:{p:d().p,by:d().by,n:d().n,seq:d().seq,asked:d().asked}});
+let undoS=null,undoT=null;
+function put(s){const x=JSON.parse(s);Object.keys(DB.om).forEach(k=>delete DB.om[k]);Object.assign(DB.om,x.om);Object.assign(d(),x.sv);}
+function sync(){DB.svSaved=true;applyMods();const s=TS.get();s.svc.res=OUTLETS_ALL.some(o=>svcOf(o.id,'res'));s.svc.ord=OUTLETS_ALL.some(o=>svcOf(o.id,'ord'));MODS.res=s.svc.res;MODS.ord=s.svc.ord;}
+function utoast(msg,s0){undoS=s0;const t=$('toast');t.innerHTML=E(msg)+(s0?' <button class="sv-un" onclick="SV.undo()">Undo</button>':'');t.style.pointerEvents='auto';t.style.whiteSpace='normal';t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>{t.classList.remove('show');t.style.pointerEvents='';},9000);}
+function undo(){if(!undoS)return;put(undoS);undoS=null;sync();validate();$('toast').classList.remove('show');render();toast('Undone');}
+function done(msg,s0){sync();validate();render();utoast(msg,s0);}
+/* ── nudges ── */
+function addN(n){const x=d();n.id=++x.seq;n.at=x.t;n.st='active';n.read=false;x.n.unshift(n);return n;}
+function endN(n){if(n.st==='active'){n.st='past';n.end=d().t;}}
+function validate(){const x=d();x.n.forEach(n=>{if(n.st!=='active')return;
+ if(n.type==='soon'){n.refs=n.refs.filter(r=>{const p=x.p[r.o]&&x.p[r.o][n.k];return p&&p.until===r.until;});}
+ else if(n.type==='still'){n.refs=n.refs.filter(r=>{const p=x.p[r.o]&&x.p[r.o][n.k];return p&&p.until==null&&!p.keepOff;});}
+ else if(n.type==='back'){n.refs=n.refs.filter(r=>svcOf(r.o,n.k)&&!(x.p[r.o]&&x.p[r.o][n.k]));}
+ if(!n.refs.length)endN(n);});}
+function group(type,k,list,keyf,extra){const x=d();const g={};list.forEach(r=>{(g[keyf(r)]=g[keyf(r)]||[]).push(r);});Object.values(g).forEach(a=>{addN(Object.assign({type,k,refs:a},extra||{}));});}
+function fire(){const x=d(),soon=[],back=[],still=[];
+ Object.keys(x.p).forEach(o=>Object.keys(x.p[o]).forEach(k=>{const p=x.p[o][k];
+  if(p.until!=null){if(x.t>=p.until){back.push({o,k,until:p.until});delete x.p[o][k];}else if(x.t>=p.until-5&&!p.soon){p.soon=true;soon.push({o,k,until:p.until});}}
+  else if(!p.keepOff&&!p.still&&p.stillAt!=null&&x.t>=p.stillAt){p.still=true;still.push({o,k,until:null});}}));
+ ['res','ord'].forEach(k=>{const f=a=>a.filter(r=>r.k===k);
+  group('soon',k,f(soon),r=>r.until);group('back',k,f(back),r=>r.until);group('still',k,f(still),r=>'s');});
+ validate();}
+function nextEvent(){const x=d();let m=null;const c=v=>{if(v>x.t&&(m==null||v<m))m=v;};
+ Object.keys(x.p).forEach(o=>Object.keys(x.p[o]).forEach(k=>{const p=x.p[o][k];if(p.until!=null){if(!p.soon)c(p.until-5);c(p.until);}else if(!p.keepOff&&!p.still&&p.stillAt!=null)c(p.stillAt);}));return m;}
+function skip(){const m=nextEvent();if(m==null){toast('Nothing is scheduled. Pause a live service first.');return;}d().t=m;fire();sync();render();}
+function back(){}
+/* ── actions ── */
+function pauseNow(list,k,key){const s0=snap(),x=d(),w=R(),names=[],ret=[];
+ list.live.forEach(o=>{const u=untilOf(o,k,key);x.p[o]=x.p[o]||{};x.p[o][k]={until:u,kind:key,who:w,start:x.t,stillAt:u==null?toAbs(o,openFrom(o,k,loc(o),0)):null};names.push(nm(o));ret.push(u==null?'until you turn it on':'back '+bk(o,u));});
+ list.off.forEach(o=>{DB.om[o][k]=false;x.by[o]=x.by[o]||{};x.by[o][k]=w;});
+ const uniq=[...new Set(ret)];let msg=SVN[k]+' paused at '+jo(list.live)+(uniq.length===1?', '+uniq[0]:'')+'.';if(list.off.length)msg+=' Switched off at '+jo(list.off)+'.';
+ SV.dlg=null;ov();done(msg,s0);}
+function switchOff(os,k){const s0=snap(),x=d(),w=R();os.forEach(o=>{DB.om[o][k]=false;delete (x.p[o]||{})[k];x.by[o]=x.by[o]||{};x.by[o][k]=w;});done(SVN[k]+' switched off at '+jo(os)+'. Its settings are kept.',s0);}
+function requestOff(os,k){const live=os.filter(o=>st(o,k).s==='live'),rest=os.filter(o=>!live.includes(o));
+ if(!live.length){switchOff(rest,k);return;}SV.dlg={k,live,off:rest};ov();}
+function canOn(o,k){if(R()==='manager'&&d().by[o]&&d().by[o][k]==='owner'){toast('Only an owner can turn this back on. The owner switched it off.');return false;}return true;}
+function switchOn(os,k){const s0=snap(),x=d(),a=os.filter(o=>canOn(o,k));if(!a.length)return;a.forEach(o=>{DB.om[o][k]=true;if(x.by[o])delete x.by[o][k];});done(SVN[k]+' turned on at '+jo(a)+'.',s0);}
+function tog(o,k){if(R()==='staff')return;if(svcOf(o,k))requestOff([o],k);else switchOn([o],k);}
+function bulk(k){const os=OUTLETS.map(o=>o.id),on=os.filter(o=>svcOf(o,k));if(on.length<os.length)switchOn(os.filter(o=>!svcOf(o,k)),k);else requestOff(os,k);}
+function turnOnNow(o,k){const s0=snap(),x=d();if(!(x.p[o]&&x.p[o][k]))return;delete x.p[o][k];done(SVN[k]+' is back on at '+nm(o)+'.',s0);}
+function canAdd(o,k){const p=d().p[o]&&d().p[o][k];if(k!=='ord'||!p||p.until==null||p.kind==='tom')return false;const nl=p.until+30+tz(o)*60,lo=lastOrd(o,k,nl);return lo!=null&&nl<lo;}
+function add30(o,k){if(!canAdd(o,k)){toast('That would end after last orders.');return;}const s0=snap(),p=d().p[o][k];p.until+=30;p.soon=false;done('Ordering at '+nm(o)+' now comes back '+bk(o,p.until)+'.',s0);}
+function goLive(o,k){if(S.outlet==='all'&&OUTLETS.length>1&&k==='ord')pickOutlet(o);
+ if(k==='ord'){window.setOutletLive(o);sync();render();toast('Ordering is live at '+nm(o)+'.');}else{if(TS.open)TS.open('go');else go('overview');}}
+function nav(o,k,key){if(S.outlet==='all'&&OUTLETS.length>1&&o)pickOutlet(o);if(k==='res'||key==='res'){TS.open('res');return;}
+ if(key==='menu'){go('menu');return;}goSet({svc:'ord-svc',tax:'ord-tax',pay:'ord-pay'}[key]||'ord-svc');}
+/* nudge actions */
+const nrefs=n=>n.refs.map(r=>r.o);
+function nAdd(id){const n=d().n.find(x=>x.id===id);if(!n)return;const s0=snap(),ok=[];nrefs(n).forEach(o=>{if(canAdd(o,n.k)){const p=d().p[o][n.k];p.until+=30;p.soon=false;ok.push(o);}});
+ if(!ok.length){toast('Cannot add 30 minutes. It would end after last orders.');return;}validate();done('Ordering at '+jn(ok.map(nm))+' now comes back 30 minutes later.',s0);}
+function nKeepOff(id){const n=d().n.find(x=>x.id===id);if(!n)return;const s0=snap(),x=d(),w=R();
+ nrefs(n).forEach(o=>{const p=x.p[o]&&x.p[o][n.k];if(!p)return;
+  if(n.type==='still'){p.keepOff=true;return;}
+  if(w==='manager'){p.until=toAbs(o,openFrom(o,n.k,p.until+tz(o)*60,1)-0);p.kind='tom';p.soon=false;}
+  else{p.until=null;p.kind='open';p.keepOff=true;}});
+ validate();done(SVN[n.k]+' stays off at '+jn(nrefs(n).map(nm))+(w==='manager'?' until the following opening.':'. Turn it on when you are ready.'),s0);}
+function nTurnOn(id){const n=d().n.find(x=>x.id===id);if(!n)return;const s0=snap(),x=d();nrefs(n).forEach(o=>{if(x.p[o])delete x.p[o][n.k];});const a=nrefs(n);validate();done(SVN[n.k]+' is back on at '+jn(a.map(nm))+'.',s0);}
+function nPauseAgain(id){const n=d().n.find(x=>x.id===id);if(!n)return;endN(n);requestOff(nrefs(n),n.k);render();}
+function nDismiss(id){const n=d().n.find(x=>x.id===id);if(n){endN(n);render();}}
+/* ── nudge text ── */
+function ntext(n){const a=jo(nrefs(n)),S_=SVN[n.k];
+ if(n.type==='soon')return S_+' at '+a+' comes back on '+bk(nrefs(n)[0],n.refs[0].until)+'.';
+ if(n.type==='back')return S_+' is back on at '+a+'.';return S_+' is still off at '+a+'.';}
+function nacts(n){const id=n.id,b=(l,f,c)=>'<button class="btn '+(c||'btn-line')+' btn-sm" onclick="SV.'+f+'('+id+')">'+l+'</button>';
+ if(n.type==='soon')return (n.k==='ord'&&nrefs(n).some(o=>canAdd(o,'ord'))?b('Add 30 min','nAdd'):'')+b('Keep off','nKeepOff');
+ if(n.type==='back')return b('Pause again','nPauseAgain');return (R()==='owner'?b('Turn on','nTurnOn'):'')+b('Keep off','nKeepOff');}
+function chan(){const c=(S.notif&&S.notif.sv)||{e:true,s:true};return c.s&&c.e?'Also sent by text and email':c.s?'Also sent by text':c.e?'Also sent by email':'';}
+/* ── overlays: pause dialog, new outlet services ── */
+function ov(){let el=document.getElementById('sv-ov');if(!el){el=document.createElement('div');el.id='sv-ov';document.body.appendChild(el);}
+ const g=SV.dlg,n=SV.nw;if(!g&&!n){el.innerHTML='';return;}
+ if(g){const all=g.live.concat(g.off),title='Turn off '+SVL[g.k]+' at '+jo(all)+' for how long?',w=R(),o0=g.live;
+  const opn=g.live.map(o=>open(o,g.k)).reduce((a,b)=>a+b,0);
+  const L=opts(g.k).map(op=>{let dis='',times=o0.map(o=>{const u=untilOf(o,g.k,op[0]);return u==null?null:bk(o,u);});
+   if(op[0]==='open'&&w==='manager')dis='Only an owner can choose this.';
+   if(op[2]){const bad=o0.filter(o=>{const l=loc(o)+op[2],lo=lastOrd(o,g.k,loc(o));return lo==null||l>lo;});if(bad.length){const o=bad[0],lo=lastOrd(o,g.k,loc(o));dis=lo==null?'Closed today at '+nm(o)+'.':'Would end after last orders at '+f12(lo)+(o0.length>1?' at '+nm(o):'')+'.';}}
+   const uniq=[...new Set(times)];const ts=op[0]==='open'?'Stays off until you turn it on':(uniq.length===1?'Back '+uniq[0]:o0.map((o,i)=>nm(o)+' '+times[i]).join(' · '));
+   return '<button class="sv-op" '+(dis?'disabled':'')+' onclick="SV.pick(\''+op[0]+'\')"><span><b>'+op[1]+'</b>'+(dis?'<i>'+E(dis)+'</i>':'')+'</span><span class="sv-t">'+(dis?'':E(ts))+'</span></button>';}).join('');
+  el.innerHTML='<div class="modal-ov" onmousedown="if(event.target===this)SV.close()"><div class="modal" role="dialog" aria-modal="true" aria-label="'+E(title)+'"><div class="h2">'+E(title)+'</div>'+
+   '<div class="fh">Calls in progress finish normally. '+(opn?opn+' open '+(g.k==='ord'?'order'+(opn>1?'s':''):'booking'+(opn>1?'s':''))+' stay'+(opn>1?'':'s')+' visible so your team can finish '+(opn>1?'them':'it')+'.':'There are no open '+(g.k==='ord'?'orders':'bookings')+' right now.')+'</div>'+
+   (g.off.length?'<div class="fh">'+E(jo(g.off))+' '+(g.off.length>1?'are':'is')+' not live yet, so '+(g.off.length>1?'they switch':'it switches')+' off straight away.</div>':'')+
+   '<div class="sv-ops">'+L+'</div><div class="f"><button class="btn btn-dark" onclick="SV.close()">Keep it on</button></div></div></div>';return;}
+ const o=n.id;el.innerHTML='<div class="modal-ov"><div class="modal" role="dialog" aria-modal="true"><div class="h2">Which services should '+E(nm(o))+' have?</div><div class="fh">Chosen from your first outlet. You can change this later in Settings › Services.</div><div class="ts-pick sv-pick">'+
+  '<div class="ts-pk on always"><span class="bx">✓</span><b>Questions & answers</b><span class="d">Answers questions, like hours and menu</span><span class="l">Always on</span></div>'+
+  ['res','ord'].map(k=>'<button class="ts-pk '+(n[k]?'on':'')+'" aria-pressed="'+n[k]+'" onclick="SV.nwTog(\''+k+'\')"><span class="bx">'+(n[k]?'✓':'')+'</span><b>'+SVN[k]+'</b><span class="d">'+(k==='res'?'Books tables':'Takes pickup and delivery orders')+'</span></button>').join('')+'</div>'+
+  '<div class="f"><button class="btn btn-ghost" onclick="SV.nw=null;SV.ov()">Back</button><button class="btn btn-dark" onclick="SV.nwGo()">Continue</button></div></div></div>';}
+function pick(key){const g=SV.dlg;if(!g)return;pauseNow({live:g.live,off:g.off},g.k,key);}
+function close(){SV.dlg=null;ov();}
+/* new outlet: ask services first */
+const uo=window.JR&&JR.unlockGo;
+if(uo){JR.unlockGo=function(){const id=S.unlock&&S.unlock.id;if(!id||d().asked[id]){return uo.apply(this,arguments);}const f=OUTLETS[0]&&DB.om[OUTLETS[0].id]||{res:true,ord:true};SV.nw={id,res:!!f.res,ord:!!f.ord};ov();};}
+function nwGo(){const n=SV.nw;if(!n)return;SV.nw=null;d().asked[n.id]=true;ov();uo();const o=DB.om[n.id]||(DB.om[n.id]={});o.res=n.res;o.ord=n.ord;sync();render();}
+/* ── page ── */
+const SVC_D={res:'Books tables',ord:'Takes pickup and delivery orders'};
+function pillOf(s,o,k){const x=st(o,k);
+ if(x.s==='off')return pill('p-grey','Off');
+ if(x.s==='needs')return pill('p-amber','Needs setup');
+ if(x.s==='ready')return pill('p-mint','Ready');
+ if(x.s==='live')return pill('p-green','Live');
+ return pill('p-amber',x.p.until==null?'Paused until you turn it on':'Paused, back '+bk(o,x.p.until));}
+function acts(o,k,all){const x=st(o,k),b=(l,f)=>'<button class="u-link" onclick="'+f+'">'+l+'</button>',w=R();
+ if(x.s==='needs'){const m=x.m[0],extra=k==='res'?'':(x.m.length+' step'+(x.m.length>1?'s':'')+' left · ');return '<span class="small muted">'+(k==='res'?x.m[0].n+' step'+(x.m[0].n>1?'s':'')+' left · ':extra)+'</span>'+b('Next: '+m.l,'SV.nav(\''+o+'\',\''+k+'\',\''+m.go+'\')');}
+ if(x.s==='ready')return '<span class="small muted">Setup done · not live yet · </span>'+b('Go live','SV.goLive(\''+o+'\',\''+k+'\')');
+ if(x.s==='paused'){return b('Turn on now','SV.on(\''+o+'\',\''+k+'\')')+(canAdd(o,k)?' · '+b('Add 30 min','SV.a30(\''+o+'\',\''+k+'\')'):'');}
+ return '';}
+function cellOf(o,k){const own=d().by[o]&&d().by[o][k]==='owner'&&R()==='manager'&&!svcOf(o,k);return '<div class="sv-c"><div class="sv-h">'+otog(svcOf(o,k),SVN[k]+' at '+nm(o),'SV.tog(\''+o+'\',\''+k+'\')',own)+pillOf('',o,k)+'</div><div class="sv-a">'+acts(o,k)+(own?'<span class="small muted">Switched off by an owner</span>':'')+'</div></div>';}
+function card(k,o){/* single outlet card */const on=svcOf(o,k),x=st(o,k),own=d().by[o]&&d().by[o][k]==='owner'&&R()==='manager'&&!on;
+ return '<div class="ts-pk '+(on?'on':'')+(x.s==='paused'?' sv-paused':'')+'"><button class="bx" aria-label="'+SVN[k]+' at '+E(nm(o))+'" aria-pressed="'+on+'" '+(own?'disabled':'')+' onclick="SV.tog(\''+o+'\',\''+k+'\')">'+(on?'✓':'')+'</button><b>'+SVN[k]+'</b><span class="d">'+SVC_D[k]+'</span><div class="sv-s">'+pillOf('',o,k)+'</div><div class="sv-a">'+acts(o,k)+(own?'<span class="small muted">Switched off by an owner</span>':'')+'</div></div>';}
+function qa(){return '<div class="ts-pk on always" style="cursor:default"><span class="bx" style="background:var(--tk-mint);border-color:var(--tk-mint);color:#06231e">✓</span><b>Questions & answers</b><span class="d">Answers questions, like hours and menu</span><span class="l">Always on</span></div>';}
+function aggCard(k){const os=OUTLETS.map(o=>o.id),N=os.length,n=os.filter(o=>svcOf(o,k)).length,sts=os.filter(o=>svcOf(o,k)).map(o=>st(o,k).s),c=s=>sts.filter(x=>x===s).length;
+ const parts=[c('live')?c('live')+' live':'',c('paused')?c('paused')+' paused':'',c('ready')?c('ready')+' ready':'',c('needs')?c('needs')+' needs setup':''].filter(Boolean);
+ return '<div class="ts-pk '+(n?'on':'')+'"><button class="bx" aria-label="'+SVN[k]+' at every outlet" aria-pressed="'+(n===N)+'" onclick="SV.bulk(\''+k+'\')">'+(n===N?'✓':n?'–':'')+'</button><b>'+SVN[k]+'</b><span class="d">'+SVC_D[k]+'</span><div class="sv-s">'+(n===N?pill('p-green','On at all '+N+' outlets'):n?pill('p-amber','On at '+n+' of '+N+' outlets'):pill('p-grey','Off at all outlets'))+'</div><div class="sv-a"><span class="small muted">'+E(parts.join(' · '))+'</span></div></div>';}
+SET.mods=function(){const all=S.outlet==='all'&&OUTLETS.length>1,o=all?null:(S.outlet==='all'?OUTLETS[0].id:S.outlet);
+ if(R()==='staff')return sH('Services','',all?'all':'')+'<div class="banner b-dust">'+I.lock+'<div><b>Staff cannot change services.</b> A Manager or Owner turns services on or off.</div></div>';
+ const rl=R()==='manager'?'<div class="banner b-dust">'+I.lock+'<div>You manage '+E(jn(OUTLETS.map(x=>nm(x.id))))+'. You can pause a live service for a set time and turn a pause off early. Only an owner can switch one off for good or turn it back on.</div></div>':'';
+ if(!all)return sH('Services','What '+BRAND.agent+' does on calls at '+E(nm(o))+'. Switching a service off keeps its settings.')+rl+'<div class="ts-pick sv-grid">'+qa()+card('res',o)+card('ord',o)+'</div>';
+ return sH('Services','What '+BRAND.agent+' does on calls, for every outlet at once or one at a time. Switching a service off keeps its settings.','all')+rl+'<div class="ts-pick sv-grid">'+qa()+aggCard('res')+aggCard('ord')+'</div>'+
+  '<div class="scard"><div class="h3">By outlet</div><div class="tblw"><table class="tbl"><thead><tr><th>Outlet</th><th>Reservations</th><th>Ordering</th></tr></thead><tbody>'+OUTLETS.map(x=>'<tr><td style="font-weight:600;white-space:nowrap">'+E(x.name)+'</td><td>'+cellOf(x.id,'res')+'</td><td>'+cellOf(x.id,'ord')+'</td></tr>').join('')+'</tbody></table></div></div>';};
+/* ── post-render: nudges, bell, clock, nav badges, paused banners ── */
+function scope(k){const os=S.outlet==='all'?OUTLETS.map(o=>o.id):[S.outlet];return os.filter(o=>st(o,k).s==='paused');}
+function post(){validate();
+ let nd=document.getElementById('sv-nd');if(!nd){nd=document.createElement('div');nd.id='sv-nd';document.body.appendChild(nd);}
+ const act=d().n.filter(n=>n.st==='active');
+ nd.innerHTML=act.map(n=>'<div class="banner b-dust sv-n" role="status">'+I.bell+'<div><div>'+E(ntext(n))+'</div>'+(chan()?'<div class="small muted">'+chan()+'</div>':'')+'<div class="sv-na">'+nacts(n)+'</div></div><button class="sd-x2" aria-label="Dismiss" onclick="SV.nd('+n.id+')">✕</button></div>').join('');
+ const top=document.querySelector('.top');
+ if(top){let c=top.querySelector('.sv-clk');if(!c){c=document.createElement('div');c.className='sv-clk';top.insertBefore(c,top.querySelector('.ibtn')||null);}
+  c.innerHTML='<span class="sv-ck">Prototype clock</span><b>'+DN[dow(d().t)]+' '+f12(d().t)+'</b><button class="btn btn-line btn-sm" onclick="SV.skip()">Skip to the next nudge</button>';
+  const bl=top.querySelector('.ibtn[aria-label="Notifications"]');if(bl){bl.setAttribute('onclick','SV.bell()');const un=d().n.some(n=>!n.read);const dot=bl.querySelector('.dot');if(un&&!dot)bl.insertAdjacentHTML('beforeend','<span class="dot"></span>');if(!un&&dot)dot.remove();}}
+ document.querySelectorAll('.rail-nav .nav').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/go\('(orders|reservations)'\)/);if(!m)return;const k=m[1]==='orders'?'ord':'res';if(!scope(k).length)return;const old=b.querySelector('.bdg');if(old)old.remove();b.insertAdjacentHTML('beforeend','<span class="bdg off">Paused</span>');});
+ if(S.route==='orders'||S.route==='reservations'){const k=S.route==='orders'?'ord':'res',ps=scope(k),sc=document.querySelector('#view .scroll');
+  if(ps.length&&sc&&sc.firstElementChild&&!sc.querySelector('.sv-pb')){const times=ps.map(o=>{const p=d().p[o][k];return p.until==null?'until turned on':'back '+bk(o,p.until);});
+   const h='<div class="banner b-dust sv-pb" style="margin-bottom:14px">'+I.clock+'<div><b>'+SVN[k]+' paused at '+E(jn(ps.map(nm)))+', '+E([...new Set(times)].join(' · '))+'.</b> Open '+(k==='ord'?'orders':'bookings')+' stay here so your team can finish them.</div>'+(ps.length===1?'<button class="btn btn-line btn-sm" onclick="SV.on(\''+ps[0]+'\',\''+k+'\')">Turn on now</button>':'')+'</div>';
+   sc.firstElementChild.insertAdjacentHTML('afterbegin',h);}}
+}
+function bell(){const el=document.getElementById('sv-bell');if(el){el.remove();return;}d().n.forEach(n=>n.read=true);
+ const b=document.createElement('div');b.id='sv-bell';b.className='acct-menu';const all=d().n;
+ b.innerHTML='<div class="sv-bh">Notifications</div>'+(all.length?all.map(n=>'<div class="sv-bi'+(n.st==='active'?' act':'')+'"><div>'+E(ntext(n))+'</div><div class="small muted">'+DN[dow(n.at)]+' '+f12(n.at)+(n.st==='past'?' · Past':' · Now')+'</div></div>').join(''):'<div class="sv-bi muted">No notifications yet.</div>');
+ document.body.appendChild(b);render();}
+document.addEventListener('click',e=>{const b=document.getElementById('sv-bell');if(b&&!e.target.closest('#sv-bell')&&!e.target.closest('.ibtn[aria-label="Notifications"]'))b.remove();});
+const r0=render;render=function(){r0();post();};
+/* guards: other saves never touch the services choice */
+window.toggleOrd=function(){goSet('mods');};
+const tt=TS.toggle;TS.toggle=function(k){if(DB.svSaved){SV.bulk(k);return;}return tt.apply(this,arguments);};
+window.addEventListener('message',e=>{if(e.data&&e.data.tringg==='enter')DB.svSaved=true;});
+window.SV={d,st,tog,bulk,on:turnOnNow,a30:add30,goLive,nav,skip,pick,close,ov,bell,nAdd,nKeepOff,nTurnOn,nPauseAgain,nd:nDismiss,undo,nwGo,nwTog:k=>{SV.nw[k]=!SV.nw[k];ov();},fmt:f12,lastOrd,loc,steps,fire,post};
+})();
+</script>
+<style>
+.sv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sv-grid .ts-pk,.sv-pick .ts-pk{cursor:default}
+.ts-pk .bx{font:inherit;cursor:pointer;padding:0}.ts-pk .bx[disabled]{opacity:.5;cursor:not-allowed}
+.sv-pick{grid-template-columns:1fr;margin-top:6px}.sv-pick .ts-pk{cursor:pointer}
+.sv-s{margin-top:8px}.sv-a{margin-top:8px;font-size:13.5px;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.sv-c{display:flex;flex-direction:column;gap:6px}.sv-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sv-c .sv-a{margin-top:0}
+.sv-ops{display:flex;flex-direction:column;gap:10px}
+.sv-op{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;border:1.5px solid var(--border);border-radius:14px;background:var(--panel);padding:13px 16px;font:inherit;cursor:pointer}
+.sv-op:hover:not([disabled]){border-color:var(--ink)}.sv-op[disabled]{opacity:.55;cursor:not-allowed}.sv-op i{display:block;font-style:normal;font-size:12.5px;color:var(--ink-50);margin-top:2px}.sv-t{font-size:13px;color:var(--ink-50);text-align:right}
+.sv-un{margin-left:12px;background:none;border:0;color:#fff;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+#sv-nd{position:fixed;top:72px;right:24px;width:400px;max-width:calc(100vw - 32px);z-index:130;display:flex;flex-direction:column;gap:10px}
+.sv-n{box-shadow:var(--e3);align-items:flex-start}.sv-n>div{flex:1}.sv-na{display:flex;gap:8px;margin-top:10px}
+.sv-n .sd-x2{background:none;border:0;cursor:pointer;color:inherit}
+.sv-clk{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:13px}.sv-ck{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-50)}.sv-clk .btn{white-space:nowrap}
+#sv-bell{position:fixed;top:66px;right:70px;bottom:auto;left:auto;width:380px;max-height:70vh;overflow:auto;z-index:140}
+.sv-bh{padding:14px 18px;font-weight:600;border-bottom:1px solid var(--border)}.sv-bi{padding:12px 18px;border-bottom:1px solid var(--border);font-size:14px}.sv-bi.act{background:var(--dust-50)}
+.role-staff .sn[onclick*="'mods'"]{display:none}.sv-s .pill{white-space:normal;height:auto;min-height:26px;padding-top:3px;padding-bottom:3px}.sv-n .btn{margin-left:0}
 </style>
