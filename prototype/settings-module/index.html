@@ -2518,27 +2518,6 @@ function ordPage(){
 /* Auto-accept (auto-accept): lives on the POS connection page */
 function aaMinOf(id){DB.aaMin=DB.aaMin||{};return DB.aaMin[id]||15;}
 function aaMinSet(id,m){DB.aaMin=DB.aaMin||{};DB.aaMin[id]=m;render();toast('Orders not accepted in '+m+' min are cancelled and refunded');}
-function aaPick(id,v){aaSet(id,v);render();toast('Auto-accept '+(v?'on':'off')+' at '+ON(id).short+(v?'':'. Accept orders in Needs approval.'));}
-function aaAll(v){if(!isOwner())return;DB.aaDefault=v;DB.aaExc={};aaSync();render();toast('Auto-accept '+(v?'on':'off')+' at every outlet');}
-function aaSection(){
- const one=S.outlet!=='all',own=isOwner();
- const opts=[[true,'Auto-accept on','Orders go straight to the kitchen as soon as the caller pays.'],[false,'Auto-accept off','You accept each order in Orders before the kitchen starts.']];
- const tp=tip('After acceptance the caller can’t change or cancel by phone: the agent flags a cancellation request and connects them to the restaurant.');
- if(one){const id=S.outlet,o=ON(id),on=!!DB.autoAccept[id],m=aaMinOf(id),pos=o.pos&&DB.posSync?o.pos:'';
-  const after=pos?'Accepted orders are sent to '+esc(pos)+', which then controls the status.':'Statuses are updated on this dashboard.';
-  return `<div class="scard aa-c" id="ordsec-acc"><div class="scard-h"><div><div class="h2">Auto-accept${tp}</div><div class="fh">Should phone orders wait for your OK?</div></div></div>
-  <div class="aa-opts" role="radiogroup" aria-label="Auto-accept">${opts.map(x=>`<button class="aa-o ${on===x[0]?'on':''}" role="radio" aria-checked="${on===x[0]}" onclick="aaPick('${id}',${x[0]})"><span class="aa-r"></span><span><b>${x[1]}</b><span>${x[0]?x[2]:'Not accepted in '+m+' min? It’s cancelled and paid orders are refunded.'}</span></span></button>`).join('')}</div>
-  ${on?'':`<div class="aa-t"><div><b>Time to accept</b><span>Orders nobody accepts in time are cancelled.</span></div><div class="segp sm">${[5,10,15].map(x=>`<button class="${m===x?'on':''}" onclick="aaMinSet('${id}',${x})">${x} min</button>`).join('')}</div></div>`}
-  <div class="aa-n">${I.arrow}<span><b>Then:</b> ${after}</span></div></div>`;}
- const rows=OUTLETS.map(x=>{if(!svcOf(x.id,'ord'))return `<tr class="aa-off"><td style="font-weight:600">${esc(x.name)}</td><td class="small">Ordering isn’t turned on here yet. <button class="u-link" onclick="pickOutlet('${x.id}');S.set='mods';render()">Turn it on</button></td></tr>`;
-  const on=!!DB.autoAccept[x.id],pos=x.pos&&DB.posSync;
-  return `<tr><td style="font-weight:600">${esc(x.name)}${pos?`<span class="aa-pos">${esc(x.pos)}</span>`:''}</td><td><div class="segp sm aa-seg" role="radiogroup" aria-label="Auto-accept at ${esc(x.name)}">${[[true,'On'],[false,'Off']].map(y=>`<button class="${on===y[0]?'on':''}" role="radio" aria-checked="${on===y[0]}" onclick="aaPick('${x.id}',${y[0]})">${y[1]}</button>`).join('')}</div></td></tr>`;}).join('');
- const allOn=OUTLETS.every(x=>DB.autoAccept[x.id]),allOff=OUTLETS.every(x=>!DB.autoAccept[x.id]);
- return `<div class="scard aa-c" id="ordsec-acc"><div class="scard-h"><div><div class="h2">Auto-accept${tp}</div><div class="fh">Choose, for each outlet, whether phone orders wait for your OK.</div></div></div>
-  <div class="aa-two">${opts.map(x=>`<div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>
-  ${own?`<div class="aa-all"><span>Set every outlet to</span><div class="dchips"><button class="${allOn?'on':''}" onclick="aaAll(true)">Auto-accept on</button><button class="${allOff?'on':''}" onclick="aaAll(false)">Auto-accept off</button></div></div>`:''}
-  <div class="tblw"><table class="tbl"><thead><tr><th>Outlet</th><th>Auto-accept</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <div class="small muted"><b>New outlets start with:</b> Auto-accept ${DB.aaDefault?'on':'off'}. Only new orders follow a change.</div></div>`;}
 function posOne(){const o=ON(S.outlet),has=!!o.pos;
   return sH('POS connection','')+(has?`<div class="scard"><div class="scard-h"><span class="stat-ic ic-mint" style="width:44px;height:44px">${I.pos}</span><div><div class="h3">${esc(o.pos)} · ${esc(o.short)}${tip('When a POS is connected it is the source of truth: statuses after hand-off come from it, and staff move orders there.')}</div><div class="fh">Menu synced 4 min ago · status webhooks on</div></div><div class="r">${otog(DB.posSync,'POS sync','togglePos()')}</div></div>
    <div class="flow"><div class="fnode"><div class="k">Tringg</div><div class="t">Order accepted</div><div class="s">Sent to ${esc(o.pos)}</div></div><span class="farrow">${I.arrow}</span><div class="fnode"><div class="k">${esc(o.pos)}</div><div class="t">Ready</div><div class="s">Updates the order here</div></div><span class="farrow">${I.arrow}</span><div class="fnode g"><div class="k">${esc(o.pos)}</div><div class="t">Completed</div><div class="s">Picked up or delivered</div></div></div></div>
@@ -3594,6 +3573,12 @@ const SPEC={
  settings:['Ordering settings live in the All outlets view with per-outlet rows or tabs. The single-outlet view keeps phone, info, hours and FAQ, plus that outlet’s own Delivery & pickup, which is the same data as the All outlets page. A new outlet starts empty with a “Set up delivery & pickup” button.',[
   ['open','Payments run through Stripe','A US Stripe entity. Each restaurant has its own Stripe account and money goes straight to it. The restaurant pays the card fee. Tringg takes no cut per order, only a flat subscription. Payouts and refunds are seen on the Stripe dashboard.'],
   ['decision','Pay on the call or after the call','Configurable. On the call: The agent stays on the line until the caller pays. After the call: The agent texts the link and ends the call, which costs less because every minute is billed.'],
+  ['decision','Where a save goes','One outlet exists: a save sets the All outlets value. Once a second outlet exists, a save inside an outlet (the first included) becomes that outlet’s own setting. A save in All outlets changes every outlet except those with their own setting.'],
+  ['decision','Own settings are per field, shown in All outlets','Each shared page shows the shared values on top and “Outlets with their own settings” below, each with Use all outlets, which drops the own value so the outlet follows the shared one again. The settings menu shows how many outlets have their own.'],
+  ['decision','Adding and removing entries','Add an outlet: it copies All outlets, never another outlet’s own settings. Add an entry inside an outlet: it exists only there and is listed in All outlets under that outlet. Remove a shared entry inside an outlet: removed only there. Remove it in All outlets: removed everywhere except where an outlet has its own value. Adding in All outlets a name an outlet already uses makes one shared entry; that outlet keeps its own value.'],
+  ['decision','Always one outlet','Hours, phone number and delivery area belong to one outlet. Other outlets can’t be set up until the first is live. Pickup and delivery can’t both be off.'],
+  ['decision','Critical cases','Tax in a different city: taxes are copied, so a new outlet must confirm Taxes before go live. The first outlet changes role once a second exists: its edits no longer update the others, and every page says “Changes here stay at [outlet]” with a link to All outlets. Delivery on for everyone: it doesn’t start at an outlet until its area is drawn, and All outlets names who is missing one.'],
+  ['open','Menu: shared or per outlet','Shared menu with per-outlet prices, or a separate menu per outlet? The Settings for ordering PRD says separate.'],
   ['decision','Auto-accept is the merchant’s choice','With no POS connected it is on by default so no order is missed; the merchant can turn it off. With a POS connected, statuses after hand-off are locked here because the POS is the source of truth.'],
   ['decision','Ordering hours are separate','Many restaurants stop dine-in but keep takeaway or drive-thru open, so ordering hours can differ from opening hours, per service, with a last-order cut-off and special closures. Slots (Menu) set when menu items are served and always sit inside ordering hours.'],
   ['decision','Setup checklist in the navigation','A collapsible box lists what is left (menu, taxes, payments, pickup & delivery, ordering hours, go live). It disappears once every required step is done.'],
@@ -3844,7 +3829,7 @@ const delOn=id=>svcSet(id)&&!!DB.svc[id].del;
 const svcDone=()=>ids().every(svcSet);
 const taxDone=()=>!!DB.taxOk;
 const payDone=()=>!!DB.payOk;
-const needArea=()=>ids().filter(id=>delOn(id)&&!O(id).area);
+const needArea=()=>ids().filter(id=>delOn(id)&&!O(id).area);window.needAreaIds=needArea;window.drawArea=id=>area(id);
 const hasDel=()=>ids().some(delOn);
 const sharedDone=()=>menuDone()&&svcDone()&&taxDone()&&payDone();
 const ready=id=>menuDone()&&svcSet(id)&&taxDone()&&payDone()&&(!delOn(id)||!!O(id).area);
@@ -3951,13 +3936,13 @@ function addClose(){S.addO=null;renderAdd();}
 function addCreate(){const n=(document.getElementById('jra-n').value||'').trim(),a=(document.getElementById('jra-a').value||'').trim();if(!n){toast('Add a name');return;}S.addO=null;renderAdd();makeOutlet(n,a);}
 function makeOutlet(n,a,idHint){
  const sp=idHint?OUTLETS_ALL.find(o=>o.id===idHint):OUTLETS_ALL.find(o=>!OUTLETS.some(x=>x.id===o.id)&&!o.isNew&&!LOCKED.some(l=>l.id===o.id));if(!sp){toast('No more outlets in this demo');return;}
- const src=OUTLETS[0].id,id=sp.id,cl=x=>JSON.parse(JSON.stringify(x));
+ const src=(OUTLETS.find(o=>!(DB.svc[o.id]&&DB.svc[o.id].own&&DB.svc[o.id].set))||OUTLETS[0]).id,id=sp.id,cl=x=>JSON.parse(JSON.stringify(x));
  sp.name=n;sp.short=a||n.replace(/^ROSSA\s+/i,'');OUTLETS.push(sp);ROLE_OUT.owner=[...(ROLE_OUT.owner||[]),id];
  if(svcSet(src)){DB.svc[id]=cl(DB.svc[src]);DB.svc[id].own=false;DB.deliveryMode[id]=null;DB.zones[id]=[];if(H8()){const v=DB.svc[src],jj=jr(TS.get().d);if(!jj.def)jj.def={pick:v.pick,del:v.del,prep:v.prep,mi:v.rad?v.rad.mi:3,fee:v.rad?v.rad.fee:3,min:v.rad?v.rad.min:15};const dd=jj.def,s2=DB.svc[id];s2.pick=dd.pick;s2.prep=dd.prep;s2.del=dd.del;s2.rad=dd.del?{mi:dd.mi,fee:dd.fee,min:dd.min}:null;}}
  DB.items.forEach(i=>i.pg.forEach(g=>{if(g.outs.includes(src)&&!g.outs.includes(id))g.outs.push(id);}));
  (DB.wins||[]).forEach(w=>{if(w.outs&&w.outs.includes(src)&&!w.outs.includes(id))w.outs.push(id);});
- DB.taxes.forEach(t=>{if(t.outs.includes(src)&&!t.outs.includes(id))t.outs.push(id);});
- DB.autoAccept[id]=DB.autoAccept[src];if(DB.pre[src])DB.pre[id]=cl(DB.pre[src]);
+ DB.taxes.forEach(t=>{if(t.outs.length>=OUTLETS.length-1&&!t.outs.includes(id))t.outs.push(id);});
+ DB.autoAccept[id]=DB.aaDefault;
  const inherited=svcSet(src)&&menuDone();
  mut(j=>{const o=ensure(j,id);o.area=false;if(inherited)o.inherited=src;});
  S.outlet=id;S.dd=false;S.route=H6()?'overview':'orders';render();toast(sp.short+' added.'+(inherited?' It inherits the setup from '+nm(src)+'.':''));}
@@ -4096,14 +4081,14 @@ const osv=()=>S.osv||(S.osv={});
 const osg=(id,d)=>osv()[id]!==undefined?osv()[id]:d;
 function osKeep(){document.querySelectorAll('#sdlg [id^=os-]').forEach(e=>{osv()[e.id.slice(3)]=e.value;});}
 function osToggle(k){if(k==='menu'){go('menu');return;}S.osOpen=(osOpen()===k)?null:k;S.osv=null;render();}
-function osTog(id){osKeep();const def=id==='pick'?(osSvcDef().pick?'1':'0'):(id==='del'?(osSvcDef().del?'1':'0'):'0');osv()[id]=osg(id,def)==='1'?'0':'1';render();}
+function osTog(id){osKeep();const def=id==='pick'?(osSvcDef().pick?'1':'0'):(id==='del'?(osSvcDef().del?'1':'0'):'0');if(id==='pick'&&osg('pick',def)==='1'&&osg('del',osSvcDef().del?'1':'0')!=='1'){toast('Pickup and delivery can’t both be off.');render();return;}osv()[id]=osg(id,def)==='1'?'0':'1';render();}
 function osSet(id,v){osKeep();osv()[id]=v;render();}
 function osPickO(id){osKeep();const p=osv().picks||[];osv().picks=p.includes(id)?p.filter(x=>x!==id):p.concat(id);render();}
 const isOne=()=>S.outlet!=='all'&&!SO();
 const osNote=(k)=>'<div class="os-note"><div><b>This is set up once, for all outlets.</b><span>Go to All outlets to set it up. Every outlet then inherits it.</span></div><button class="ts-btn sm" onclick="JR.osToAll(\''+k+'\')">Go to All outlets</button></div>';
 function osToAll(k){if(H7()){S.xfer={k};render();return;}S.outlet='all';S.osOpen=k;S.osv=null;render();}
 const osSwDel=on=>'<button class="tog '+(on?'on':'')+'" role="switch" aria-checked="'+on+'" aria-label="del" onclick="JR.osTogDel()"></button>';
-function osTogDel(){osKeep();const cur=osg('del',osSvcDef().del?'1':'0')==='1';if(!cur&&!deliveryPayable()){toast('Delivery needs online payments or a cash rule first.');osv().del='1';render();return;}osv().del=cur?'0':'1';render();}
+function osTogDel(){osKeep();const cur=osg('del',osSvcDef().del?'1':'0')==='1';if(cur&&osg('pick',osSvcDef().pick?'1':'0')!=='1'){toast('Pickup and delivery can’t both be off.');render();return;}if(!cur&&!deliveryPayable()){toast('Delivery needs online payments or a cash rule first.');osv().del='1';render();return;}osv().del=cur?'0':'1';render();}
 function osToPay(){osKeep();S.set='ord-pay';S.sdlg=true;S.osv=null;render();}
 const osSvcDef=()=>{const dd=H8()&&S.outlet==='all'&&jr(TS.get().d).def;if(dd)return {pick:dd.pick!==false,prep:dd.prep||20,del:!!dd.del,mi:dd.mi||3,fee:dd.fee==null?3:dd.fee,min:dd.min==null?15:dd.min};const d=TS.get().d.svc||{},c=ids().filter(svcSet)[0],v=c?DB.svc[c]:null;return {pick:v?!!v.pick:d.pick!==false,prep:v&&v.prep?v.prep:d.prep||20,del:v?!!v.del:!!d.del,mi:v&&v.rad?v.rad.mi:(d.mi||3),fee:v&&v.rad?v.rad.fee:(d.fee==null?3:d.fee),min:v&&v.rad?v.rad.min:(d.min==null?15:d.min)};};
 function osField(l,n,c){return '<div class="os-r"><div><b>'+l+'</b>'+(n?'<span>'+n+'</span>':'')+'</div><div class="os-c">'+c+'</div></div>';}
@@ -4249,8 +4234,6 @@ function svcPage10(){const all=S.outlet==='all',multi=OUTLETS.length>1,id=S.outl
  else if(!multi)inh='<div class="inh"><b>Set once.</b><span>Other outlets copy these settings when you set them up'+(waiting?' ('+waiting+' waiting)':'')+', and you can change them for any outlet later.</span></div>';
  const nx=SHARED.find(x=>x!=='svc'&&!osDone(x));
  let h=head+inh+window.fxSvcCards({osg,osNum,osSw,osSwDel,osSvcDef,deliveryPayable,osv},nx?'Save and continue':'Save',all?'':areaBlock(id,osg('del',osSvcDef().del?'1':'0')==='1'));
- if(all&&multi){const ow=OUTLETS.filter(o=>DB.svc[o.id]&&DB.svc[o.id].own&&DB.svc[o.id].set);
-  if(ow.length)h+='<div class="scard"><div class="os-r" style="border:0;padding:0 0 6px"><div><b>Outlets with their own settings</b><span>They keep these when you save above.</span></div></div>'+ow.map(o=>{const v=DB.svc[o.id];return '<div class="os-r"><div><b>'+esc(o.short)+'</b><span>'+(v.pick?'Pickup ready in '+v.prep+' min':'Pickup off')+' · '+(v.del?'Delivery on':'Delivery off')+'</span></div><div class="os-c"><button class="btn btn-line btn-sm" onclick="JR.osResetSvc(\''+o.id+'\')">Use all outlets</button></div></div>';}).join('')+'</div>';}
  return h;}
 function svcPage8(){const all=S.outlet==='all',multi=OUTLETS.length>1,own=!all&&multi&&DB.svc[S.outlet]&&DB.svc[S.outlet].own,hasDef=!!jr(TS.get().d).def;
  const head=sH('Pickup & delivery',all?'How customers get their order. Applies to every outlet that has not set its own.':(multi?'How customers get their order at '+esc(nm(S.outlet))+'. Changes here apply to '+esc(nm(S.outlet))+' only.':'How customers get their order.'),all?'all':'');
@@ -5024,7 +5007,7 @@ window.fxTaxSave=function(){const t=S.fxTax;if(!String(t.n).trim()){toast('Name 
   const o=Object.assign({},t,{v:+t.v});const k=DB.taxes.findIndex(x=>x.id===t.id);if(t.id==='new'){o.id='t'+Date.now();DB.taxes.push(o);}else DB.taxes[k]=o;
   DB.taxOk=true;S.fxTax=null;toast('Tax saved.');render();};
 window.fxTaxDel=function(id){DB.taxes=DB.taxes.filter(t=>t.id!==id);S.fxTax=null;toast('Tax removed.');render();};
-window.fxTaxReuse=function(){const o=S.outlet;DB.taxes.forEach(t=>{if(!t.outs.includes(o))t.outs.push(o);});DB.taxReuse=DB.taxReuse||{};DB.taxReuse[o]=true;DB.taxOk=true;toast('Using the brand’s taxes at '+sn(o)+'.');render();};
+window.fxTaxReuse=function(){const o=S.outlet;DB.taxes.forEach(t=>{if(!t.outs.includes(o))t.outs.push(o);});DB.taxReuse=DB.taxReuse||{};DB.taxReuse[o]=true;DB.taxOk=true;toast('Taxes confirmed for '+sn(o)+'.');render();};
 function taxForm(){const t=S.fxTax,isNew=t.id==='new',one=S.outlet!=='all';
   const sec=(n,h,b)=>`<section class="fx-fs"><div class="fx-fh"><i>${n}</i><div><b>${h[0]}</b><span>${h[1]}</span></div></div>${b}</section>`;
   return back('Taxes','fxTaxCancel()')+sH(isNew?'Add tax':'Edit '+esc(t.n||'tax'),'Taxes are created for the brand. The agent reads the total back to callers, including these.',S.outlet==='all'?'all':'')+
@@ -5037,15 +5020,15 @@ function taxForm(){const t=S.fxTax,isNew=t.id==='new',one=S.outlet!=='all';
    <div><span class="fx-lb">Outlets</span>${one?`<div class="tag">${esc(sn(S.outlet))} only</div>`:`<div class="dchips">${OUTLETS.map(o=>`<button class="${t.outs.includes(o.id)?'on':''}" onclick="fxTaxOut('${o.id}')">${esc(o.short)}</button>`).join('')}</div>`}</div></div>`)+
   `<div class="os-f"><button class="ts-btn" onclick="fxTaxSave()">${isNew?'Add tax':'Save tax'}</button><button class="btn btn-line" onclick="fxTaxCancel()">Cancel</button>${isNew?'':`<button class="ts-link" style="margin-left:auto" onclick="fxTaxDel('${t.id}')">Remove tax</button>`}</div></div>`;}
 window.fxTaxPage=function(){if(S.fxTax)return taxForm();
-  const all=S.outlet==='all',multi=OUTLETS.length>1,id=S.outlet,list=all?DB.taxes:DB.taxes.filter(t=>t.outs.includes(id));
+  const all=S.outlet==='all',multi=OUTLETS.length>1,id=S.outlet,list=all?(multi?DB.taxes.filter(t=>t.outs.length!==1):DB.taxes):DB.taxes.filter(t=>t.outs.includes(id));
   const reuse=!all&&multi&&DB.taxes.length&&!(DB.taxReuse||{})[id]&&!list.length;
   const chS=t=>({'Delivery + Pickup':'Delivery & pickup','Delivery':'Delivery only','Pickup':'Pickup only'})[CH[t.ch]]||CH[t.ch];
   const scope=t=>!(all&&multi)?'':(t.outs.length===OUTLETS.length?'<em class="tx-sc" title="Applies to every outlet">All outlets</em>':'<em class="tx-sc" title="'+esc(t.outs.map(sn).join(', '))+'">'+(t.outs.length===1?esc(sn(t.outs[0])):t.outs.length+' outlets')+'</em>');
   const row=t=>`<div class="pg-r tx-row"><div><b>${esc(t.n)}</b><span>${t.calc==='Additive'?'Added on top':'Included in price'} · ${chS(t)}</span></div><div class="pg-c tx-c"><strong class="tx-v">${t.vt==='%'?t.v+'%':money(t.v)}</strong>${scope(t)}<button class="btn btn-line btn-sm" onclick="fxTaxEdit('${t.id}')">Edit</button></div></div>`;
   let h=sH('Taxes',all?'Set once for the brand. New outlets start with these.':'What is added to an order at '+esc(sn(id))+'.',all?'all':'');
-  if(reuse)h+=`<div class="scard fx-reuse"><div class="fx-fh"><i>↻</i><div><b>These taxes already exist for your brand</b><span>They were set up with your first outlet. Reuse them at ${esc(sn(id))}, or add different ones here.</span></div></div>${DB.taxes.map(row).join('').replace(/<div class="pg-c">.*?<\/div>/gs,'<div class="pg-c"></div>')}<div class="os-f"><button class="ts-btn" onclick="fxTaxReuse()">Reuse these taxes</button><button class="btn btn-line" onclick="fxTaxEdit('new')">Add a different tax</button></div></div>`;
+  if(reuse)h+=`<div class="scard fx-reuse"><div class="fx-fh"><i>↻</i><div><b>Confirm taxes for ${esc(sn(id))}</b><span>Copied from All outlets. Tax can differ by city, so check these before you go live.</span></div></div>${DB.taxes.map(row).join('').replace(/<div class="pg-c">.*?<\/div>/gs,'<div class="pg-c"></div>')}<div class="os-f"><button class="ts-btn" onclick="fxTaxReuse()">Confirm these taxes</button><button class="btn btn-line" onclick="fxTaxEdit('new')">Add a different tax</button></div></div>`;
   else h+=`<div class="scard">${list.length?list.map(row).join(''):`<div class="pg-r"><div><b>No tax added yet</b><span>Add the tax you charge. The agent reads the total, including tax, back to callers.</span></div></div>`}
-   <div class="os-f"><button class="${list.length?'btn btn-line':'ts-btn'}" onclick="fxTaxEdit('new')">+ Add tax</button>${list.length&&!DB.taxOk?'<button class="ts-btn" onclick="JR.osTaxOk()">Taxes look right</button>':''}${!list.length&&!DB.taxOk?'<button class="ts-link" onclick="JR.osNoTax()">We charge no tax</button>':''}</div>${!all&&multi&&(DB.taxReuse||{})[id]?`<p class="os-hint"><span class="stk ok">Reusing brand taxes</span> Change them in All outlets to update every outlet.</p>`:''}</div>
+   <div class="os-f"><button class="${list.length?'btn btn-line':'ts-btn'}" onclick="fxTaxEdit('new')">+ Add tax</button>${list.length&&!DB.taxOk?'<button class="ts-btn" onclick="JR.osTaxOk()">Taxes look right</button>':''}${!list.length&&!DB.taxOk?'<button class="ts-link" onclick="JR.osNoTax()">We charge no tax</button>':''}</div>${!all&&multi&&(DB.taxReuse||{})[id]?`<p class="os-hint"><span class="stk ok">Same as all outlets</span> Change them in All outlets to update every outlet.</p>`:''}</div>
    <p class="os-hint">Taxes will later come from your POS. Until then they are created here.</p>`;
   return h;};
 
@@ -5224,4 +5207,103 @@ window.fxMorePage=function(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?D
 .role-staff .spage .aa-o,.role-staff .spage .aa-seg button{pointer-events:none;opacity:.55}
 @media(max-width:700px){.aa-two{grid-template-columns:1fr}}
 </style>
+<script>/* ── Outlet settings flow: one shared layer for every outlet-scoped page ──
+   Where a save goes, own settings, Use all outlets, counts in the menu. See "Where a save goes" in the spec. */
+(function(){
+const sn=id=>{try{return ON(id).short||ON(id).name}catch(e){return id}};
+const multi=()=>OUTLETS.length>1;
+const money=v=>'$'+(+v).toFixed(2).replace(/\.00$/,'');
+const cut=()=>DB.taxCut||(DB.taxCut={});
+const taxOwn=id=>DB.taxes.filter(t=>t.outs.length===1&&t.outs[0]===id);
+const taxCutAt=id=>DB.taxes.filter(t=>(cut()[t.id]||[]).includes(id));
+const PAYM={online:'Card link',store:'At pickup',both:'Card link and at pickup'};
+const PG={
+ 'ord-svc':{own:id=>{const v=DB.svc[id];return !!(v&&v.own&&v.set);},
+  sum:id=>{const v=DB.svc[id];return (v.pick?'Pickup ready in '+v.prep+' min':'Pickup off')+' · '+(v.del?'Delivery on':'Delivery off');},
+  reset:id=>JR.osResetSvc(id)},
+ 'ord-tax':{own:id=>taxOwn(id).length>0||taxCutAt(id).length>0,
+  sum:id=>taxOwn(id).map(t=>esc(t.n)+' '+(t.vt==='%'?t.v+'%':money(t.v))).concat(taxCutAt(id).map(t=>'No '+esc(t.n))).join(' · '),
+  reset:id=>{DB.taxes=DB.taxes.filter(t=>!(t.outs.length===1&&t.outs[0]===id));DB.taxes.forEach(t=>{const c=cut()[t.id]||[];if(c.includes(id)){cut()[t.id]=c.filter(x=>x!==id);if(!t.outs.includes(id))t.outs.push(id);}});render();toast(sn(id)+' now follows all outlets.');}},
+ 'ord-pay':{own:id=>!!DB.payOv[id],
+  sum:id=>'Pickup: '+(PAYM[DB.payOv[id].pick]||DB.payOv[id].pick),
+  reset:id=>JR.osResetPay(id)},
+ 'ord-pos':{own:id=>id in DB.aaExc,
+  sum:id=>'Auto-accept '+(DB.aaExc[id]?'on':'off'),
+  reset:id=>aaUse(id)}
+};
+const ownIds=k=>OUTLETS.filter(o=>PG[k].own(o.id));
+window.scUse=(k,id)=>PG[k].reset(id);
+window.scOpen=id=>pickOutlet(id);
+window.scAll=()=>pickOutlet('all');
+
+/* ── the note on every outlet page ── */
+window.scopeNote=function(k){const id=S.outlet,own=PG[k].own(id);
+ return `<div class="inh sc-n"><span class="stk ${own?'part':'ok stk-in'}">${own?'Own setting':'Same as all outlets'}</span><span><b>Changes here stay at ${esc(sn(id))}.</b> ${own?'This differs from All outlets and stays when you change all outlets.':'Saving makes it this outlet’s own setting.'}</span><span class="sc-a">${own?`<button class="btn btn-line btn-sm" onclick="scUse('${k}','${id}')">Use all outlets</button>`:''}<button class="u-link" onclick="scAll()">All outlets</button></span></div>`;};
+
+/* ── Outlets with their own settings (All outlets view) ── */
+window.ownList=function(k){const ids=ownIds(k);
+ return `<div class="scard own-l"><div class="os-r" style="border:0;padding:0 0 ${ids.length?6:0}px"><div><b>Outlets with their own settings</b><span>${ids.length?'They keep these when you save above.':'No outlet has its own setting. Every outlet follows the values above.'}</span></div></div>`+
+  ids.map(o=>`<div class="os-r"><div><b>${esc(o.short)}</b><span>${PG[k].sum(o.id)}</span></div><div class="os-c"><button class="btn btn-line btn-sm" onclick="scOpen('${o.id}')">Open</button><button class="btn btn-line btn-sm" onclick="scUse('${k}','${o.id}')">Use all outlets</button></div></div>`).join('')+'</div>';};
+
+/* ── Delivery on for everyone, area missing at some outlets ── */
+function areaMissing(){if(!window.needAreaIds)return '';const m=needAreaIds();if(!m.length)return '';
+ return `<div class="scard"><div class="os-r" style="border:0;padding:0 0 6px"><div><b>Delivery area needed at ${m.length} outlet${m.length>1?'s':''}</b><span>Delivery doesn’t start at an outlet until its area is drawn.</span></div></div>`+
+  m.map(id=>`<div class="os-r"><div><b>${esc(sn(id))}</b><span>Delivery is on, no area yet</span></div><div class="os-c"><button class="btn btn-line btn-sm" onclick="pickOutlet('${id}');drawArea('${id}')">Draw area</button></div></div>`).join('')+'</div>';}
+
+/* ── wrap the Settings view ── */
+const base=VIEWS.settings;
+VIEWS.settings=function(){let h=base.apply(this,arguments);
+ if(!multi()||S.fxTax||S.fxStripe)return h;
+ const i=h.indexOf('<div class="spage">');if(i<0)return h;let head=h.slice(0,i),body=h.slice(i);
+ const k=S.set,all=S.outlet==='all';
+ if(all){ // menu: how many outlets have their own
+  Object.keys(PG).forEach(key=>{const n=ownIds(key).length;if(!n)return;
+   head=head.replace(new RegExp("(onclick=\"S\\.set='"+key+"';render\\(\\)\">[\\s\\S]*?)(</button>)"),`$1<span class="b own" title="${n} outlet${n>1?'s have':' has'} their own settings">${n} own</span>$2`);});
+ }
+ if(PG[k]&&k!=='ord-pos'){
+  if(!all){
+   body=body.replace(/<div class="inh">[\s\S]*?<\/div>/,'').replace(/<p class="os-hint">Changes here apply to <b>[\s\S]*?<\/b> only\.<\/p>/,'');
+   body=body.replace(/(<div class="spage-h">[\s\S]*?<div class="scope">[^<]*<\/div><\/div>)/,'$1'+scopeNote(k).replace(/\$/g,'$$$$'));
+  }else if(body.endsWith('</div></div></div>')){
+   body=body.slice(0,-18)+(k==='ord-svc'?areaMissing():'')+ownList(k)+'</div></div></div>';
+  }
+ }
+ return head+body;};
+
+/* ── taxes: remove / edit / add follow the flow ── */
+const _del=window.fxTaxDel;
+window.fxTaxDel=function(id){const t=DB.taxes.find(x=>x.id===id),o=S.outlet;
+ if(t&&o!=='all'&&multi()&&t.outs.length>1){t.outs=t.outs.filter(x=>x!==o);(cut()[t.id]=cut()[t.id]||[]).push(o);S.fxTax=null;toast('Removed at '+sn(o)+' only. Other outlets keep it.');render();return;}
+ cut()[id]&&delete cut()[id];_del(id);};
+const _save=window.fxTaxSave;
+window.fxTaxSave=function(){const t=S.fxTax,o=S.outlet;if(!t)return _save();
+ if(o!=='all'&&multi()&&t.id!=='new'){const cur=DB.taxes.find(x=>x.id===t.id);
+  if(cur&&cur.outs.length>1){if(!String(t.n).trim()){toast('Name the tax');return;}if(t.v===''||isNaN(+t.v)||+t.v<0){toast('Add a value. 0 is fine.');return;}
+   cur.outs=cur.outs.filter(x=>x!==o);(cut()[cur.id]=cut()[cur.id]||[]).push(o);
+   DB.taxes.push(Object.assign({},t,{v:+t.v,id:'t'+Date.now(),outs:[o]}));DB.taxOk=true;S.fxTax=null;toast('Saved for '+sn(o)+' only.');render();return;}}
+ let keeps=[];
+ if(o==='all'&&t.id==='new'){const nm=String(t.n).trim().toLowerCase();keeps=DB.taxes.filter(x=>x.outs.length===1&&x.n.trim().toLowerCase()===nm).map(x=>x.outs[0]);if(keeps.length)t.outs=t.outs.filter(x=>!keeps.includes(x));}
+ const before=DB.taxes.length;_save();
+ if(keeps.length&&DB.taxes.length>before)toast('Tax saved. '+keeps.map(sn).join(', ')+(keeps.length>1?' keep':' keeps')+' their own value.');};
+
+/* ── auto-accept: shared value on top, own settings below ── */
+window.aaSet=function(id,v){if(!multi()){DB.aaDefault=v;DB.aaExc={};}else DB.aaExc[id]=v;aaSync();};
+window.aaUse=function(id){delete DB.aaExc[id];aaSync();render();toast(sn(id)+' now follows all outlets.');};
+window.aaPick=function(id,v){aaSet(id,v);render();toast('Auto-accept '+(v?'on':'off')+(multi()?' at '+sn(id)+' only.':'.')+(v?'':' Accept orders in Needs approval.'));};
+window.aaShared=function(v){if(!isOwner())return;DB.aaDefault=v;aaSync();render();const n=Object.keys(DB.aaExc).length;toast('Auto-accept '+(v?'on':'off')+' for all outlets'+(n?'. '+n+' with their own setting keep it.':'.'));};
+window.aaSection=function(){const one=S.outlet!=='all',own=isOwner(),m=multi();
+ const opts=[[true,'Auto-accept on','Orders go straight to the kitchen as soon as the caller pays.'],[false,'Auto-accept off','You accept each order in Orders before the kitchen starts.']];
+ const tp=tip('After acceptance the caller can’t change or cancel by phone: the agent flags a cancellation request and connects them to the restaurant.');
+ const id=S.outlet,cur=one?!!DB.autoAccept[id]:!!DB.aaDefault,mins=one?aaMinOf(id):15,fn=one?`aaPick('${id}',`:'aaShared(';
+ const pos=one&&ON(id).pos&&DB.posSync?ON(id).pos:'';
+ const after=one?`<div class="aa-n">${I.arrow}<span><b>Then:</b> ${pos?'Accepted orders are sent to '+esc(pos)+', which then controls the status.':'Statuses are updated on this dashboard.'}</span></div>`:'';
+ const card=`<div class="scard aa-c" id="ordsec-acc"><div class="scard-h"><div><div class="h2">Auto-accept${tp}</div><div class="fh">${one?'Should phone orders wait for your OK?':'Set once for all outlets. Outlets with their own setting keep it.'}</div></div></div>
+  ${one&&m?scopeNote('ord-pos'):''}
+  <div class="aa-opts" role="radiogroup" aria-label="Auto-accept">${opts.map(x=>`<button class="aa-o ${cur===x[0]?'on':''}" role="radio" aria-checked="${cur===x[0]}" ${!one&&!own?'disabled':''} onclick="${fn}${x[0]})"><span class="aa-r"></span><span><b>${x[1]}</b><span>${x[0]?x[2]:'Not accepted in '+mins+' min? It’s cancelled and paid orders are refunded.'}</span></span></button>`).join('')}</div>
+  ${one&&!cur?`<div class="aa-t"><div><b>Time to accept</b><span>Orders nobody accepts in time are cancelled.</span></div><div class="segp sm">${[5,10,15].map(x=>`<button class="${mins===x?'on':''}" onclick="aaMinSet('${id}',${x})">${x} min</button>`).join('')}</div></div>`:''}
+  ${after}${!one?'<div class="small muted"><b>New outlets start with:</b> Auto-accept '+(DB.aaDefault?'on':'off')+'. Only new orders follow a change.</div>':''}</div>`;
+ return card+(!one&&m?ownList('ord-pos'):'');};
+})();
+</script>
+<style>.sn .b.own{background:var(--canvas);color:var(--ink-60,#666);font-weight:600}.sc-n .sc-a{margin-left:10px;display:inline-flex;gap:10px;align-items:center;vertical-align:middle}.own-l .os-c{display:flex;gap:8px}</style>
 
