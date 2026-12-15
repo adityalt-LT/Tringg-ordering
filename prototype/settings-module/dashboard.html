@@ -3830,7 +3830,7 @@ const delOn=id=>svcSet(id)&&!!DB.svc[id].del;
 const svcDone=()=>ids().every(svcSet);
 const taxDone=()=>!!DB.taxOk;
 const payDone=()=>!!DB.payOk;
-const needArea=()=>ids().filter(id=>delOn(id)&&!O(id).area);window.needAreaIds=needArea;window.areaDelete=id=>{mut(j=>{ensure(j,id).area=false;});DB.zones[id]=[];DB.deliveryMode[id]=null;toast('Delivery area deleted. Callers are offered pickup until you draw a new one.');render();};window.outletState=id=>({live:!!O(id).live,area:!!O(id).area});window.setOutletLive=id=>mut(j=>{ensure(j,id).live=true;});window.drawArea=id=>area(id);
+const needArea=()=>ids().filter(id=>delOn(id)&&!O(id).area);window.needAreaIds=needArea;window.areaDelete=id=>{mut(j=>{ensure(j,id).area=false;});DB.zones[id]=[];DB.deliveryMode[id]=null;toast('Delivery area deleted. Callers are offered pickup until you draw a new one.');render();};window.outletState=id=>({live:!!O(id).live,area:!!O(id).area});window.setOutletLive=id=>mut(j=>{ensure(j,id).live=true;});window.drawArea=id=>area(id);window.jrFull=id=>mut(j=>{j.started=true;const o=ensure(j,id);o.area=true;o.live=true;});
 const hasDel=()=>ids().some(delOn);
 const sharedDone=()=>menuDone()&&svcDone()&&taxDone()&&payDone();
 const ready=id=>menuDone()&&svcSet(id)&&taxDone()&&payDone()&&(!delOn(id)||!!O(id).area);
@@ -5904,3 +5904,14 @@ window.SV={d,st,tog,bulk,on:turnOnNow,a30:add30,goLive,nav,skip,pick,close,ov,be
 .sv-bh{padding:14px 18px;font-weight:600;border-bottom:1px solid var(--border)}.sv-bi{padding:12px 18px;border-bottom:1px solid var(--border);font-size:14px}.sv-bi.act{background:var(--dust-50)}
 .role-staff .sn[onclick*="'mods'"]{display:none}.sv-s .pill{white-space:normal;height:auto;min-height:26px;padding-top:3px;padding-bottom:3px}.sv-n .btn{margin-left:0}
 </style>
+
+<script>
+window.fullSetup=function(){const id=OUTLETS[0].id;
+ TS.setPlan('sub');
+ TS.set(x=>{x.svc.res=true;x.svc.ord=true;['res.rules','res.faq','ord.menu','ord.svc','ord.tax','ord.pay','ord.faq','enq.faq','kb.all','go.sub','go.fwd'].forEach(k=>x.done[k]=true);});
+ DB.menuState='live';DB.menuOffline=false;DB.pending=0;DB.taxOk=true;DB.taxes=[{id:'t1',type:'Tax',n:'Chicago restaurant tax',on:'Item',base:'Subtotal − discount',calc:'Additive',vt:'%',v:10.25,ch:'both',delfee:false,outs:[id]}];
+ DB.payOk=true;DB.stripe='active';DB.subscribed=true;DB.broken=DB.broken||{};DB.broken[id]=false;
+ DB.svc[id]={set:true,del:true,pick:true,prep:20,rad:{mi:3,fee:4,min:15,eta:35}};DB.deliveryMode[id]='radius';
+ jrFull(id);DB.svSaved=true;[SETNAV_ALL,SETNAV_ONE].forEach(n=>n.forEach(g=>{g[1]=g[1].filter(i=>i[0]!=='team');}));applyMods();S.outlet=id;S.route='overview';S.set='mods';render();toast('Setup completed for '+ON(id).short+'. Menu, taxes, payments, delivery and go live are done.');};
+window.addEventListener('message',e=>{if(e.data&&e.data.tringg==='fullsetup')fullSetup();});
+</script>
