@@ -3367,7 +3367,7 @@ function agentModal(){const g=S.ag,d=g.d,T=[['id','Identity'],['voice','Voice'],
    All-outlets view holds the ordering settings (with per-outlet rows) so owners don't hop between outlets.
    Single-outlet view keeps what is truly per location: phone, basic info, hours, FAQ. */
 const SETNAV_ALL=[['PHONE',[['phone-all','Phone numbers']]],['RESERVATIONS',[['res-set','Booking rules']]],['ORDERING',[['ord-svc','Pickup & delivery'],['ord-tax','Taxes'],['ord-pay','Payments'],['ord-pos','POS connection']]],['ACCOUNT',[['mods','Services'],['msg','Messaging agent'],['team','Users & roles'],['billing','Billing']]]];
-const SETNAV_ONE=[['PHONE',[['phone','Phone number']]],['OUTLET',[['info','Basic info'],['hours','Outlet hours'],['faq','FAQ / Knowledge']]],['RESERVATIONS',[['res-set','Booking rules']]],['ORDERING',[['ord-svc','Pickup & delivery'],['ord-tax','Taxes'],['ord-pay','Payments'],['ord-pos','POS connection']]],['ACCOUNT',[['mods','Services'],['msg','Messaging agent'],['team','Users & roles'],['billing','Billing']]]];
+const SETNAV_ONE=[['PHONE',[['phone','Phone number']]],['OUTLET',[['info','Basic info'],['hours','Hours & booking'],['faq','FAQ / Knowledge']]],['RESERVATIONS',[['res-set','Booking rules']]],['ORDERING',[['ord-svc','Pickup & delivery'],['ord-tax','Taxes'],['ord-pay','Payments'],['ord-pos','POS connection']]],['ACCOUNT',[['mods','Services'],['msg','Messaging agent'],['team','Users & roles'],['billing','Billing']]]];
 const SETIC={'ord-svc':'bag','ord-tax':'doc','ord-pay':'card','phone-all':'phone',phone:'phone',info:'doc',hours:'clock',faq:'menu',ord:'bag','ord-pos':'pos','ord-outlet':'bag',msg:'phone',mods:'agent',team:'agent',billing:'card'};
 function lgOf(id){DB.lg=DB.lg||{};if(!DB.lg[id])DB.lg[id]={on:false,amt:250};return DB.lg[id];}
 function lgSet(id,k,v){lgOf(id)[k]=v;render();}
@@ -3381,7 +3381,7 @@ function schBlock(){const o=S.outlet,c=preOf(o);
   const AH=[[0,'Same day'],[1,'Tomorrow'],[3,'3 days'],[7,'7 days']];if(!AH.some(x=>x[0]===c.days))AH.push([c.days,c.days+' days']),AH.sort((x,y)=>x[0]-y[0]);
   const ex={0:['tonight at 7','tonight at 7:00 PM'],1:['tomorrow at 7','tomorrow at 7:00 PM']}[c.days]||['on Thursday at 7','Thursday at 7:00 PM'];
   const ahead=c.days===0?'Callers can pick a time later today.':c.days===1?'Callers can pick a time up to tomorrow.':'Callers can pick a time up to '+c.days+' days ahead.';
-  return `<div class="scard sch"><div class="scard-h"><div><div class="h2">Scheduled orders${tip('Lets callers order now for pickup or delivery at a later day and time. The order lands in Orders marked with that time.')}</div><div class="fh">Callers can ask for pickup or delivery at a later time.</div></div><div class="r" style="display:flex;align-items:center;gap:12px"><b class="small">${c.on?'On':'Off'}</b>${otog(c.on,'Take scheduled orders',`schSet('on')`)}</div></div>
+  return `<div class="scard sch"><div class="scard-h"><div><div class="h2">Scheduled orders${tip('Lets callers order now for pickup or delivery at a later day and time. The order lands in Orders marked with that time.')}</div><div class="fh">Callers can order for a later time, inside the ordering hours above.</div></div><div class="r" style="display:flex;align-items:center;gap:12px"><b class="small">${c.on?'On':'Off'}</b>${otog(c.on,'Take scheduled orders',`schSet('on')`)}</div></div>
    <div class="${c.on?'':'goff'}" ${c.on?'':'inert'}><div class="sep"></div><div class="h3">How far ahead?</div><div class="fh" style="margin:4px 0 14px">${ahead}</div>
    <div class="dchips" role="group" aria-label="How far ahead">${AH.map(a=>`<button class="${c.days===a[0]?'on':''}" aria-pressed="${c.days===a[0]}" onclick="schSet('days',${a[0]})">${a[1]}</button>`).join('')}</div></div></div>`;}
 function vSettings(){
@@ -4452,7 +4452,7 @@ function menuGrid(list,brand,o,sel){const price=i=>{const g=i.pg[0];const ps=g?g
 function init(){
  if(window.TS_ORDER_ONLY){NAV.splice(0,NAV.length,['orders','Orders','bag'],['menu','Menu','menu']);S.route='orders';
   const ORD=[['ord-svc','Pickup & delivery'],['ord-tax','Taxes'],['ord-pay','Payments'],['ord','Advanced settings']];
-  SETNAV_ALL.splice(0,SETNAV_ALL.length,['ORDERING',ORD.slice()]);SETNAV_ONE.splice(0,SETNAV_ONE.length,['OUTLET',[['info','Basic info'],['hours','Outlet hours']]],['ORDERING',ORD.slice()]);
+  SETNAV_ALL.splice(0,SETNAV_ALL.length,['ORDERING',ORD.slice()]);SETNAV_ONE.splice(0,SETNAV_ONE.length,['OUTLET',[['info','Basic info'],['hours','Hours & booking']]],['ORDERING',ORD.slice()]);
   OUTLETS_ALL.forEach(o=>{o.pos=null;});
   const _go=window.go;window.go=function(r){return _go.call(this,['orders','menu','settings','profile'].includes(r)?r:'orders');};
   const _ro=window.renderOrders;window.renderOrders=function(){if(!document.getElementById('o-tabs'))return;return _ro.apply(this,arguments);};
@@ -5582,3 +5582,126 @@ window.fxSvcCards=function(P,saveLabel){
 </style>
 <style>.scard.pd-r,.scard.pd-chk{flex-direction:row!important;align-items:center}.scard.pd-chk{align-items:flex-start}.pd-r.nb{display:flex;flex-direction:row}.scard.pd-d{flex-direction:column;align-items:stretch}.pd-chk input{margin-top:3px;flex:none}</style>
 <style>.sn .b{white-space:nowrap;flex:none;font-size:10.5px;padding:3px 8px}.sn{gap:8px}</style>
+
+<script>/* ── Business hours & booking rules ── */
+(function(){
+const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DF=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const E=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mins=t=>{if(!t)return NaN;const p=t.split(':');return (+p[0])*60+(+p[1]);};
+const endM=t=>{const m=mins(t);return m===0?1440:m;};
+const f12=t=>{const m=mins(t);if(isNaN(m))return '';const h=Math.floor(m/60)%24,mm=m%60,ap=h>=12?'PM':'AM',h12=h%12||12;return h12+(mm?':'+String(mm).padStart(2,'0'):'')+' '+ap;};
+const f12i=t=>f12(t);
+const rowsTxt=rows=>rows.map(r=>f12(r[0])+' to '+f12(r[1])).join(', ');
+const runs=days=>{const d=[...days].sort((a,b)=>a-b),out=[];let i=0;while(i<d.length){let j=i;while(j+1<d.length&&d[j+1]===d[j]+1)j++;if(j-i>=2)out.push(DN[d[i]]+'–'+DN[d[j]]);else for(let k=i;k<=j;k++)out.push(DN[d[k]]);i=j+1;}return out.join(', ');};
+const mk=(days,rows)=>({days,rows:rows.map(r=>r.slice())});
+const seed=()=>{const w={mode:'every',sets:[mk([1,2,3,4,5,6],[['11:00','22:00']])]};return {weekly:w,same:true,pick:JSON.parse(JSON.stringify(w)),del:JSON.parse(JSON.stringify(w)),sp:[{s:'2026-12-24',e:'',l:'Christmas Eve',open:true,rows:[['11:00','15:00']]},{s:'2026-12-25',e:'',l:'Christmas',open:false,rows:[['11:00','15:00']]}]};};
+const saved=o=>DB.hx&&DB.hx[o]||((DB.hx=DB.hx||{})[o]=seed());
+const draft=o=>{S.hd=S.hd||{};return S.hd[o]||(S.hd[o]=JSON.parse(JSON.stringify(saved(o))));};
+const tgt=(d,k)=>k.indexOf('sp')===0?d.sp[+k.slice(2)]:d[k];
+const ro=()=>R()==='staff';
+/* validation */
+function errOf(sets){let bad=[];sets.forEach((s,si)=>{const rs=s.rows.map((r,i)=>({a:mins(r[0]),b:endM(r[1]),i}));rs.forEach(r=>{if(isNaN(r.a)||isNaN(r.b)||r.b<=r.a)bad.push([si,r.i,'end']);});
+ const ok=rs.filter(r=>!isNaN(r.a)&&!isNaN(r.b)&&r.b>r.a).sort((x,y)=>x.a-y.a);for(let i=1;i<ok.length;i++)if(ok[i].a<ok[i-1].b){bad.push([si,ok[i].i,'ovl']);bad.push([si,ok[i-1].i,'ovl']);}});return bad;}
+const setsOf=(d,k)=>k.indexOf('sp')===0?[{days:[],rows:d.sp[+k.slice(2)].rows}]:d[k].sets;
+const dEnd=(m,day)=>{const s=m.sets.find(x=>x.days.includes(day));if(!s||!s.rows.length)return null;return Math.max(...s.rows.map(r=>endM(r[1])));};
+const inside=(m,day,t)=>{const s=m.sets.find(x=>x.days.includes(day));if(!s)return false;return s.rows.some(r=>mins(r[0])<=t&&t<endM(r[1]));};
+const hasErr=d=>['weekly','pick','del'].some(k=>errOf(d[k].sets).length)||d.sp.some(x=>x.open&&errOf([{rows:x.rows}]).length);
+const diff=(d,o,k)=>JSON.stringify(k.indexOf('sp')===0?d.sp:d[k])!==JSON.stringify(k.indexOf('sp')===0?saved(o).sp:saved(o)[k])||(k==='pick'||k==='del')&&d.same!==saved(o).same;
+/* summaries and rules */
+const closedOf=m=>{const open=new Set();m.sets.forEach(s=>s.days.forEach(x=>open.add(x)));return DN.filter((n,i)=>!open.has(i));};
+const sumM=m=>{const p=m.sets.filter(s=>s.days.length).map(s=>runs(s.days)+' · '+rowsTxt(s.rows));const c=closedOf(m);return p.join(' · ')+(c.length?' · Closed '+runs(DN.map((n,i)=>c.includes(n)?i:-1).filter(x=>x>=0)):'');};
+function rule(name,mo,mw){const ln=name.toLowerCase(),days=[0,1,2,3,4,5,6];const svcOpen=days.filter(x=>dEnd(mo,x)!=null);
+ const g={later:{},earlier:{}},none=[];
+ days.forEach(x=>{const w=dEnd(mw,x);if(w==null)return;const o=dEnd(mo,x);if(o==null){none.push(x);return;}const key=o+'-'+w;if(o>w)(g.later[key]=g.later[key]||{o,w,d:[]}).d.push(x);else if(o<w)(g.earlier[key]=g.earlier[key]||{o,w,d:[]}).d.push(x);});
+ const tm=m=>f12('%s'.replace('%s',String(Math.floor((m%1440||0)/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')))||'12 AM';
+ const t=m=>m>=1440?'12 AM':tm(m);
+ const parts=[];
+ Object.values(g.later).forEach(x=>{const pre=x.d.length<svcOpen.length;parts.push((pre?'On '+DN.filter((n,i)=>x.d.includes(i)).join(', ')+', '+ln:name)+' runs until '+t(x.o)+', after the outlet closes at '+t(x.w)+'.');});
+ Object.values(g.earlier).forEach(x=>{const pre=x.d.length<svcOpen.length;parts.push((pre?'On '+DN.filter((n,i)=>x.d.includes(i)).join(', ')+', '+ln:name)+' stops at '+t(x.o)+', before the outlet closes at '+t(x.w)+'.');});
+ if(none.length)parts.push('No '+ln+' on '+DN.filter((n,i)=>none.includes(i)).join(', ')+'.');
+ return parts.join(' ');}
+/* editor */
+const seg=(items,cur,fn)=>'<div class="segp sm">'+items.map(x=>'<button class="'+(cur===x[0]?'on':'')+'" '+(ro()?'disabled':'')+' onclick="'+fn+'(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
+function ed(d,o,k,title,sub){const m=tgt(d,k),sp=k.indexOf('sp')===0;const sets=sp?[{days:[],rows:m.rows}]:m.sets,errs=errOf(sets),bad=(si,ri)=>errs.find(e=>e[0]===si&&e[1]===ri);
+ const mode=sp?'every':m.mode,dirty=diff(d,o,k);
+ const head=sp?'':'<div class="hx-sh"><div><b class="hx-t">'+title+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'+seg([['every','Every day'],['wkwe','Weekdays & weekends'],['custom','Custom']],mode,"hxMode.bind(null,'"+k+"')")+'</div>';
+ const body=sets.map((s,si)=>{
+  const lab=sp?'':mode==='every'?'Every open day':mode==='wkwe'?(si===0?'Weekdays':'Weekends'):runs(s.days)||'No days';
+  const rows=s.rows.map((r,ri)=>{const b=bad(si,ri);return '<div class="hx-r"><input type="time" class="inp hx-i'+(b?' bad':'')+'" value="'+r[0]+'" '+(ro()?'disabled':'')+' onchange="hxRow(\''+k+'\','+si+','+ri+',0,this.value)" aria-label="Opens"><span>to</span><input type="time" class="inp hx-i'+(b?' bad':'')+'" value="'+r[1]+'" '+(ro()?'disabled':'')+' onchange="hxRow(\''+k+'\','+si+','+ri+',1,this.value)" aria-label="Closes">'+(s.rows.length>1&&!ro()?'<button class="hx-x" aria-label="Remove hours" onclick="hxDelRow(\''+k+'\','+si+','+ri+')">✕</button>':'')+'</div>';}).join('');
+  const chips=(!sp&&mode!=='wkwe')?'<div class="dchips hx-ch">'+DN.map((n,i)=>'<button class="'+(s.days.includes(i)?'on':'')+'" '+(ro()?'disabled':'')+' onclick="hxDay(\''+k+'\','+si+','+i+')">'+n+'</button>').join('')+'</div>':'';
+  const msg=errs.some(e=>e[0]===si&&e[2]==='end')?'<p class="hx-e">Closing time must be after opening time. For hours past midnight, close at 12 AM and add the rest to the next day.</p>':errs.some(e=>e[0]===si)?'<p class="hx-e">These hours overlap. Adjust one of them.</p>':'';
+  return '<div class="hx-set">'+(lab?'<div class="hx-sl"><b>'+E(lab)+'</b>'+(si===0&&dirty&&!sp?'<span class="hx-un">● Unsaved</span>':'')+'</div>':'')+rows+(ro()?'':'<button class="hx-add" onclick="hxAddRow(\''+k+'\','+si+')">＋ Add hours</button>')+msg+chips+'</div>';}).join('');
+ const more=(!sp&&mode==='custom'&&!ro())?'<div class="hx-mr"><span>'+(closedOf(m).length?'Closed: '+closedOf(m).join(', '):'')+'</span><button class="hx-add" onclick="hxAddSet(\''+k+'\')">＋ Add another set of hours</button></div>':'';
+ return head+body+more;}
+window.fxHoursPage=function(){const o=S.outlet,d=draft(o),v=DB.svc[o]||{},on=DB.mods.ord!==false,pk=true,dl=!!v.del;
+ const head='<div class="spage-h"><div><div class="h1-lg">Business hours & booking rules</div></div><div class="scope">Outlet · '+E(ON(o).name)+'</div></div>';
+ const banner=ro()?'<div class="hx-ro">You can view these hours. Only an owner or manager can change them.</div>':'';
+ const weekly='<div class="scard hx-c"><div class="hx-ch2"><div><div class="h2">Weekly hours</div><div class="fh">When the outlet is open and the AI agent takes bookings. Special days below override these.</div></div></div>'+ed(d,o,'weekly','','')+'</div>';
+ const svcs=[pk?['pick','Pickup']:null,dl?['del','Delivery']:null].filter(Boolean);
+ let ord;
+ const same=d.same;
+ const sumRow=(k,n)=>'<div class="hx-sr"><b>'+n+'</b><span>'+E(sumM(d.weekly))+'</span></div>';
+ ord='<div class="scard hx-c" id="ohrs"><div class="hx-ch2"><div><div class="h2">Ordering hours</div><div class="fh">When the AI agent takes '+(svcs.length===1?svcs[0][1].toLowerCase():'pickup and delivery')+' orders.</div></div>'+seg([['same','Same as weekly hours'],['diff','Different for pickup or delivery']],same?'same':'diff','hxSame')+'</div>'+
+  (same?'<div class="hx-sum">'+svcs.map(x=>sumRow(x[0],x[1])).join('')+'<p>Follows weekly hours. If you change those, ordering changes too.</p></div>':svcs.map(x=>'<div class="hx-sv">'+ed(d,o,x[0],x[1],rule(x[1],d[x[0]],d.weekly))+'</div>').join(''))+
+  (svcs.length?'':'<p class="hx-n">Turn on pickup or delivery in Pickup & delivery to set its ordering hours.</p>')+
+  '<p class="hx-n"><button class="hx-lk" onclick="document.getElementById(\'hx-special\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">Special days</button> apply to pickup and delivery too.</p></div>';
+ const sp='<div class="scard hx-c" id="hx-special"><div class="hx-ch2"><div><div class="h2">Special days & closures</div><div class="fh">Change hours for holidays, events, or one-off closures. These override weekly hours and ordering hours for that date.</div></div>'+(ro()?'':'<button class="btn btn-line" onclick="hxAddSp()">＋ Add special day</button>')+'</div>'+
+  d.sp.map((x,i)=>{const k='sp'+i;return '<div class="hx-spc"><div class="hx-spr"><label>Start date<input type="date" class="inp" value="'+x.s+'" '+(ro()?'disabled':'')+' onchange="hxSp('+i+',\'s\',this.value)"></label><label>End date (optional)<input type="date" class="inp" value="'+x.e+'" '+(ro()?'disabled':'')+' onchange="hxSp('+i+',\'e\',this.value)"></label><label class="hx-lb">Label<input class="inp" value="'+E(x.l)+'" '+(ro()?'disabled':'')+' onchange="hxSp('+i+',\'l\',this.value)"></label><div class="hx-op"><button class="tog '+(x.open?'on':'')+'" '+(ro()?'disabled':'')+' aria-label="Open" onclick="hxSpOpen('+i+')"></button><span>'+(x.open?'Open':'Closed')+'</span></div>'+(ro()?'':'<button class="hx-x lg" aria-label="Remove" onclick="hxDelSp('+i+')">✕</button>')+'</div><div class="hx-spb">'+(x.open?ed(d,o,k,'','')+'<p class="hx-n" style="margin:6px 0 0">Bookings, pickup and delivery all use these hours.</p>':'<p class="hx-n" style="margin:0">Closed all day. The agent takes no bookings, pickup or delivery orders.</p>')+'</div></div>';}).join('')+'</div>';
+ const sch=on?schBlock():'<div class="goff" inert>'+schBlock()+'</div>';
+ /* save bar */
+ const dirtyK=[];const wd=diff(d,o,'weekly');if(wd)dirtyK.push('Weekly hours');if(diff(d,o,'pick')||diff(d,o,'del')||d.same!==saved(o).same)dirtyK.push('Ordering hours');if(JSON.stringify(d.sp)!==JSON.stringify(saved(o).sp))dirtyK.push('Special days');
+ let bar='';if(dirtyK.length&&!ro()){const bad=hasErr(d);const aff=impact(d,o);
+  bar='<div class="hx-bar">'+(aff.length&&!bad?'<div class="hx-wn">'+aff.length+' scheduled order'+(aff.length>1?'s are':' is')+' now outside these hours: '+aff.map(a=>a.t).join('; ')+'. '+(aff.length>1?'They':'It')+' will be kept.</div>':'')+'<div class="hx-br"><span class="hx-pill">'+dirtyK.length+' unsaved change'+(dirtyK.length>1?'s':'')+'</span><span class="hx-bt">You have edits to '+dirtyK.join(', ')+'.</span><button class="btn btn-line" onclick="hxDiscard()">Discard</button><button class="btn btn-dark" '+(bad?'disabled':'')+' onclick="hxSave()">Save changes</button></div></div>';}
+ return head+banner+weekly+ord+sp+sch+bar;};
+function impact(d,o){const list=[{svc:'del',n:'delivery',day:5,t:20*60+30,txt:'delivery, Saturday 8:30 PM'}];return list.filter(x=>x.svc==='del'?!!(DB.svc[o]||{}).del:true).filter(x=>{const sv=saved(o),ok0=inside(sv.same?sv.weekly:sv[x.svc],x.day,x.t),ok1=inside(d.same?d.weekly:d[x.svc],x.day,x.t);return ok0&&!ok1;}).map(x=>({t:x.txt}));}
+/* actions */
+const R_=()=>render();
+window.hxSame=function(v){const d=draft(S.outlet);d.same=v==='same';if(!d.same){d.pick=JSON.parse(JSON.stringify(d.weekly));d.del=JSON.parse(JSON.stringify(d.weekly));}R_();};
+window.hxMode=function(k,m){const d=draft(S.outlet),t=d[k];const rows=(t.sets[0]&&t.sets[0].rows||[['11:00','22:00']]);const open=[...new Set(t.sets.flatMap(s=>s.days))];
+ if(m==='every')t.sets=[mk(open.length?open:[1,2,3,4,5,6],rows)];
+ else if(m==='wkwe')t.sets=[mk([0,1,2,3,4],rows),mk([5,6],rows)];
+ else{if(t.mode==='every'){}else if(t.mode==='wkwe'){}}
+ t.mode=m;if(k==='weekly'&&d.same){d.pick=JSON.parse(JSON.stringify(t));d.del=JSON.parse(JSON.stringify(t));}R_();};
+const sync=(d,k)=>{if(k==='weekly'&&d.same){d.pick=JSON.parse(JSON.stringify(d.weekly));d.del=JSON.parse(JSON.stringify(d.weekly));}};
+window.hxRow=function(k,si,ri,i,v){const d=draft(S.outlet);setsOf(d,k)[si].rows[ri][i]=v;sync(d,k);R_();};
+window.hxAddRow=function(k,si){const d=draft(S.outlet),rs=setsOf(d,k)[si].rows,l=rs[rs.length-1]||['11:00','14:00'];const a=l[1]==='00:00'?'17:00':l[1];const h=Math.min(23,(+a.slice(0,2))+3);rs.push([a,String(h).padStart(2,'0')+':'+a.slice(3)]);sync(d,k);R_();};
+window.hxDelRow=function(k,si,ri){const d=draft(S.outlet);setsOf(d,k)[si].rows.splice(ri,1);sync(d,k);R_();};
+window.hxDay=function(k,si,day){const d=draft(S.outlet),t=d[k],s=t.sets[si];if(s.days.includes(day))s.days=s.days.filter(x=>x!==day);else{t.sets.forEach(q=>{q.days=q.days.filter(x=>x!==day);});s.days.push(day);}
+ t.sets=t.sets.filter((q,i)=>q.days.length||i===0||t.mode==='custom'&&false);if(!t.sets.length)t.sets=[mk([],[['11:00','22:00']])];sync(d,k);R_();};
+window.hxAddSet=function(k){const d=draft(S.outlet),t=d[k];t.sets.push(mk([],[['11:00','22:00']]));t.mode='custom';R_();};
+window.hxSp=function(i,f,v){const d=draft(S.outlet);d.sp[i][f]=v;R_();};
+window.hxSpOpen=function(i){const d=draft(S.outlet);d.sp[i].open=!d.sp[i].open;R_();};
+window.hxAddSp=function(){const d=draft(S.outlet);d.sp.push({s:'',e:'',l:'',open:false,rows:[['11:00','15:00']]});R_();};
+window.hxDelSp=function(i){const d=draft(S.outlet);d.sp.splice(i,1);R_();};
+window.hxDiscard=function(){delete S.hd[S.outlet];R_();toast('Changes discarded.');};
+window.hxSave=function(){const o=S.outlet,d=draft(o);if(hasErr(d)){toast('Fix the highlighted hours first.');return;}
+ DB.hx[o]=JSON.parse(JSON.stringify(d));delete S.hd[o];
+ const r=(d.same?d.weekly:d.pick).sets[0]&&(d.same?d.weekly:d.pick).sets[0].rows[0];if(r&&DB.oh[o]){DB.oh[o].set=true;DB.oh[o].pick=[f12(r[0]),f12(r[1])];const q=(d.same?d.weekly:d.del).sets[0].rows[0];if(q)DB.oh[o].del=[f12(q[0]),f12(q[1])];}
+ try{if(window.TS&&TS.set){TS.set(x=>{x.done['hours']=true;});}}catch(e){}
+ R_();toast('Hours saved.');};
+SET.hours=function(){return window.fxHoursPage();};
+})();
+</script>
+<style>
+.hx-ch2 .segp,.hx-sh .segp{flex-wrap:nowrap;flex:none}.hx-ch2>div:first-child{flex:1;min-width:0}.hx-c{display:flex;flex-direction:column;gap:14px}.hx-ch2{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.hx-sh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-top:1px solid var(--border);padding-top:16px}.hx-sh>div:first-child{min-width:0;flex:1}.hx-t{display:block;font-size:16px}.hx-sh span{display:block;font-size:13px;color:var(--ink-60,#666);margin-top:3px}
+.hx-set{border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.hx-sl{display:flex;justify-content:space-between;align-items:center}.hx-sl b{font-size:14px}.hx-un{font-size:12px;font-weight:600;color:#b42318}
+.hx-r{display:flex;align-items:center;gap:10px}.hx-r>span{color:var(--ink-60,#666);font-size:13px}
+.hx-i{width:150px;min-width:0}.hx-i.bad{border-color:#d92d20!important}
+.hx-x{width:36px;height:36px;border:1.5px solid var(--border);border-radius:10px;background:#fff;cursor:pointer;font:inherit}.hx-x.lg{height:44px;width:44px;flex:none}
+.hx-add{align-self:flex-start;background:none;border:0;font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;padding:4px 2px}
+.hx-e{color:#b42318;font-size:13px;margin:0}
+.hx-ch{margin-top:2px}
+.hx-mr{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink-60,#666)}
+.hx-sum{border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}.hx-sr{display:flex;gap:28px;font-size:14px}.hx-sr b{width:76px}.hx-sum p{margin:2px 0 0;font-size:13px;color:var(--ink-60,#666)}
+.hx-n{font-size:13px;color:var(--ink-60,#666);margin:0}.hx-lk{background:none;border:0;padding:0;font:inherit;text-decoration:underline;color:#000;cursor:pointer}
+.hx-spc{border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hx-spr{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}.hx-spr label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}.hx-spr .hx-lb{flex:1;min-width:160px}.hx-spr .inp{min-width:0}
+.hx-op{display:flex;align-items:center;gap:8px;height:44px;font-size:13.5px}
+.hx-spb{border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:10px}.hx-spb .hx-set{border:0;padding:0;margin:0}
+.hx-ro{background:var(--canvas);border-radius:12px;padding:14px 16px;font-size:14px}
+.hx-bar{position:sticky;bottom:16px;z-index:20;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:14px 18px;display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.hx-wn{background:#FCEBD2;border-radius:10px;padding:10px 14px;font-size:13.5px}
+.hx-br{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.hx-pill{background:#FDE2E0;color:#b42318;font-weight:600;font-size:12.5px;border-radius:999px;padding:5px 11px}.hx-bt{flex:1;font-size:13.5px;color:var(--ink-60,#666)}
+</style>
