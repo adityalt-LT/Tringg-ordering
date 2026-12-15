@@ -3938,7 +3938,7 @@ function makeOutlet(n,a,idHint){
  const sp=idHint?OUTLETS_ALL.find(o=>o.id===idHint):OUTLETS_ALL.find(o=>!OUTLETS.some(x=>x.id===o.id)&&!o.isNew&&!LOCKED.some(l=>l.id===o.id));if(!sp){toast('No more outlets in this demo');return;}
  const src=(OUTLETS.find(o=>!(DB.svc[o.id]&&DB.svc[o.id].own&&DB.svc[o.id].set))||OUTLETS[0]).id,id=sp.id,cl=x=>JSON.parse(JSON.stringify(x));
  sp.name=n;sp.short=a||n.replace(/^ROSSA\s+/i,'');OUTLETS.push(sp);ROLE_OUT.owner=[...(ROLE_OUT.owner||[]),id];
- if(svcSet(src)){DB.svc[id]=cl(DB.svc[src]);DB.svc[id].own=false;DB.deliveryMode[id]=null;DB.zones[id]=[];if(H8()){const v=DB.svc[src],jj=jr(TS.get().d);if(!jj.def)jj.def={pick:v.pick,del:v.del,prep:v.prep,mi:v.rad?v.rad.mi:3,fee:v.rad?v.rad.fee:3,min:v.rad?v.rad.min:15};const dd=jj.def,s2=DB.svc[id];s2.pick=dd.pick;s2.prep=dd.prep;s2.del=dd.del;s2.rad=dd.del?{mi:dd.mi,fee:dd.fee,min:dd.min}:null;}}
+ if(svcSet(src)&&DB.svcCopy!==false){DB.svc[id]=cl(DB.svc[src]);DB.svc[id].own=false;DB.deliveryMode[id]=null;DB.zones[id]=[];if(H8()){const v=DB.svc[src],jj=jr(TS.get().d);if(!jj.def)jj.def={pick:v.pick,del:v.del,prep:v.prep,mi:v.rad?v.rad.mi:3,fee:v.rad?v.rad.fee:3,min:v.rad?v.rad.min:15};const dd=jj.def,s2=DB.svc[id];s2.pick=dd.pick;s2.prep=dd.prep;s2.del=dd.del;s2.rad=dd.del?{mi:dd.mi,fee:dd.fee,min:dd.min}:null;}}
  DB.items.forEach(i=>i.pg.forEach(g=>{if(g.outs.includes(src)&&!g.outs.includes(id))g.outs.push(id);}));
  (DB.wins||[]).forEach(w=>{if(w.outs&&w.outs.includes(src)&&!w.outs.includes(id))w.outs.push(id);});
  DB.taxes.forEach(t=>{if(t.outs.length>=OUTLETS.length-1&&!t.outs.includes(id))t.outs.push(id);});
@@ -4174,6 +4174,7 @@ const H9=()=>window.TS_JOURNEY==='7';
 const H10=()=>/^[89]$/.test(window.TS_JOURNEY),H11=()=>window.TS_JOURNEY==='9';
 const SHARED=['svc','tax','pay'];
 function afterShared(k){const nx=SHARED.find(x=>x!==k&&!osDone(x));S.osv=null;
+ if(S.stay){S.stay=false;S.set='ord-svc';render();return;}
  if(nx){S.set='ord-'+nx;render();return;}
  S.sdlg=false;S.ch=null;S.route='orders';render();}
 function xferGo(){const k=S.xfer&&S.xfer.k;S.xfer=null;if(S.outlet!=='all'){S.origin=S.outlet;S.outlet='all';}
@@ -4185,7 +4186,7 @@ function renderXfer(){let el=document.getElementById('jrxfer');if(!S.xfer){if(el
  const h='<div class="ch-bk" onmousedown="if(event.target===this)JR.xferNo()"><div class="ch jr" role="dialog" aria-modal="true" aria-label="Set up for all outlets"><div class="ch-h"><div><h3>Ordering is set up once, for all outlets</h3></div><button class="sd-x2" aria-label="Close" onclick="JR.xferNo()">✕</button></div><div class="ch-b"><p class="xf-p">These are shared by every outlet, so you set them in <b>All outlets</b>. Then each outlet only needs its delivery area.</p><ul class="xf-l">'+row('Menu',menuDone())+row('Pickup & delivery',svcDone())+row('Taxes',taxDone())+row('Payments',payDone())+'</ul></div><div class="ch-ft"><button class="btn btn-line" onclick="JR.xferNo()">Not now</button><button class="btn btn-dark" onclick="JR.xferGo()">Continue to All outlets</button></div></div></div>';
  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}}
 function navBadge(k){if(!H7())return null;const tag='<span class="b">Set up</span>';
- if(k==='ord-svc')return svcDone()?' ':tag;if(k==='ord-tax')return taxDone()?' ':tag;if(k==='ord-pay')return payDone()?' ':tag;if(k==='ord')return ' ';return null;}
+ if(k==='ord-svc'){if(!svcDone())return tag;const need=S.outlet!=='all'?(delOn(S.outlet)&&!O(S.outlet).area):needArea().length>0;return need?'<span class="b amber">Needs area</span>':'<span class="b ok">Ready</span>';}if(k==='ord-tax')return taxDone()?' ':tag;if(k==='ord-pay')return payDone()?' ':tag;if(k==='ord')return ' ';return null;}
 const diffSvc=()=>{if(OUTLETS.length<2||!svcSet(S.outlet))return false;const m={};OUTLETS.filter(o=>svcSet(o.id)).forEach(o=>{m[sig(o.id)]=(m[sig(o.id)]||0)+1;});const top=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];return sig(S.outlet)!==top;};
 function svcPage(){const all=S.outlet==='all';
  const head=sH('Pickup & delivery',all?'How customers get their order. Applies to every outlet.':'How customers get their order at '+esc(nm(S.outlet))+'.',all?'all':'');
@@ -4484,7 +4485,7 @@ function init(){
  const bd=window.buildDraft;window.buildDraft=function(src){bd(src);toast('Your menu is ready to review.');};
  const ot=window.openTax;window.openTax=function(id){ot(id);if(!id&&S.outlet!=='all'&&!SO()&&S.menu.tw)S.menu.tw.outs=[S.outlet];};
  const st=window.saveTaxW;window.saveTaxW=function(){const was=S.menu.drawer;st();if(was==='tax'&&S.menu.drawer!=='tax'&&S.sdlg&&!H6()){S.set='ord';chOpen('tax');}};
- const zs=window.zedSave;window.zedSave=function(){const o=S.zed&&S.zed.o;zs();if(o&&!S.zed){mut(j=>{ensure(j,o).area=true;});S.set=H8()?'ord-svc':'ord';S.sdlg=true;render();toast('Delivery area saved for '+nm(o)+'.');}};
+ const zs=window.zedSave;window.zedSave=function(){const o=S.zed&&S.zed.o;zs();if(o&&!S.zed){mut(j=>{ensure(j,o).area=true;const z=(DB.zones[o]||[])[0];if(z&&j.def){j.def.fee=z.fee;j.def.min=z.min;j.def.mi=z.mi||j.def.mi;j.def.eta=z.eta;}});S.set=H8()?'ord-svc':'ord';S.sdlg=true;render();toast('Delivery area saved for '+nm(o)+'.');}};
  const zc=window.zedCancel;window.zedCancel=function(){zc();S.set=H8()?'ord-svc':'ord';S.sdlg=true;render();};}
 return {withArt,init,sync,progress,billingOn,inviteSend,outletsOpen,outletsClose,unlockMenu,setupPanel,whatNext,taxOpen,taxSave,taxRemove,paySet,payOk,advOpen,reviewHeader,reviewEnd,addMoreOpen,addMoreClose,addMorePick,osTaxReset,menuAdd,copyArea,areaGo,saveResPage,resReset,resOf,osTogDel,osToPay,osResetSvc,osResetPay,osTaxOverride,osToggle,osTog,osSet,osPickO,osToAll,osSaveSvc,osTaxUse,osNoTax,osTaxOk,osConnect,osSavePay,menuStatus,lensSel,varPrice,statusCell,nextStep,menuNote,menuAll,lens,catSel,railSetup,resume,goSvc,faqOk,faqEdit,resEdit,dlg,saveRes,saveFaq,faqDel,canAdd,addOutlet,addClose,addCreate,anyLiveAny:()=>OUTLETS.some(o=>O(o.id).live),ordersPage,page,go,start,area,open,badge,confirmTax,confirmPay,bar:()=>{const e=document.getElementById('jrbar');if(e)e.remove();renderXfer();renderUnlock();renderOutlets();},lockedList,lockedChip,unlockAsk,unlockNo,unlockGo,importBadge,importChecks,viewToggle,menuChips,menuGrid,menuSplit,xferGo,xferNo,xferOpen,navBadge};})();
 
@@ -5464,3 +5465,120 @@ window.txPrev=function(){const e=document.getElementById('tx-prev');if(!e)return
 .fx-svcg{max-width:640px}.fx-svc .fx-lb{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.fx-svc .os-num{display:inline-flex!important;width:auto!important}.fx-svc .os-num input{width:64px!important;flex:none!important}</style>
 <style>.spage-h>div:first-child{flex:1;min-width:0}</style>
 <style>.odd-new,.odl-b,.odi .stk{white-space:nowrap;flex:none}.odi{gap:8px}.odl-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}</style>
+<script>/* ── Pickup & delivery and the delivery area editor ── */
+(function(){
+const ZC=['#1F9E94','#5B3FD1','#E8A33D','#E5533D','#3D7BE8'],CX=300,CY=190,PX=40,MAXMI=4.5,ZM=5,AL='ABCDE';
+const circ=(mi,n)=>{n=n||32;const a=[];for(let i=0;i<n;i++){const t=i/n*Math.PI*2;a.push([Math.round(CX+Math.cos(t)*mi*PX),Math.round(CY+Math.sin(t)*mi*PX)]);}return a;};
+const mny=v=>'$'+(+v).toFixed(2).replace(/\.00$/,'');
+const E=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const stat=z=>mny(z.fee)+' fee · '+mny(z.min)+' minimum · '+z.eta+' min';
+const lab=(l,i,dist)=>{const z=l[i];return dist&&z.mi?(i>0&&l[i-1].mi?l[i-1].mi+' to '+z.mi+' miles':'up to '+z.mi+' miles'):'drawn on map';};
+const zmiOf=z=>{let m=0;(z.pts||[]).forEach(p=>{m=Math.max(m,Math.hypot(p[0]-CX,p[1]-CY)/PX);});return m;};
+window.openZed=function(){const o=S.zoneOutlet,v=DB.svc[o],r=v.rad||{};DB.deliveryMode[o]='zones';
+ const l=DB.zones[o]||(DB.zones[o]=[]);
+ if(!l.length||!l[0].pts||!l[0].pts.length){const mi=r.mi||3;DB.zones[o]=[{id:'A',n:'Zone 1',c:ZC[0],fee:r.fee==null?3:r.fee,min:r.min==null?15:r.min,eta:r.eta||35,mi,pts:circ(mi)}];}
+ S.zed={o,snap:clone({z:DB.zones[o],m:DB.deliveryMode[o],r:DB.svc[o].rad})};S.draw=null;S.zoneSel=DB.zones[o][0].id;S.zmode=DB.zones[o].every(z=>z.mi)?'dist':'map';S.test=null;renderOverlay();};
+window.zMode=function(m){const o=S.zoneOutlet,l=DB.zones[o];S.draw=null;
+ if(m==='dist'){let prev=0;l.forEach(z=>{let mi=Math.round((z.mi||zmiOf(z))*2)/2;mi=Math.min(MAXMI,Math.max(prev+.5,mi||1));z.mi=mi;z.pts=circ(mi);prev=mi;});}
+ if(m==='map')l.forEach(z=>{if(z.mi){z.pts=circ(z.mi,10);delete z.mi;}});S.zmode=m;render();};
+window.zMi=function(v,live){const o=S.zoneOutlet,l=DB.zones[o],z=l.find(q=>q.id===S.zoneSel);if(!z)return;z.mi=+v;z.pts=circ(+v);
+ if(live){const m=document.getElementById('map');if(m)m.innerHTML=drawMap();const t=document.getElementById('za-mi');if(t)t.textContent=v+' miles';}else render();};
+window.zAdd=function(){const o=S.zoneOutlet,l=DB.zones[o];if(l.length>=ZM){toast('Up to '+ZM+' zones per outlet');return;}
+ if(S.zmode==='map'){startDraw();return;}
+ const last=l[l.length-1];if(last.mi>=MAXMI){toast('Zones reach up to '+MAXMI+' miles in this prototype');return;}
+ const mi=Math.min(MAXMI,last.mi+1.5),id=AL[l.length];l.push({id,n:'Zone '+(l.length+1),c:ZC[l.length%ZC.length],fee:+last.fee+2,min:+last.min+10,eta:+last.eta+10,mi,pts:circ(mi)});S.zoneSel=id;render();};
+window.zedHtml=function(){const o=S.zed.o,on=ON(o),l=DB.zones[o],sel=l.find(q=>q.id===S.zoneSel)||l[0],dist=S.zmode==='dist',si=l.indexOf(sel);
+ const fld=(k,lb,v,st)=>'<label>'+lb+'<input class="inp sm" type="number" min="0" step="'+st+'" value="'+v+'" onchange="zoneSet(\''+k+'\',this.value)"></label>';
+ const card=(z,i)=>z.id===sel.id?'<div class="za-z on"><div class="za-zh"><span class="za-sq" style="background:'+z.c+'"></span><div><b>'+E(z.n)+' · '+lab(l,i,dist)+'</b><span>'+stat(z)+'</span></div></div><div class="za-f">'+fld('fee','Fee ($)',z.fee,.5)+fld('min','Minimum ($)',z.min,1)+fld('eta','Time (min)',z.eta,5)+'</div><p class="za-h">Time from order to door, cooking included.</p>'+(l.length>1?'<button class="ts-link" onclick="delZone()">Remove '+E(z.n)+'</button>':'')+'</div>'
+  :'<button class="za-z" onclick="S.zoneSel=\''+z.id+'\';render()"><span class="za-zh"><span class="za-sq" style="background:'+z.c+'"></span><span><b>'+E(z.n)+' · '+lab(l,i,dist)+'</b><span>'+stat(z)+'</span></span></span></button>';
+ let s1;
+ if(dist){const lo=si>0?(l[si-1].mi||0)+.5:.5,hi=l[si+1]&&l[si+1].mi?l[si+1].mi-.5:MAXMI;
+  s1='<div class="za-rg"><span>'+E(sel.n)+' reaches up to</span><b id="za-mi">'+sel.mi+' miles</b></div><input type="range" class="za-sl" min="'+lo+'" max="'+Math.max(lo,hi)+'" step=".5" value="'+sel.mi+'" oninput="zMi(this.value,1)" onchange="zMi(this.value)" aria-label="Distance">';}
+ else s1=S.draw?'<div class="za-dr"><b>Click the map to place corners</b><span>'+S.draw.pts.length+' placed, at least 3.</span><div><button class="btn btn-line btn-sm" onclick="undoDraw()">Undo</button><button class="btn btn-line btn-sm" onclick="cancelDraw()">Cancel</button><button class="ts-btn sm" '+(S.draw.pts.length<3?'disabled':'')+' onclick="finishDraw()">Finish zone</button></div></div>'
+  :'<p class="za-h" style="margin:0">Drag a corner to reshape '+E(sel.n)+'. Drag a small dot to add a corner.</p>';
+ return '<div class="zed za" role="dialog" aria-modal="true" aria-label="Delivery area"><div class="zed-top"><div class="za-tt"><b>Delivery area</b><span>'+E(on.name)+'</span></div><div style="display:flex;gap:10px"><button class="btn btn-line" onclick="zedCancel()">Cancel</button><button class="ts-btn" onclick="zedSave()">Save delivery area</button></div></div>'+
+  '<div class="za-b"><aside class="za-l"><div class="za-s"><b>1. How far do you deliver?</b><div class="za-seg"><button class="'+(dist?'on':'')+'" onclick="zMode(\'dist\')">By distance</button><button class="'+(dist?'':'on')+'" onclick="zMode(\'map\')">Draw on map</button></div>'+s1+'</div>'+
+  '<div class="za-s"><b>2. What do you charge there?</b>'+l.map(card).join('')+'<button class="btn btn-line za-add" '+(l.length>=ZM?'disabled':'')+' onclick="zAdd()">'+(dist?'Add a farther zone':'Add another zone')+'</button><p class="za-h">'+(dist?'Optional. Charge more for longer trips, up to '+ZM+' zones.':'Optional, up to '+ZM+' zones. Where zones overlap, callers get the lower fee.')+'</p></div></aside>'+
+  '<div class="za-m"><svg class="map" id="map" viewBox="0 0 600 380" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Delivery area map">'+drawMap()+'</svg></div></div></div>';};
+window.drawMap=function(){const o=S.zoneOutlet,gl='#fff';let s='<rect x="-600" y="-400" width="1800" height="1180" fill="#EEF0EA"/>';
+ for(let x=-600;x<=1200;x+=40)s+='<line x1="'+x+'" y1="-400" x2="'+x+'" y2="780" stroke="'+gl+'" stroke-width="'+(x%120?1.5:4)+'"/>';
+ for(let y=-400;y<=780;y+=40)s+='<line x1="-600" y1="'+y+'" x2="1200" y2="'+y+'" stroke="'+gl+'" stroke-width="'+(y%120?1.5:4)+'"/>';
+ s+='<path d="M60 0 C 90 90, 150 150, 130 230 S 170 330, 150 380" fill="none" stroke="#CFE6EA" stroke-width="22"/><path d="M130 230 C 250 245, 380 250, 600 238" fill="none" stroke="#CFE6EA" stroke-width="16"/><line x1="120" y1="380" x2="520" y2="0" stroke="#E9DFC6" stroke-width="7"/><rect x="470" y="270" width="90" height="60" rx="6" fill="#DCEBD7"/><text x="515" y="304" text-anchor="middle" font-size="11" fill="#6B6B6B" font-family="Poppins,sans-serif">Park</text>';
+ const zs=(DB.zones[o]||[]);
+ [...zs].reverse().forEach(z=>{if(!z.pts||!z.pts.length)return;const sel=S.zed&&S.zoneSel===z.id;s+='<polygon points="'+z.pts.map(p=>p.join(',')).join(' ')+'" fill="'+z.c+'" fill-opacity="'+(sel?.28:.16)+'" stroke="'+z.c+'" stroke-width="'+(sel?3:2)+'" data-zone="'+z.id+'" style="cursor:pointer"/>';});
+ s+='<polygon points="" />';
+ if(S.zed&&S.zmode==='map'&&!S.draw){const z=zs.find(q=>q.id===S.zoneSel);if(z){z.pts.forEach((p,i)=>{const q=z.pts[(i+1)%z.pts.length];s+='<circle cx="'+Math.round((p[0]+q[0])/2)+'" cy="'+Math.round((p[1]+q[1])/2)+'" r="4.5" fill="#fff" stroke="'+z.c+'" stroke-width="1.5" data-m="'+i+'" style="cursor:copy"/>';});z.pts.forEach((p,i)=>{s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="8" fill="#fff" stroke="'+z.c+'" stroke-width="3" data-v="'+i+'" style="cursor:grab"/>';});}}
+ if(S.draw&&S.draw.pts.length){const d=S.draw.pts;s+='<polyline points="'+d.map(p=>p.join(',')).join(' ')+(d.length>2?' '+d[0].join(','):'')+'" fill="rgba(79,194,180,.18)" stroke="#111" stroke-width="2" stroke-dasharray="6 5"/>'+d.map((p,i)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="#fff" stroke="#111" stroke-width="2.5"/><text x="'+p[0]+'" y="'+(p[1]+3.5)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#111">'+(i+1)+'</text>').join('');}
+ const sel0=S.zed?'':'';
+ if(S.zed&&S.zmode==='dist'){const z=zs.find(q=>q.id===S.zoneSel);if(z)s+='<text x="'+CX+'" y="'+(CY-z.mi*PX-8)+'" text-anchor="middle" font-size="12" font-weight="600" fill="'+z.c+'" font-family="Poppins,sans-serif">'+E(z.n)+'</text>';}
+ else if(S.zed){zs.forEach(z=>{if(!z.pts||!z.pts.length)return;const top=z.pts.reduce((a,p)=>p[1]<a[1]?p:a,z.pts[0]),cx=top[0],cy=top[1]+20;s+='<text x="'+cx+'" y="'+cy+'" text-anchor="middle" font-size="12" font-weight="600" fill="#2b2b2b" font-family="Poppins,sans-serif" pointer-events="none">'+E(z.n)+'</text>';});}
+ s+='<circle cx="'+CX+'" cy="'+CY+'" r="13" fill="#111"/><path d="M294 188h12v7h-12zM293 186l2-3h10l2 3" fill="none" stroke="#fff" stroke-width="1.6"/>';
+ s+='<g transform="translate(500,352)"><line x1="0" y1="0" x2="40" y2="0" stroke="#111" stroke-width="2"/><line x1="0" y1="-4" x2="0" y2="4" stroke="#111" stroke-width="2"/><line x1="40" y1="-4" x2="40" y2="4" stroke="#111" stroke-width="2"/><text x="48" y="4" font-size="11" fill="#3F3F3F" font-family="Poppins,sans-serif">1 mi</text></g>';
+ return s;};
+window.bindMap=function(){const svg=document.getElementById('map');if(!svg)return;let drag=null;
+ const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const r=p.matrixTransform(svg.getScreenCTM().inverse());return [Math.max(0,Math.min(600,Math.round(r.x))),Math.max(0,Math.min(380,Math.round(r.y)))];};
+ const cur=()=>DB.zones[S.zoneOutlet].find(q=>q.id===S.zoneSel);
+ svg.addEventListener('pointerdown',e=>{if(S.draw){S.draw.pts.push(pt(e));render();return;}
+  const v=e.target.getAttribute('data-v'),m=e.target.getAttribute('data-m'),z=e.target.getAttribute('data-zone');
+  if(m!==null){const c=cur();const i=+m;c.pts.splice(i+1,0,pt(e));delete c.mi;drag=i+1;svg.setPointerCapture(e.pointerId);e.preventDefault();svg.innerHTML=drawMap();return;}
+  if(v!==null){drag=+v;svg.setPointerCapture(e.pointerId);e.preventDefault();}else if(z&&z!==S.zoneSel){S.zoneSel=z;render();}});
+ svg.addEventListener('pointermove',e=>{if(drag===null)return;const c=cur();c.pts[drag]=pt(e);delete c.mi;svg.innerHTML=drawMap();});
+ svg.addEventListener('pointerup',()=>{if(drag!==null){drag=null;render();}});};
+/* the Pickup & delivery page */
+window.pdArea=function(){S.stay=true;JR.osSaveSvc();setTimeout(()=>{if(!S.zed)JR.area(S.outlet);},60);};
+window.pdOnly=function(){JR.osSet('pick','1');JR.osSet('del','0');JR.osSaveSvc();};
+const mini=o=>{const keep=[S.zoneOutlet,S.zed,S.draw];S.zoneOutlet=o;S.zed=null;S.draw=null;const m=drawMap();S.zoneOutlet=keep[0];S.zed=keep[1];S.draw=keep[2];return '<svg class="pd-map" viewBox="0 0 600 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Delivery area">'+m+'</svg>';};
+window.fxSvcCards=function(P,saveLabel){
+ const d=P.osSvcDef(),pick=P.osg('pick',d.pick?'1':'0')==='1',del=P.osg('del',d.del?'1':'0')==='1',many=OUTLETS.length>1,all=S.outlet==='all'&&many,id=S.outlet;
+ const st=!all&&window.outletState?outletState(id):{area:false},saved=!all&&DB.svc[id]&&DB.svc[id].set===true&&DB.svc[id].del,drawn=!!(saved&&st.area);
+ const pk='<div class="scard pd-r"><div class="pd-t"><b>Pickup</b><span>Customers collect at the counter.</span></div>'+(pick?'<label class="pd-rd">Ready in'+P.osNum('prep',d.prep,'min',5)+'</label>':'')+P.osSw('pick',pick)+'</div>';
+ const warn=del&&!P.deliveryPayable()?'<div class="os-warn"><div><b>Delivery can’t be paid for yet.</b><span>Connect payments or allow cash first.</span></div><button class="btn btn-line btn-sm" onclick="JR.osToPay()">Go to Payments</button></div>':'';
+ let body='';
+ if(del){
+  if(all)body='<p class="pd-h">Each outlet draws its own delivery area, with its own fee, minimum and time.</p>';
+  else if(!drawn)body='<div class="pd-need"><div><b>Where do you deliver?</b><span>Set your area, fee, minimum order and delivery time. Until then, callers are only offered pickup.</span></div><button class="ts-btn" onclick="pdArea()">Set delivery area</button></div>';
+  else{const l=DB.zones[id]||[],dist=l.every(z=>z.mi);
+   body='<div class="pd-ah"><b>Delivery area</b><div><button class="ts-link" onclick="if(confirm(\'Delete this delivery area?\'))areaDelete(\''+id+'\')">Delete area</button><button class="btn btn-line btn-sm" onclick="JR.area(\''+id+'\')">Edit area</button></div></div><div class="pd-am">'+mini(id)+'<div class="pd-zl">'+l.map((z,i)=>'<div class="pd-zi"><span class="za-sq" style="background:'+z.c+'"></span><div><b>'+E(z.n)+' · '+lab(l,i,dist)+'</b><span>'+stat(z)+'</span></div></div>').join('')+'</div></div><p class="pd-h">Callers outside this area are offered pickup.</p>';}
+ }
+ const dl='<div class="scard pd-d"><div class="pd-r nb"><div class="pd-t"><b>Delivery</b><span>A driver brings it to the door.</span></div>'+P.osSwDel(del)+'</div>'+(del?'<div class="pd-body">'+warn+body+'</div>':'')+'</div>';
+ let sc='';
+ if(all){const k=P.osg('scope','all'),pks=P.osv().picks||[];
+  sc='<div class="scard fx-scope"><div class="os-r os-scope"><div><b>Apply to</b></div><div class="os-c"><div class="os-seg"><button class="'+(k==='all'?'on':'')+'" onclick="JR.osSet(\'scope\',\'all\')">All '+OUTLETS.length+' outlets</button><button class="'+(k==='pick'?'on':'')+'" onclick="JR.osSet(\'scope\',\'pick\')">Only some</button></div></div></div>'+(k==='pick'?'<div class="os-chips">'+OUTLETS.map(o=>'<button class="ch-chip '+(pks.includes(o.id)?'on':'')+'" onclick="JR.osPickO(\''+o.id+'\')">'+E(o.short)+'</button>').join('')+'</div>':'')+'</div>';}
+ const chk=(del&&(all||!many))?'<label class="scard pd-chk"><input type="checkbox" '+(DB.svcCopy!==false?'checked':'')+' onchange="DB.svcCopy=this.checked"><span><b>Start new outlets with these times, fees and minimums</b><span>Each outlet still sets its own delivery area around its own address.</span></span></label>':'';
+ const need=del&&!all&&!drawn;
+ const foot=need?'<button class="btn btn-line" onclick="pdOnly()">Continue with pickup only</button>':'<button class="ts-btn" onclick="JR.osSaveSvc()">'+(saveLabel||'Save')+'</button>';
+ return '<div class="pd-g">'+pk+dl+'</div>'+sc+chk+'<div class="os-f pd-f">'+foot+(/continue/i.test(saveLabel||'')||need?'<span class="pd-nx">Next: Taxes</span>':'')+'</div>';};
+})();
+</script>
+<style>
+.pd-g{display:flex;flex-direction:column;gap:12px;max-width:760px}
+.pd-r{display:flex;align-items:center;gap:20px;padding:16px 22px!important}.pd-r.nb{padding:0!important;background:none;box-shadow:none;border:0}
+.pd-t{flex:1;min-width:0}.pd-t b{display:block;font-size:15px}.pd-t span{display:block;font-size:13px;color:var(--ink-60,#666);margin-top:2px}
+.pd-rd{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;white-space:nowrap}.pd-rd .os-num{display:inline-flex!important;width:auto!important}.pd-rd .os-num input{width:44px!important}
+.pd-d{padding:16px 22px!important}.pd-body{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.pd-need{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#FCEBD2;border-radius:14px;padding:16px 18px}.pd-need b{display:block;font-size:15px}.pd-need span{display:block;font-size:13px;color:#5b4a2c;margin-top:3px;max-width:46ch}
+.pd-ah{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:14px}.pd-ah>div{display:flex;gap:14px;align-items:center}
+.pd-am{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.pd-map{width:100%;height:190px;border-radius:12px;display:block;background:#EEF0EA}
+.pd-zl{display:flex;flex-direction:column;gap:8px}.pd-zi{display:flex;gap:10px;align-items:flex-start;background:var(--canvas);border-radius:12px;padding:10px 12px}.pd-zi b{display:block;font-size:13.5px}.pd-zi span:not(.za-sq){display:block;font-size:12.5px;color:var(--ink-60,#666)}
+.pd-h{font-size:13px;color:var(--ink-60,#666);margin:0}
+.pd-chk{display:flex!important;gap:12px;align-items:flex-start;max-width:760px;margin-top:12px;cursor:pointer}.pd-chk b{display:block;font-size:14px}.pd-chk span span{display:block;font-size:13px;color:var(--ink-60,#666);margin-top:2px}
+.pd-f{max-width:760px;display:flex;align-items:center;gap:16px}.pd-nx{font-size:13px;color:var(--ink-60,#666)}
+.za-sq{flex:none;width:10px;height:10px;border-radius:3px;margin-top:5px}
+.zed.za{background:var(--canvas,#F2F1ED)}.za .zed-top{justify-content:space-between}.za-tt b{display:block;font-size:16px}.za-tt span{font-size:12.5px;color:var(--ink-60,#666)}
+.za-b{flex:1;min-height:0;display:grid;grid-template-columns:380px minmax(0,1fr);gap:16px;padding:16px}
+.za-l{background:#fff;border-radius:16px;padding:20px;overflow:auto;display:flex;flex-direction:column;gap:22px}
+.za-s{display:flex;flex-direction:column;gap:12px}.za-s>b{font-size:15px}
+.za-seg{display:flex;background:var(--canvas);border-radius:999px;padding:3px}.za-seg button{flex:1;border:0;background:none;font:inherit;font-weight:600;font-size:13.5px;padding:9px 12px;border-radius:999px;cursor:pointer}.za-seg button.on{background:#000;color:#fff}
+.za-rg{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}.za-rg b{font-size:18px}
+.za-sl{width:100%;accent-color:#000}
+.za-z{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer}.za-z.on{border-color:#000;cursor:default;display:flex;flex-direction:column;gap:10px}
+.za-zh{display:flex;gap:10px;align-items:flex-start}.za-zh b{display:block;font-size:13.5px}.za-zh span:not(.za-sq){display:block;font-size:12.5px;color:var(--ink-60,#666);margin-top:2px}
+.za-f{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.za-f label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600}.za-f .inp{width:100%;min-width:0}
+.za-h{font-size:12.5px;color:var(--ink-60,#666);margin:0}.za-add{width:100%}
+.za-dr{display:flex;flex-direction:column;gap:6px;background:var(--canvas);border-radius:12px;padding:12px}.za-dr div{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.za-m{position:relative;min-width:0;min-height:0;border-radius:16px;overflow:hidden}.za-m .map{width:100%;height:100%;display:block;touch-action:none}
+@media(max-width:900px){.za-b{grid-template-columns:1fr;overflow:auto}.za-m{height:50vh}.pd-am{grid-template-columns:1fr}.pd-need{flex-direction:column;align-items:flex-start}}
+.sn .b.amber{background:#FCEBD2;color:#7a4a00}.sn .b.ok{background:#CFF1EC;color:#0b5b52}
+</style>
+<style>.scard.pd-r,.scard.pd-chk{flex-direction:row!important;align-items:center}.scard.pd-chk{align-items:flex-start}.pd-r.nb{display:flex;flex-direction:row}.scard.pd-d{flex-direction:column;align-items:stretch}.pd-chk input{margin-top:3px;flex:none}</style>
+<style>.sn .b{white-space:nowrap;flex:none;font-size:10.5px;padding:3px 8px}.sn{gap:8px}</style>
