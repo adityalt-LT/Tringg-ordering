@@ -3829,7 +3829,7 @@ const delOn=id=>svcSet(id)&&!!DB.svc[id].del;
 const svcDone=()=>ids().every(svcSet);
 const taxDone=()=>!!DB.taxOk;
 const payDone=()=>!!DB.payOk;
-const needArea=()=>ids().filter(id=>delOn(id)&&!O(id).area);window.needAreaIds=needArea;window.drawArea=id=>area(id);
+const needArea=()=>ids().filter(id=>delOn(id)&&!O(id).area);window.needAreaIds=needArea;window.outletState=id=>({live:!!O(id).live,area:!!O(id).area});window.setOutletLive=id=>mut(j=>{ensure(j,id).live=true;});window.drawArea=id=>area(id);
 const hasDel=()=>ids().some(delOn);
 const sharedDone=()=>menuDone()&&svcDone()&&taxDone()&&payDone();
 const ready=id=>menuDone()&&svcSet(id)&&taxDone()&&payDone()&&(!delOn(id)||!!O(id).area);
@@ -3945,7 +3945,7 @@ function makeOutlet(n,a,idHint){
  DB.autoAccept[id]=DB.aaDefault;
  const inherited=svcSet(src)&&menuDone();
  mut(j=>{const o=ensure(j,id);o.area=false;if(inherited)o.inherited=src;});
- S.outlet=id;S.dd=false;S.route=H6()?'overview':'orders';render();toast(sp.short+' added.'+(inherited?' It inherits the setup from '+nm(src)+'.':''));}
+ (DB.setup=DB.setup||{})[id]={};(DB.taxConfirm=DB.taxConfirm||{})[id]=false;S.outlet=id;S.dd=false;S.route=window.SLICE||(H6()?'overview':'orders');if(window.SLICE)S.set='phone';render();toast(sp.short+' added.'+(inherited?' It starts with the settings for All outlets.':''));}
 
 /* ───── H6: reservations and answers are set up in Settings ───── */
 const H6=()=>/^[456789]$/.test(window.TS_JOURNEY);
@@ -4269,7 +4269,7 @@ function payPage8(){const all=S.outlet==='all',multi=OUTLETS.length>1;
 /* ───── H10: all brand outlets are added locked; delivery numbers live on each outlet; import checks; menu list and grid ───── */
 const IC_LK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const LOCKED_SEED=[{id:'wp',name:'ROSSA Wicker Park',short:'Wicker Park',region:'Chicago'},{id:'nv',name:'ROSSA Naperville',short:'Naperville',region:'Suburbs'},{id:'ev',name:'Rossa Trattoria South Congress',short:'South Congress',region:'Austin'},{id:'op',name:'Rossa Pizza & Pasta Park Slope',short:'Park Slope',region:'Brooklyn'}];
-let LOCKED=[];
+let LOCKED=[];window.lockOutlets=function(){LOCKED=LOCKED_SEED.filter(l=>!OUTLETS.some(o=>o.id===l.id));};window.lockedN=()=>LOCKED.length;
 
 /* ───── Outlets: locked until billing, invites, copy-or-import menu; shared progress and setup panel ───── */
 function progress(done,total,label){const p=total?Math.round(done/total*100):0;return '<div class="prg" role="progressbar" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+done+'" aria-label="'+esc(label||'Setup progress')+'"><span class="prg-t"><b>'+done+' of '+total+'</b> '+esc(label||'steps done')+'</span><span class="prg-b"><i style="width:'+p+'%"></i></span></div>';}
@@ -4287,7 +4287,7 @@ function renderOutlets(){let el=document.getElementById('jroutlets');if(!S.outle
 function lockedList(){if(!LOCKED.length)return '';return '<div class="odd-reg">Added, not set up yet</div>'+LOCKED.map(l=>'<div class="odi odi-lock" onclick="event.stopPropagation();JR.unlockAsk(\''+l.id+'\')" style="cursor:pointer"><span class="d"></span><span class="odl-n">'+esc(l.short||l.name)+'</span>'+(((DB.invites||{})[l.id])?'<span class="stk part">Invited</span>':'')+'<button class="odl-b" onclick="event.stopPropagation();JR.unlockAsk(\''+l.id+'\')">Set up</button></div>').join('')+'<button class="odl-m" onclick="event.stopPropagation();S.dd=false;JR.outletsOpen()">Manage outlets and managers</button>';}
 function unlockAsk(id){S.dd=false;S.unlock={id:id,menu:'use'};render();}
 function unlockMenu(v){S.unlock.menu=v;render();}
-function unlockGo(){const id=S.unlock&&S.unlock.id,l=LOCKED.find(x=>x.id===id),nm_=S.unlock&&S.unlock.menu;S.unlock=null;if(!l){render();return;}LOCKED=LOCKED.filter(x=>x.id!==id);makeOutlet(l.name,l.short,id);if(nm_==='new'){S.route='menu';toast('Import a new menu for '+l.short+'. The brand menu stays until it is published.');render();}}
+function unlockGo(){const id=S.unlock&&S.unlock.id,l=LOCKED.find(x=>x.id===id),nm_=S.unlock&&S.unlock.menu;S.unlock=null;if(!l){render();return;}LOCKED=LOCKED.filter(x=>x.id!==id);makeOutlet(l.name,l.short,id);if(nm_==='new'&&window.SLICE)toast('Import a new menu for '+l.short+' later. The brand menu stays until it is published.');else if(nm_==='new'){S.route='menu';toast('Import a new menu for '+l.short+'. The brand menu stays until it is published.');render();}}
 function renderUnlock(){let el=document.getElementById('jrunlock');if(!S.unlock){if(el)el.remove();return;}
  const l=LOCKED.find(x=>x.id===S.unlock.id);if(!l){S.unlock=null;return;}
  if(!el){el=document.createElement('div');el.id='jrunlock';el.style.cssText='position:relative;z-index:160';document.body.appendChild(el);}
@@ -4295,7 +4295,7 @@ function renderUnlock(){let el=document.getElementById('jrunlock');if(!S.unlock)
  const h='<div class="ch-bk" onmousedown="if(event.target===this)JR.unlockNo()"><div class="ch jr ul" role="dialog" aria-modal="true" aria-label="Set up '+esc(l.name)+'"><div class="ch-h"><div><h3>Set up '+esc(l.name)+'</h3></div><button class="sd-x2" aria-label="Close" onclick="JR.unlockNo()">✕</button></div><div class="ch-b">'+
   '<div class="ul-s"><b>1 Connect the agent</b><p>Emma, your agent, will answer calls here. <span class="stk ok">Connected</span></p></div>'+
   '<div class="ul-s"><b>2 Menu</b><label class="ul-o '+(mu==='use'?'on':'')+'"><input type="radio" name="um" '+(mu==='use'?'checked':'')+' onchange="JR.unlockMenu(\'use\')"><span><b>Use the brand menu</b><i>'+DB.items.length+' items in '+DB.cats.length+' categories. You can change what this outlet sells afterwards.</i></span></label>'+(mu==='use'?'<div class="ul-pv">'+pv+'<span>and more</span></div>':'')+'<label class="ul-o '+(mu==='new'?'on':'')+'"><input type="radio" name="um" '+(mu==='new'?'checked':'')+' onchange="JR.unlockMenu(\'new\')"><span><b>Import a new menu</b><i>For an outlet with a different menu.</i></span></label></div>'+
-  '<div class="ul-cp"><div><b>Copied from the brand</b><ul><li>Menu items, categories and choices</li><li>Pickup and delivery settings</li><li>Taxes and payment rules</li></ul></div><div><b>Stays per outlet</b><ul><li>Availability and out of stock</li><li>Delivery area</li><li>Opening hours</li><li class="ul-ph">Prices per outlet: to be decided</li></ul></div></div></div>'+
+  '<div class="ul-cp"><div><b>Copied from All outlets</b><ul><li>Menu items, categories and choices</li><li>Pickup and delivery, auto-accept and payment rules</li><li>Taxes. You confirm them before go live</li><li>Another outlet’s own settings are never copied</li></ul></div><div><b>Set up for this outlet</b><ul><li>Phone number</li><li>Opening hours</li><li>Delivery area</li><li>Availability and out of stock</li><li class="ul-ph">Prices per outlet: to be decided</li></ul></div></div></div>'+
   '<div class="ch-ft"><button class="btn btn-line" onclick="JR.unlockNo()">Not now</button><button class="btn btn-dark" onclick="JR.unlockGo()">Set up outlet</button></div></div></div>';
  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}}
 function whatNext(){return '<div class="wn"><div><b>What next</b><span>Ordering is set up. A few things worth doing now.</span></div><ul><li><button onclick="toast(\'Call your Tringg number to hear Emma take an order.\')">Place a test call</button></li><li><button onclick="S.route=\'menu\';render()">Check the menu once more</button></li><li><button onclick="JR.outletsOpen()">Set up your other outlets</button></li></ul></div>';}
@@ -5172,11 +5172,9 @@ window.fxMorePage=function(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?D
  const SLICE='settings';window.SLICE=SLICE;
  NAV.length=0;NAV.push(['settings','Settings','gear']);
  const _go=window.go;window.go=function(r){return _go.call(this,r==='profile'?'profile':SLICE);};
- const boot=()=>{try{loadReady();}catch(e){console.error(e);}
+ const boot=()=>{try{(window.demoOne||loadReady)();}catch(e){console.error(e);}
   TS.set&&TS.set(x=>{x.welcomed=true;});
-  S.outlet='all';S.set='ord-svc';S.route=SLICE;S.dd=false;S.acct=false;S.chk=false;S.protoOpen=false;
-  try{history.replaceState(null,'','#settings');}catch(e){}
-  render();};
+  try{history.replaceState(null,'','#settings');}catch(e){}};
  setTimeout(boot,60);
 })();
 </script>
@@ -5306,4 +5304,77 @@ window.aaSection=function(){const one=S.outlet!=='all',own=isOwner(),m=multi();
 })();
 </script>
 <style>.sn .b.own{background:var(--canvas);color:var(--ink-60,#666);font-weight:600}.sc-n .sc-a{margin-left:10px;display:inline-flex;gap:10px;align-items:center;vertical-align:middle}.own-l .os-c{display:flex;gap:8px}</style>
+<script>/* ── Second outlet journey: one live outlet, the others found but locked ──
+   Add an outlet from the outlet menu → setup dialog → the outlet starts with All outlets' settings →
+   phone, hours, delivery area (if delivery is on) and taxes → Go live. */
+(function(){
+const sn=id=>{try{return ON(id).short||ON(id).name}catch(e){return id}};
+const SU=id=>(DB.setup=DB.setup||{})[id]||(DB.setup[id]={});
+const inSetup=id=>id&&id!=='all'&&OUTLETS.length>1&&OUTLETS.some(o=>o.id===id)&&!outletState(id).live;
+function steps(id){const v=DB.svc[id]||{},s=SU(id),st=outletState(id);
+ const a=[['phone','Phone number','phone',!!s.phone],['hours','Outlet hours','hours',!!s.hours]];
+ if(v.del)a.push(['area','Delivery area','ord-svc',st.area]);
+ a.push(['tax','Taxes','ord-tax',!!(DB.taxConfirm&&DB.taxConfirm[id])]);return a;}
+
+/* ── demo states ── */
+function reset(){S.route='settings';S.dd=false;S.acct=false;S.chk=false;S.protoOpen=false;S.unlock=null;S.fxTax=null;S.fxStripe=false;}
+window.demoOne=function(){loadReady();ROLE_OUT.owner=['wl'];applyRole();lockOutlets();
+ DB.taxes=DB.taxes.filter(t=>!/suburban/i.test(t.n));DB.taxes.forEach(t=>{t.outs=['wl'];});DB.taxOk=true;
+ DB.aaExc={};DB.payOv={};DB.aaDefault=true;aaSync();DB.taxCut={};DB.taxConfirm={};DB.setup={};
+ OUTLETS_ALL.forEach(o=>{if(DB.svc[o.id])DB.svc[o.id].own=false;});
+ TS.set(x=>{const o=x.d.jr.outl;Object.keys(o).forEach(id=>{if(id!=='wl')delete o[id];});});
+ reset();S.demo='one';S.outlet='wl';S.set='ord-svc';render();};
+window.demoAll=function(){loadReady();lockOutlets();reset();S.demo='all';S.outlet='all';S.set='ord-svc';render();};
+
+/* ── steps ── */
+window.suGo=function(id,k){if(k==='area'){S.set='ord-svc';render();drawArea(id);return;}S.set=({phone:'phone',hours:'hours',tax:'ord-tax'})[k];render();};
+window.suDone=function(id,k){if(k==='tax'){(DB.taxConfirm=DB.taxConfirm||{})[id]=true;DB.taxOk=true;toast('Taxes confirmed for '+sn(id)+'.');}else{SU(id)[k]=true;toast((k==='phone'?'Phone number':'Outlet hours')+' done for '+sn(id)+'.');}render();};
+window.suLive=function(id){const open=steps(id).filter(s=>!s[3]);if(open.length){toast('Finish '+open.map(s=>s[1].toLowerCase()).join(', ')+' first.');return;}
+ setOutletLive(id);const n=lockedN();toast(sn(id)+' is taking orders.'+(n?' '+n+' more outlet'+(n>1?'s':'')+' to set up.':''));render();};
+
+function bar(id){const st=steps(id),d=st.filter(s=>s[3]).length,all=d===st.length;
+ return `<div class="scard sb"><div class="sb-h"><div><b>Set up ${esc(sn(id))}</b><span>${d} of ${st.length} steps done. ${esc(sn(id))} starts taking orders when you go live.</span></div><button class="ts-btn" ${all?'':'aria-disabled="true" style="opacity:.5"'} onclick="suLive('${id}')">Go live</button></div>
+  <span class="prg-b"><i style="width:${Math.round(d/st.length*100)}%"></i></span>
+  <ol class="sb-l">${st.map((s,i)=>`<li class="${s[3]?'done':''}"><button onclick="suGo('${id}','${s[0]}')"><span class="sb-n">${s[3]?'✓':i+1}</span>${s[1]}</button></li>`).join('')}</ol></div>`;}
+const card=(id,k,title,text,btn)=>{const done=steps(id).find(s=>s[0]===k);if(!done)return '';
+ return `<div class="scard sb-c"><div class="os-r" style="border:0;padding:0"><div><b>${title}</b><span>${text}</span></div><div class="os-c">${done[3]?'<span class="stk ok">Done</span>':`<button class="ts-btn" onclick="suDone('${id}','${k}')">${btn}</button>`}</div></div></div>`;};
+
+const base=VIEWS.settings;
+VIEWS.settings=function(){let h=base.apply(this,arguments);
+ const i=h.indexOf('<div class="spage">');if(i<0)return h;let head=h.slice(0,i),body=h.slice(i);
+ const n=lockedN();
+ if(n)head=head.replace('<div class="scope-note"',`<button class="sn-more" onclick="S.dd=true;renderRail()"><b>${n} more outlet${n>1?'s':''} found</b><span>Set up an outlet</span></button><div class="scope-note"`);
+ const id=S.outlet;
+ if(inSetup(id)&&!S.fxTax&&!S.fxStripe&&!S.zed){
+  body=body.replace('<div class="spage">','<div class="spage">'+bar(id));
+  let extra='';
+  if(S.set==='phone')extra=card(id,'phone','Call forwarding','Callers keep dialling the outlet’s usual number. Forward it to the Tringg number above.','Forwarding is on');
+  if(S.set==='hours')extra=card(id,'hours','Outlet hours','Check the opening hours and ordering hours before you go live.','Hours look right');
+  if(S.set==='ord-tax')extra=card(id,'tax','Confirm taxes for '+esc(sn(id)),'Copied from All outlets. Tax can differ by city, so check these before you go live.','Taxes look right');
+  if(extra&&body.endsWith('</div></div></div>'))body=body.slice(0,-18)+extra+'</div></div></div>';
+ }
+ return head+body;};
+
+/* ── demo switch in the rail ── */
+const rr=window.renderRail;
+window.renderRail=function(){rr.apply(this,arguments);const r=document.getElementById('rail'),a=r&&r.querySelector('.acct-wrap');if(!a||r.querySelector('.demo-seg'))return;
+ a.insertAdjacentHTML('beforebegin',`<div class="demo-seg" role="group" aria-label="Demo data"><span>Demo</span><button class="${S.demo!=='all'?'on':''}" onclick="demoOne()">1 outlet</button><button class="${S.demo==='all'?'on':''}" onclick="demoAll()">13 outlets</button></div>`);};
+})();
+</script>
+<style>
+.demo-seg{margin:0 12px 10px;display:flex;align-items:center;gap:4px;padding:3px;border-radius:999px;background:#1a1a1a}
+.demo-seg span{color:#8a8a8a;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:0 8px 0 10px}
+.demo-seg button{flex:1;border:0;background:none;color:#bbb;font:600 11.5px/1 inherit;font-family:inherit;padding:7px 8px;border-radius:999px;cursor:pointer}
+.demo-seg button.on{background:#fff;color:#000}
+.sb{display:flex;flex-direction:column;gap:14px}
+.sb-h{display:flex;justify-content:space-between;align-items:center;gap:16px}.sb-h b{display:block;font-size:16px}.sb-h span{font-size:13.5px;color:var(--ink-60,#666)}
+.sb .prg-b{display:block;height:6px;border-radius:999px;background:var(--canvas);overflow:hidden}.sb .prg-b i{display:block;height:100%;background:var(--mint-500);border-radius:999px}
+.sb-l{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.sb-l button{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--border);background:var(--panel);border-radius:999px;padding:7px 14px 7px 8px;font:inherit;font-size:13.5px;cursor:pointer}
+.sb-l .done button{background:var(--canvas)}
+.sb-n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#000;color:#fff;font-size:12px;font-weight:600}.sb-l .done .sb-n{background:var(--mint-500);color:#000}
+.sn-more{display:block;width:100%;text-align:left;margin:12px 0 0;padding:12px 14px;border-radius:14px;border:1.5px dashed var(--border);background:var(--panel);font:inherit;cursor:pointer}
+.sn-more b{display:block;font-size:13.5px}.sn-more span{font-size:12.5px;color:var(--ink-60,#666);text-decoration:underline}
+</style>
+<style>.odl-m{color:#cfcfcf}</style>
 
