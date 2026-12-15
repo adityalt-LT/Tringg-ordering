@@ -4284,7 +4284,7 @@ function renderOutlets(){let el=document.getElementById('jroutlets');if(!S.outle
  const rows=all.map(o=>{const st=outletStatus(o),inv=(DB.invites||{})[o.id];return '<div class="ot-r"><div class="ot-n"><b>'+esc(o.short||o.name)+'</b><span class="stk '+st[0]+'">'+st[1]+'</span></div><div class="ot-m">'+(o.on?'<span class="muted">Owner</span>':inv?'<span>'+esc(inv.email)+'</span><button class="ts-link" onclick="JR.inviteSend(\''+o.id+'\')">Resend</button>':'<input id="inv-'+o.id+'" class="inp sm" type="email" placeholder="manager@email.com" aria-label="Manager email for '+esc(o.short||o.name)+'"><button class="btn btn-line btn-sm" onclick="JR.inviteSend(\''+o.id+'\')">Invite manager</button>')+'</div></div>';}).join('');
  const h='<div class="ch-bk" onmousedown="if(event.target===this)JR.outletsClose()"><div class="ch jr ot" role="dialog" aria-modal="true" aria-label="Outlets"><div class="ch-h"><div><h3>Outlets</h3></div><button class="sd-x2" aria-label="Close" onclick="JR.outletsClose()">✕</button></div><div class="ch-b">'+progress(done,all.length,'outlets set up')+'<p class="xf-p">Set up each outlet yourself, or invite its manager to do it. Managers only see their own outlet.</p><div class="ot-l">'+rows+'</div></div><div class="ch-ft"><button class="btn btn-line" onclick="JR.outletsClose()">Close</button></div></div></div>';
  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}}
-function lockedList(){if(!LOCKED.length)return '';return '<div class="odd-reg">Added, not set up yet</div>'+LOCKED.map(l=>'<div class="odi odi-lock" onclick="event.stopPropagation();JR.unlockAsk(\''+l.id+'\')" style="cursor:pointer"><span class="d"></span><span class="odl-n">'+esc(l.short||l.name)+'</span>'+(((DB.invites||{})[l.id])?'<span class="stk part">Invited</span>':'')+'<button class="odl-b" onclick="event.stopPropagation();JR.unlockAsk(\''+l.id+'\')">Set up</button></div>').join('')+'<button class="odl-m" onclick="event.stopPropagation();S.dd=false;JR.outletsOpen()">Manage outlets and managers</button>';}
+function lockedList(){if(!LOCKED.length)return '';return '<div class="odd-reg">Added, not set up yet</div>'+LOCKED.map(l=>'<div class="odi odi-lock" onclick="event.stopPropagation();JR.unlockAsk(\''+l.id+'\')" style="cursor:pointer"><span class="d"></span><span class="odl-n">'+esc(l.short||l.name)+'</span>'+'<button class="odl-b" onclick="event.stopPropagation();JR.unlockAsk(\''+l.id+'\')">Set up</button></div>').join('');}
 function unlockAsk(id){S.dd=false;S.unlock={id:id,menu:'use'};render();}
 function unlockMenu(v){S.unlock.menu=v;render();}
 function unlockGo(){const id=S.unlock&&S.unlock.id,l=LOCKED.find(x=>x.id===id),nm_=S.unlock&&S.unlock.menu;S.unlock=null;if(!l){render();return;}LOCKED=LOCKED.filter(x=>x.id!==id);makeOutlet(l.name,l.short,id);if(nm_==='new'&&window.SLICE)toast('Import a new menu for '+l.short+' later. The brand menu stays until it is published.');else if(nm_==='new'){S.route='menu';toast('Import a new menu for '+l.short+'. The brand menu stays until it is published.');render();}}
@@ -5169,15 +5169,12 @@ window.fxMorePage=function(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?D
    Same Settings screens, side menu, outlet switcher and sample data as the full prototype.
    Other modules are removed from the rail. Edit the Settings screens in the sections below. */
 (function(){
- const SLICE='settings';window.SLICE=SLICE;
- NAV.length=0;NAV.push(['settings','Settings','gear']);
- const _go=window.go;window.go=function(r){return _go.call(this,r==='profile'?'profile':SLICE);};
  /* The onboarding page hands over here. Land on Settings, nothing pre-set. */
  window.addEventListener('message',function(e){var m=e.data;if(!m||!m.tringg)return;
-  if(m.tringg==='enter'){try{const ar=((TS.get().d.outlet||{}).area||'')+' '+((TS.get().d.outlet||{}).name||'');if(/wicker/i.test(ar)){const a=OUTLETS_ALL.find(o=>o.id==='wl');a.name='ROSSA Pizzeria · Wicker Park';a.short='Wicker Park';LOCKED_SEED[0]={id:'wp',name:'ROSSA Pizzeria · West Loop',short:'West Loop',region:'Chicago'};}}catch(x){}try{lockOutlets();}catch(x){}SETNAV_ALL.concat(SETNAV_ONE).forEach(g=>{g[1]=g[1].filter(i=>i[0]!=='team');});S.route=SLICE;S.dd=false;S.set=S.set||'phone';try{history.replaceState(null,'','#settings');}catch(x){}render();}});
+  if(m.tringg==='enter'){try{const ar=((TS.get().d.outlet||{}).area||'')+' '+((TS.get().d.outlet||{}).name||'');if(/wicker/i.test(ar)){const a=OUTLETS_ALL.find(o=>o.id==='wl');a.name='ROSSA Pizzeria · Wicker Park';a.short='Wicker Park';LOCKED_SEED[0]={id:'wp',name:'ROSSA Pizzeria · West Loop',short:'West Loop',region:'Chicago'};}}catch(x){}try{lockOutlets();}catch(x){}Object.keys(DB.svc).forEach(k=>{DB.svc[k]={set:false,del:false,pick:false,prep:null,rad:null};DB.deliveryMode[k]=null;});SETNAV_ALL.concat(SETNAV_ONE).forEach(g=>{g[1]=g[1].filter(i=>i[0]!=='team');});render();}});
 })();
 </script>
-<style>.proto-tog,.proto,.role-chip,.chk{display:none!important}</style><style>/* Scheduled orders */
+<style>.proto-tog,.proto,.role-chip,.sn-more{display:none!important}</style><style>/* Scheduled orders */
 .sch .dchips button.on{background:var(--mint-500);border-color:#000;color:#000}
 .sch-call{margin-top:18px;background:#000;color:#fff;border-radius:20px;padding:22px 24px}
 .sch-pill{display:inline-block;background:var(--mint-500);color:#000;font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:7px 14px;margin-bottom:16px}
@@ -5340,6 +5337,7 @@ const card=(id,k,title,text,btn)=>{const done=steps(id).find(s=>s[0]===k);if(!do
 
 const base=VIEWS.settings;
 VIEWS.settings=function(){let h=base.apply(this,arguments);
+ return h;
  const i=h.indexOf('<div class="spage">');if(i<0)return h;let head=h.slice(0,i),body=h.slice(i);
  const n=lockedN();
  if(n)head=head.replace('<div class="scope-note"',`<button class="sn-more" onclick="S.dd=true;renderRail()"><b>${n} more outlet${n>1?'s':''} found</b><span>Set up an outlet</span></button><div class="scope-note"`);
@@ -5465,3 +5463,4 @@ window.txPrev=function(){const e=document.getElementById('tx-prev');if(!e)return
 <style>.demo-seg{display:none!important}
 .fx-svcg{max-width:640px}.fx-svc .fx-lb{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.fx-svc .os-num{display:inline-flex!important;width:auto!important}.fx-svc .os-num input{width:64px!important;flex:none!important}</style>
 <style>.spage-h>div:first-child{flex:1;min-width:0}</style>
+<style>.odd-new,.odl-b,.odi .stk{white-space:nowrap;flex:none}.odi{gap:8px}.odl-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}</style>
