@@ -3390,7 +3390,7 @@ function vSettings(){
   const badge=k=>k==='ord'&&((!DB.payOk&&DB.stripe!=='active')||(S.outlet==='all'?OUTLETS.some(o=>DB.svc[o.id].set!==true):DB.svc[S.outlet].set!==true))?'<span class="b">Set up</span>':'';
   const ic=k=>(I[SETIC[k]]||'').replace(/width="\d+" height="\d+"/,'width="18" height="18"');
   return `<div class="sset"><nav class="snav" aria-label="Settings">${nav.map(g=>`<div class="sn-sec">${g[0]}</div>`+g[1].map(i=>`<button class="sn ${S.set===i[0]?'on':''} ${(!DB.mods.ord&&['ord','ord-svc','ord-tax','ord-pay','ord-pos'].includes(i[0]))||(!DB.mods.res&&i[0]==='res-set')?'off':''}" onclick="S.set='${i[0]}';render()">${ic(i[0])}${i[1]}${(window.JR&&JR.navBadge&&JR.navBadge(i[0]))||badge(i[0])}</button>`).join('')).join('')}
-   <div class="scope-note" ${OUTLETS.length>1?'':'hidden'}>${S.outlet==='all'?'<b>All outlets.</b> Pick an outlet in the left menu to set it up.':'<b>'+esc(ON(S.outlet).short)+'.</b> Payments and taxes are set once for every outlet.'}</div></nav>
+   <div class="scope-note" ${OUTLETS.length>1?'':'hidden'}>${S.outlet==='all'?'<b>All outlets.</b> Pick an outlet in the left menu to set it up.':'<b>'+esc(ON(S.outlet).short)+'.</b> You are changing settings for this outlet only.'}</div></nav>
    <div class="scroll"><div class="spage">${R()==='staff'?`<div class="banner b-dust" style="pointer-events:auto;opacity:1">${I.lock}<div><b>View only.</b> Staff can see how the outlet is set up. A Manager or Owner changes settings.</div></div>`:''}${(()=>{const c=(SET[S.set]||SET['ord-controls'])();return !DB.mods.ord&&['ord','ord-svc','ord-tax','ord-pay','ord-pos'].includes(S.set)?greyed(c,'ord'):(!DB.mods.res&&S.set==='res-set'?greyed(c,'res'):c);})()}</div></div></div>`;
 }
 const sH=(t,d,scope)=>`<div class="spage-h"><div><div class="h1-lg">${t}</div>${d?`<p class="desc" style="margin-top:6px">${d}</p>`:''}</div><div class="scope">${scope==='all'?'All outlets':'Outlet · '+esc(ON(S.outlet).name)}</div></div>`;
@@ -3511,7 +3511,7 @@ function bindMap(){const svg=$('map');if(!svg)return;let drag=null;
 function payOpts(o){const v=DB.svc[o],c=DB.stripe==='active';const pp=payPickOf(o),pk=[(pp==='online'||pp==='both')&&c?'online':null,pp==='store'||pp==='both'||!c?'at pickup':null].filter(Boolean);
   return [v.pick?'Pickup: '+pk.join(' or '):null,v.del?'Delivery: '+delPayTxt():null].filter(Boolean).join(' · ')||'No services on';}
 function svcNote(id){const v=DB.svc[id],m=DB.deliveryMode[id];if(v.set===false)return 'Not set up';if(v.set==='draft')return 'Setup in progress';const p=v.pick?'Pickup':'';const d=!v.del?'':m==='zones'?DB.zones[id].length+' zone'+(DB.zones[id].length>1?'s':''):m==='radius'&&v.rad&&v.rad.mi?v.rad.mi+' mi radius':'no area';return [p,d&&'Delivery · '+d].filter(Boolean).join(' · ')||'Off';}
-function svcShared(one){if(!one||OUTLETS.length<2)return '';return `<div class="scard own"><div class="scard-h"><div><div class="h3">Set once for all outlets</div><div class="fh">These apply here too. Change them in the All outlets view.</div></div></div><div class="kv"><div><div class="k">Auto-accept</div><div class="v">${DB.autoAccept[S.outlet]?'On':'Off · 10 min to accept'}</div></div><div><div class="k">Callers pay</div><div class="v">${payOpts(S.outlet)}</div></div><div><div class="k">POS</div><div class="v">${ON(S.outlet).pos?ON(S.outlet).pos+(DB.posSync?' · sync on':' · sync off'):'None · statuses from the dashboard'}</div></div></div><button class="btn btn-line btn-sm" style="align-self:flex-start" onclick="pickOutlet('all');S.set='ord';render()">Open All outlets settings ${I.arrow}</button></div>`;}
+function svcShared(one){if(!one||OUTLETS.length<2)return '';return `<div class="scard own"><div class="scard-h"><div><div class="h3">Shared by all outlets</div><div class="fh">These apply here too. Change them in the All outlets view.</div></div></div><div class="kv"><div><div class="k">Auto-accept</div><div class="v">${DB.autoAccept[S.outlet]?'On':'Off · 10 min to accept'}</div></div><div><div class="k">Callers pay</div><div class="v">${payOpts(S.outlet)}</div></div><div><div class="k">POS</div><div class="v">${ON(S.outlet).pos?ON(S.outlet).pos+(DB.posSync?' · sync on':' · sync off'):'None · statuses from the dashboard'}</div></div></div><button class="btn btn-line btn-sm" style="align-self:flex-start" onclick="pickOutlet('all');S.set='ord';render()">Open All outlets settings ${I.arrow}</button></div>`;}
 function startSvc(o){DB.svc[o]={set:'draft',del:false,pick:false,prep:null,rad:null};S.test=null;render();}
 function copySvc(from,o){const f=DB.svc[from];DB.svc[o]=Object.assign(clone(f),{set:'draft'});DB.deliveryMode[o]=DB.deliveryMode[from];DB.zones[o]=clone(DB.zones[from]);S.zoneSel=(DB.zones[o][0]||{}).id;S.test=null;render();toast('Copied from '+ON(from).short+' · check it, then start taking orders');}
 function finishSvc(o){const v=DB.svc[o],m=DB.deliveryMode[o];
@@ -3924,7 +3924,7 @@ function page(){const one=S.outlet!=='all'&&!SO(),I_=ids(),set=I_.filter(svcSet)
 /* sidebar */
 function badge(){if(S.menu&&S.menu.flow==='extracting')return '<span class="bdg imp" title="Menu import in progress"><i></i></span>';return DB.menuState==='draft'?'<span class="bdg new">Review</span>':'';}
 const chipX=0;
-const canAdd=()=>H5()&&!H10()&&typeof isOwner==='function'&&isOwner();
+const canAdd=()=>H5()&&(!H10()||!!window.SLICE)&&typeof isOwner==='function'&&isOwner();
 function renderAdd(){let el=document.getElementById('jradd');if(!S.addO){if(el)el.remove();return;}
  if(!el){el=document.createElement('div');el.id='jradd';el.style.cssText='position:relative;z-index:150';document.body.appendChild(el);}
  const src=OUTLETS[0],has=svcSet(src.id)&&menuDone();
@@ -4188,20 +4188,20 @@ function navBadge(k){if(!H7())return null;const tag='<span class="b">Set up</spa
  if(k==='ord-svc')return svcDone()?' ':tag;if(k==='ord-tax')return taxDone()?' ':tag;if(k==='ord-pay')return payDone()?' ':tag;if(k==='ord')return ' ';return null;}
 const diffSvc=()=>{if(OUTLETS.length<2||!svcSet(S.outlet))return false;const m={};OUTLETS.filter(o=>svcSet(o.id)).forEach(o=>{m[sig(o.id)]=(m[sig(o.id)]||0)+1;});const top=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];return sig(S.outlet)!==top;};
 function svcPage(){const all=S.outlet==='all';
- const head=sH('Pickup & delivery',all?'How customers get their order. Set once; every outlet inherits it.':'How customers get their order at '+esc(nm(S.outlet))+'.',all?'all':'');
+ const head=sH('Pickup & delivery',all?'How customers get their order. Applies to every outlet.':'How customers get their order at '+esc(nm(S.outlet))+'.',all?'all':'');
  if(!all&&!svcDone())return head+'<div class="scard">'+osNote('svc')+'</div>';
  const nx=SHARED.find(x=>x!=='svc'&&!osDone(x));
  let h=head+'<div class="scard os-form">'+(!all?'<div class="os-state">'+(diffSvc()?'<span class="stk part">Different from all outlets</span><span>Changes here apply to '+esc(nm(S.outlet))+' only.</span>':'<span class="stk ok stk-in">Same as all outlets</span><span>Changes here apply to '+esc(nm(S.outlet))+' only.</span>')+'</div>':'')+osSvcBody(true,nx?'Save and continue':'Save')+'</div>';
  if(!all&&delOn(S.outlet))h+='<div class="scard" id="os-area"><div class="os-r" style="border:0;padding:0"><div><b>Delivery area</b><span>'+(O(S.outlet).area?'Drawn. Callers outside it are offered pickup.':'Draw how far '+esc(nm(S.outlet))+' delivers. Callers outside it are offered pickup.')+'</span></div><div class="os-c">'+(O(S.outlet).area?'<span class="stk ok">Drawn</span>':'<span class="stk na">To do</span>')+'<button class="'+(O(S.outlet).area?'btn btn-line':'ts-btn')+'" onclick="JR.area(\''+S.outlet+'\')">'+(O(S.outlet).area?'Change area':'Draw area')+'</button></div></div></div>';
  return h;}
 function taxPage(){const all=S.outlet==='all';
- const head=sH('Taxes',all?'What is added to an order. Set once; every outlet inherits it.':'What is added to an order at '+esc(nm(S.outlet))+'.',all?'all':'');
+ const head=sH('Taxes',all?'What is added to an order. Applies to every outlet.':'What is added to an order at '+esc(nm(S.outlet))+'.',all?'all':'');
  if(!all){const list=DB.taxes.filter(t=>t.outs.includes(S.outlet));
   if(!taxDone()&&!list.length)return head+'<div class="scard">'+osNote('tax')+'</div>';
   return head+'<div class="scard">'+(list.length?list.map(t=>'<div class="os-r"><div><b>'+esc(t.n)+'</b><span>'+(t.vt==='%'?t.v+'%':money(t.v))+' · '+esc(t.type)+'</span></div></div>').join(''):'<div class="os-r"><div><b>No tax is added</b></div></div>')+'<div class="os-hint">Taxes are created and changed in All outlets.</div><div class="os-f"><button class="btn btn-line" onclick="JR.xferOpen(\'tax\')">Manage in All outlets</button></div></div>';}
  return head+'<div class="scard">'+osTaxBody()+'</div>';}
 function payPage(){const all=S.outlet==='all';
- const head=sH('Payments',all?'How customers pay. Set once; every outlet inherits it.':'How customers pay at '+esc(nm(S.outlet))+'.',all?'all':'');
+ const head=sH('Payments',all?'How customers pay. Applies to every outlet.':'How customers pay at '+esc(nm(S.outlet))+'.',all?'all':'');
  if(!all){if(!payDone())return head+'<div class="scard">'+osNote('pay')+'</div>';
   const pk=DB.payPick;return head+'<div class="scard">'+osField('How customers pay','Set in All outlets.','<b>'+(pk.call&&pk.store?'Card link or cash':pk.call?'Card link by text':'Cash')+'</b>')+osField('Stripe',DB.stripe==='active'?'Your Stripe account is connected.':'Not connected.',DB.stripe==='active'?'<span class="stk ok">Connected</span>':'<span class="stk na">Not connected</span>')+'<div class="os-f"><button class="btn btn-line" onclick="chOpen(\'payx\')">Change for '+esc(nm(S.outlet))+' only</button></div></div>';}
  return head+'<div class="scard">'+osPayBody()+'</div>';}
@@ -4227,11 +4227,11 @@ function areaList(){const rows=OUTLETS.filter(o=>(DB.svc[o.id]||{}).del).map(o=>
  return rows?'<div class="scard"><div class="ab-h" style="border:0;padding:0 0 4px"><div><b>Delivery area by outlet</b><span>Each outlet draws its own area on the map. Open an outlet to draw it, or copy from another outlet there.</span></div></div>'+rows+'</div>':'';}
 function areaGo(id){S.outlet=id;area(id);}
 function svcPage10(){const all=S.outlet==='all',multi=OUTLETS.length>1,id=S.outlet,own=!all&&multi&&DB.svc[id]&&DB.svc[id].own,hasDef=!!jr(TS.get().d).def,waiting=LOCKED.length;
- const head=sH('Pickup & delivery',all?'Set once for the whole brand. Every outlet uses it unless it has its own.':(multi?'How customers get their order at '+esc(nm(id))+'.':'How customers get their order.'),all?'all':'');
+ const head=sH('Pickup & delivery',all?'Applies to every outlet, unless an outlet has its own.':(multi?'How customers get their order at '+esc(nm(id))+'.':'How customers get their order.'),all?'all':'');
  let inh='';
  if(all&&multi)inh='<div class="inh"><b>Shared by all '+OUTLETS.length+' outlets.</b><span>New outlets copy these settings'+(waiting?', and the '+waiting+' not set up yet will start with them':'')+'. An outlet can override them from its own view.</span></div>';
  else if(!all&&multi&&svcSet(id))inh='<div class="inh">'+(own?'<span class="stk part">Own setting</span><span>Different from all outlets. It stays when you change all outlets.</span>':'<span class="stk ok stk-in">Same as all outlets</span><span>Saving here makes it this outlet\'s own setting.</span>')+'</div>';
- else if(!multi)inh='<div class="inh"><b>Set once.</b><span>Other outlets copy these settings when you set them up'+(waiting?' ('+waiting+' waiting)':'')+', and you can change them for any outlet later.</span></div>';
+ else if(!multi)inh='<div class="inh"><b>These are your default settings.</b><span>Every new outlet starts with them'+(waiting?' ('+waiting+' outlet'+(waiting>1?'s':'')+' waiting to be set up)':'')+'. You can change them for one outlet at any time.</span></div>';
  const nx=SHARED.find(x=>x!=='svc'&&!osDone(x));
  let h=head+inh+window.fxSvcCards({osg,osNum,osSw,osSwDel,osSvcDef,deliveryPayable,osv},nx?'Save and continue':'Save',all?'':areaBlock(id,osg('del',osSvcDef().del?'1':'0')==='1'));
  return h;}
@@ -4248,11 +4248,11 @@ function svcPage8(){const all=S.outlet==='all',multi=OUTLETS.length>1,own=!all&&
 function osTaxReset(id){const own=DB.taxes.filter(t=>t.outs.length===1&&t.outs[0]===id);DB.taxes=DB.taxes.filter(t=>!own.includes(t));DB.taxes.forEach(t=>{if(t.outs.length>1&&!t.outs.includes(id))t.outs.push(id);});toast(nm(id)+' now follows all outlets.');render();}
 function taxPage10(){return window.fxTaxPage();}
 function taxPage10_old(){const all=S.outlet==='all',multi=OUTLETS.length>1,id=S.outlet,waiting=LOCKED.length;
- const head=sH('Taxes',all?'Set once for the whole brand. Every outlet uses them unless it has its own.':(multi?'What is added to an order at '+esc(nm(id))+'.':'What is added to an order.'),all?'all':'');
+ const head=sH('Taxes',all?'Applies to every outlet, unless an outlet has its own.':(multi?'What is added to an order at '+esc(nm(id))+'.':'What is added to an order.'),all?'all':'');
  let inh='';
  if(all&&multi)inh='<div class="inh"><b>Shared by all '+OUTLETS.length+' outlets.</b><span>New outlets copy these taxes'+(waiting?', and the '+waiting+' not set up yet will start with them':'')+'. An outlet can have its own from its view.</span></div>';
  else if(!all&&multi)inh='<div class="inh"><span>Taxes you add here apply to <b style="margin:0">'+esc(nm(id))+'</b> only. The shared taxes below follow all outlets.</span></div>';
- else if(!multi)inh='<div class="inh"><b>Set once.</b><span>Other outlets copy these taxes when you set them up'+(waiting?' ('+waiting+' waiting)':'')+', and you can change them for any outlet later.</span></div>';
+ else if(!multi)inh='<div class="inh"><b>These are your default taxes.</b><span>Every new outlet starts with them'+(waiting?' ('+waiting+' outlet'+(waiting>1?'s':'')+' waiting to be set up)':'')+'. You can change them for one outlet at any time.</span></div>';
  let h=head+inh+'<div class="scard os-form">'+osTaxBody10()+'</div>';
  if(all&&multi){const ow=OUTLETS.filter(o=>DB.taxes.some(t=>t.outs.length===1&&t.outs[0]===o.id));
   if(ow.length)h+='<div class="scard"><div class="os-r" style="border:0;padding:0 0 6px"><div><b>Outlets with their own taxes</b><span>They keep these when you change the shared taxes.</span></div></div>'+ow.map(o=>{const own=DB.taxes.filter(t=>t.outs.length===1&&t.outs[0]===o.id);return '<div class="os-r"><div><b>'+esc(o.short)+'</b><span>'+own.map(t=>esc(t.n)+' '+(t.vt==='%'?t.v+'%':money(t.v))).join(' · ')+'</span></div><div class="os-c"><button class="btn btn-line btn-sm" onclick="JR.osTaxReset(\''+o.id+'\')">Use all outlets</button></div></div>';}).join('')+'</div>';}
@@ -4420,7 +4420,7 @@ function paySet(k,v){payEnsure();const o=S.outlet,ov=o!=='all'&&OUTLETS.length>1
 function payOk(){DB.payOk=true;toast('Payments confirmed.');render();}
 function payPage10(){return window.fxPayPage();}
 function payPage10_old(){const all=S.outlet==='all',multi=OUTLETS.length>1,e=payEff(),c=e.cod,conn=DB.stripe==='active';
- const head=sH('Payments',all?'Set once for the whole brand. Every outlet uses them unless it has its own.':(multi?'How customers pay at '+esc(nm(S.outlet))+'.':'How customers pay.'),all?'all':'');
+ const head=sH('Payments',all?'Applies to every outlet, unless an outlet has its own.':(multi?'How customers pay at '+esc(nm(S.outlet))+'.':'How customers pay.'),all?'all':'');
  const inh=!all&&multi?'<div class="inh">'+(e.ov?'<span class="stk part">Own setting</span><span>Different from all outlets.</span><button class="ts-link" onclick="JR.osResetPay(\''+S.outlet+'\')">Use all outlets</button>':'<span class="stk ok stk-in">Same as all outlets</span><span>Changing anything here makes it this outlet\'s own setting.</span>')+'</div>':(all&&multi?'<div class="inh"><b>Shared by all '+OUTLETS.length+' outlets.</b><span>New outlets copy these. An outlet can have its own from its view.</span></div>':'');
  const seg=(k,cur,items)=>'<div class="os-seg">'+items.map(x=>'<button class="'+(cur===x[0]?'on':'')+'" onclick="JR.paySet(\''+k+'\',\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
  const sw=(on,fn,dis,l)=>'<button class="sw" role="switch" aria-checked="'+on+'" aria-label="'+l+'" '+(dis?'disabled':'')+' onclick="'+fn+'"><i></i><span>'+(on?'On':'Off')+'</span></button>';
@@ -4620,7 +4620,7 @@ body.h10 .stat-ic.gmark{background:#fff;border:1px solid var(--border)}
 .fx-applied i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#4FC2B4;color:#111;display:grid;place-items:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px}
 
 /* Pickup & delivery: service cards */
-.fx-svcg{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.fx-svcg{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
 .fx-svc.off{background:#FAFAF8}.fx-svc.off .fx-sh b{color:var(--ink-50)}
 .fx-sh{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}.fx-sh b{display:block;font-size:17px;font-weight:600}.fx-sh span{display:block;font-size:13px;color:var(--ink-50);margin-top:2px}
 .fx-lb{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
@@ -5025,7 +5025,7 @@ window.fxTaxPage=function(){if(S.fxTax)return taxForm();
   const chS=t=>({'Delivery + Pickup':'Delivery & pickup','Delivery':'Delivery only','Pickup':'Pickup only'})[CH[t.ch]]||CH[t.ch];
   const scope=t=>!(all&&multi)?'':(t.outs.length===OUTLETS.length?'<em class="tx-sc" title="Applies to every outlet">All outlets</em>':'<em class="tx-sc" title="'+esc(t.outs.map(sn).join(', '))+'">'+(t.outs.length===1?esc(sn(t.outs[0])):t.outs.length+' outlets')+'</em>');
   const row=t=>`<div class="pg-r tx-row"><div><b>${esc(t.n)}</b><span>${t.calc==='Additive'?'Added on top':'Included in price'} · ${chS(t)}</span></div><div class="pg-c tx-c"><strong class="tx-v">${t.vt==='%'?t.v+'%':money(t.v)}</strong>${scope(t)}<button class="btn btn-line btn-sm" onclick="fxTaxEdit('${t.id}')">Edit</button></div></div>`;
-  let h=sH('Taxes',all?'Set once for the brand. New outlets start with these.':'What is added to an order at '+esc(sn(id))+'.',all?'all':'');
+  let h=sH('Taxes',all?'Applies to every outlet. New outlets start with these.':'What is added to an order at '+esc(sn(id))+'.',all?'all':'');
   if(reuse)h+=`<div class="scard fx-reuse"><div class="fx-fh"><i>↻</i><div><b>Confirm taxes for ${esc(sn(id))}</b><span>Copied from All outlets. Tax can differ by city, so check these before you go live.</span></div></div>${DB.taxes.map(row).join('').replace(/<div class="pg-c">.*?<\/div>/gs,'<div class="pg-c"></div>')}<div class="os-f"><button class="ts-btn" onclick="fxTaxReuse()">Confirm these taxes</button><button class="btn btn-line" onclick="fxTaxEdit('new')">Add a different tax</button></div></div>`;
   else h+=`<div class="scard">${list.length?list.map(row).join(''):`<div class="pg-r"><div><b>No tax added yet</b><span>Add the tax you charge. The agent reads the total, including tax, back to callers.</span></div></div>`}
    <div class="os-f"><button class="${list.length?'btn btn-line':'ts-btn'}" onclick="fxTaxEdit('new')">+ Add tax</button>${list.length&&!DB.taxOk?'<button class="ts-btn" onclick="JR.osTaxOk()">Taxes look right</button>':''}${!list.length&&!DB.taxOk?'<button class="ts-link" onclick="JR.osNoTax()">We charge no tax</button>':''}</div>${!all&&multi&&(DB.taxReuse||{})[id]?`<p class="os-hint"><span class="stk ok">Same as all outlets</span> Change them in All outlets to update every outlet.</p>`:''}</div>
@@ -5059,7 +5059,7 @@ window.fxPayPage=function(){if(S.fxStripe)return stripePage();
     <p class="pg-n"><b>Result:</b> ${rs}</p>
     ${field('Unpaid delivery','When the pay link expires: switch to cash, only if the order meets the cash rules. Otherwise it is cancelled.',sw(DB.payFall.dl&&cash,"JR.paySet('dl',"+!DB.payFall.dl+")",!cash,'Unpaid delivery'))}
     ${field('Unpaid pickup: accept anyway','Keep the order and let the customer pay at pickup when the link is not paid. <b>Not built in the agent yet.</b>','<span class="stk na">Planned</span>')}</div>`:''}</section>`;
-  return sH('Payments',all?'Set once for the whole brand. Every outlet uses them unless it has its own.':(multi?'How customers pay at '+esc(sn(S.outlet))+'.':'How customers pay.'),all?'all':'')+inh+
+  return sH('Payments',all?'Applies to every outlet, unless an outlet has its own.':(multi?'How customers pay at '+esc(sn(S.outlet))+'.':'How customers pay.'),all?'all':'')+inh+
    `<div class="scard pg-s">`+grp('Card payments','Stripe is required to take cards.',stripe+warn)+
    grp('Payment options','Pickup and delivery are set separately.',field('Pickup','Card link by text, cash at pickup, or both.',seg([['online','Card link'],['store','At pickup'],['both','Both']],e.mode,'JR.paySet.bind(null,\'mode\')'))+field('Delivery','Paid online by default. Cash only under the advanced rules.',cash?'<span class="stk part">Cash allowed in some cases</span>':'<span class="stk ok">Online only</span>'))+
    adv+(DB.payOk?'':`<div class="os-f"><button class="ts-btn" ${cardOn&&st!=='active'?'aria-disabled="true" style="opacity:.5"':''} onclick="fxPayLook()">Payments look right</button></div>`)+`</div>`;};
@@ -5069,9 +5069,9 @@ window.fxSvcCards=function(P,saveLabel,extra){
  const d=P.osSvcDef(),pick=P.osg('pick',d.pick?'1':'0')==='1',del=P.osg('del',d.del?'1':'0')==='1',many=OUTLETS.length>1,all=S.outlet==='all'&&many,prep=P.osg('prep',d.prep);
  const hd=(t,ds,sw)=>`<div class="fx-sh"><div><b>${t}</b><span>${ds}</span></div>${sw}</div>`;
  const hear=t=>`<div class="fx-hear"><b>Callers hear</b>“${t}”</div>`;
- const pk=`<div class="scard fx-svc ${pick?'':'off'}">${hd('Pickup','Customers collect at the counter.',P.osSw('pick',pick))}${pick?`<label class="fx-lb">Ready in${P.osNum('prep',d.prep,'min',5)}</label>${hear('Your order will be ready in about '+(+prep||20)+' minutes.')}`:'<p class="fx-offn">Pickup is off. The agent will not offer it.</p>'}</div>`;
+ const pk=`<div class="scard fx-svc ${pick?'':'off'}">${hd('Pickup','Customers collect at the counter.',P.osSw('pick',pick))}${pick?`<label class="fx-lb">Ready in${P.osNum('prep',d.prep,'min',5)}</label>`:'<p class="fx-offn">Pickup is off. The agent will not offer it.</p>'}</div>`;
  const warn=del&&!P.deliveryPayable()?'<div class="os-warn"><div><b>Delivery can’t be paid for yet.</b><span>Connect payments or allow cash first.</span></div><button class="btn btn-line btn-sm" onclick="JR.osToPay()">Go to Payments</button></div>':'';
- const dl=`<div class="scard fx-svc ${del?'':'off'}">${hd('Delivery','A driver brings it to the door.',P.osSwDel(del))}${del?warn+`<p class="fx-hint">${all?'Fee, minimum order and time are set per zone, in each outlet’s own view.':'Fee, minimum order and delivery time are set for each zone in the delivery area below.'}</p>${hear('Delivery depends on your address. I will tell you the fee and the time.')}`:'<p class="fx-offn">Delivery is off. Callers are offered pickup.</p>'}</div>`;
+ const dl=`<div class="scard fx-svc ${del?'':'off'}">${hd('Delivery','A driver brings it to the door.',P.osSwDel(del))}${del?warn+`<p class="fx-hint">${all?'Fee, minimum order and time are set per zone, in each outlet’s own view.':'Fee, minimum order and delivery time are set for each zone in the delivery area below.'}</p>`:'<p class="fx-offn">Delivery is off. Callers are offered pickup.</p>'}</div>`;
  let sc='';
  if(all){const k=P.osg('scope','all'),pks=P.osv().picks||[];
   sc='<div class="scard fx-scope"><div class="os-r os-scope"><div><b>Apply to</b></div><div class="os-c"><div class="os-seg"><button class="'+(k==='all'?'on':'')+'" onclick="JR.osSet(\'scope\',\'all\')">All '+OUTLETS.length+' outlets</button><button class="'+(k==='pick'?'on':'')+'" onclick="JR.osSet(\'scope\',\'pick\')">Only some</button></div></div></div>'+(k==='pick'?'<div class="os-chips">'+OUTLETS.map(o=>'<button class="ch-chip '+(pks.includes(o.id)?'on':'')+'" onclick="JR.osPickO(\''+o.id+'\')">'+esc(o.short)+'</button>').join('')+'</div>':'')+'</div>';}
@@ -5295,7 +5295,7 @@ window.aaSection=function(){const one=S.outlet!=='all',own=isOwner(),m=multi();
  const id=S.outlet,cur=one?!!DB.autoAccept[id]:!!DB.aaDefault,mins=one?aaMinOf(id):15,fn=one?`aaPick('${id}',`:'aaShared(';
  const pos=one&&ON(id).pos&&DB.posSync?ON(id).pos:'';
  const after=one?`<div class="aa-n">${I.arrow}<span><b>Then:</b> ${pos?'Accepted orders are sent to '+esc(pos)+', which then controls the status.':'Statuses are updated on this dashboard.'}</span></div>`:'';
- const card=`<div class="scard aa-c" id="ordsec-acc"><div class="scard-h"><div><div class="h2">Auto-accept${tp}</div><div class="fh">${one?'Should phone orders wait for your OK?':'Set once for all outlets. Outlets with their own setting keep it.'}</div></div></div>
+ const card=`<div class="scard aa-c" id="ordsec-acc"><div class="scard-h"><div><div class="h2">Auto-accept${tp}</div><div class="fh">${one?'Should phone orders wait for your OK?':'Applies to every outlet. Outlets with their own setting keep it.'}</div></div></div>
   ${one&&m?scopeNote('ord-pos'):''}
   <div class="aa-opts" role="radiogroup" aria-label="Auto-accept">${opts.map(x=>`<button class="aa-o ${cur===x[0]?'on':''}" role="radio" aria-checked="${cur===x[0]}" ${!one&&!own?'disabled':''} onclick="${fn}${x[0]})"><span class="aa-r"></span><span><b>${x[1]}</b><span>${x[0]?x[2]:'Not accepted in '+mins+' min? It’s cancelled and paid orders are refunded.'}</span></span></button>`).join('')}</div>
   ${one&&!cur?`<div class="aa-t"><div><b>Time to accept</b><span>Orders nobody accepts in time are cancelled.</span></div><div class="segp sm">${[5,10,15].map(x=>`<button class="${mins===x?'on':''}" onclick="aaMinSet('${id}',${x})">${x} min</button>`).join('')}</div></div>`:''}
