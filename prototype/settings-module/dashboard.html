@@ -6061,3 +6061,16 @@ VIEWS.settings=function(){var h=base.apply(this,arguments);
 })();
 </script>
 <style>.ow-b{background:#fff;border-radius:12px;padding:16px 20px;margin:0 0 16px;display:flex;flex-direction:column;gap:8px;border:1px solid #f0d9b5}.ow-h{display:flex;align-items:center;gap:10px;font-size:15px}.ow-b p{margin:0;font-size:13.5px;color:#666}.ow-r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0 0;border-top:1px solid #ebebeb;font-size:14px}.sc-a{display:flex;gap:8px}</style>
+<script>/* every import source: at most 3 things to check, so the flow can be tested quickly */
+(function(){var ob=buildDraft,has=function(v){return v!=null&&v!=='';},oids=function(){return OUTLETS_ALL?OUTLETS_ALL.map(function(o){return o.id;}):[];};
+window.buildDraft=function(src){ob.apply(this,arguments);try{
+ var mk=function(n){return {outs:oids(),ch:'both',p:[n]};};
+ DB.groups.forEach(function(g){g.opts.forEach(function(x){if(!x.pg||!x.pg.some(function(q){return q.p.some(has);}))x.pg=[mk(0)];});if(g.min>0&&!g.opts.length)g.min=0;});
+ DB.items=DB.items.filter(function(i){return i.id!=='dx';});
+ DB.items.forEach(function(i){if(!i.pg.length)i.pg=[mk(12)];i.pg.forEach(function(g){for(var k=0;k<(i.v||[1]).length;k++)if(!has(g.p[k]))g.p[k]=12;});});
+ DB.items.filter(function(i){return i.chk;}).forEach(function(i,n){if(n>=3)i.chk=null;});
+ var R={a4:'Pesto usually has pine nuts. We added Tree nuts. Confirm.',p6:'We built a “Halves” choice (pick 2). Check the options.',p3:'Price partly unreadable. Check the 12" price.'};
+ Object.keys(R).forEach(function(id){if(DB.items.filter(function(i){return i.chk;}).length>=2)return;var it=DB.items.filter(function(i){return i.id===id;})[0];if(it)it.chk=R[id];});
+ }catch(e){window.__dfe=e.message;}};})();
+</script>
+
