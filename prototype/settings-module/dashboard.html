@@ -5878,7 +5878,7 @@ function review(o){const rd=['ord','res'].filter(k=>st(o,k).s==='ready');if(!rd.
 SET.mods=function(){const all=S.outlet==='all'&&OUTLETS.length>1,o=all?null:(S.outlet==='all'?OUTLETS[0].id:S.outlet);
  if(R()==='staff')return sH('Services','',all?'all':'')+'<div class="banner b-dust">'+I.lock+'<div><b>Staff cannot change services.</b> A Manager or Owner turns services on or off.</div></div>';
  const rl=R()==='manager'?'<div class="banner b-dust">'+I.lock+'<div>You manage '+E(jn(OUTLETS.map(x=>nm(x.id))))+'. You can pause a live service for a set time and turn a pause off early. Only an owner can switch one off for good or turn it back on.</div></div>':'';
- if(!all)return sH('Services','What '+BRAND.agent+' does on calls at '+E(nm(o))+'. Switching a service off keeps its settings.')+rl+review(o)+'<div class="ts-pick sv-grid">'+qa()+card('res',o)+card('ord',o)+'</div>';
+ if(!all)return sH('Services','What '+BRAND.agent+' does on calls at '+E(nm(o))+'. Switching a service off keeps its settings.')+rl+'<div class="ts-pick sv-grid">'+qa()+card('res',o)+card('ord',o)+'</div>';
  return sH('Services','What '+BRAND.agent+' does on calls, for every outlet at once or one at a time. Switching a service off keeps its settings.','all')+rl+'<div class="ts-pick sv-grid">'+qa()+aggCard('res')+aggCard('ord')+'</div>'+
   '<div class="scard"><div class="h3">By outlet</div><div class="tblw"><table class="tbl"><thead><tr><th>Outlet</th><th>Reservations</th><th>Ordering</th></tr></thead><tbody>'+OUTLETS.map(x=>'<tr><td style="font-weight:600;white-space:nowrap">'+E(x.name)+'</td><td>'+cellOf(x.id,'res')+'</td><td>'+cellOf(x.id,'ord')+'</td></tr>').join('')+'</tbody></table></div></div>';};
 /* ── post-render: nudges, bell, clock, nav badges, paused banners ── */
