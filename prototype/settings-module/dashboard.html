@@ -4300,7 +4300,7 @@ function renderUnlock(){let el=document.getElementById('jrunlock');if(!S.unlock)
   window.SVul(l,mu,pv)+
   '<div class="ch-ft"><button class="btn btn-line" onclick="JR.unlockNo()">Not now</button><button class="btn btn-dark" onclick="JR.unlockGo()">Set up outlet</button></div></div></div>';
  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}}
-function whatNext(){return '<div class="wn"><div><b>What next</b><span>Ordering is set up. A few things worth doing now.</span></div><ul><li><button onclick="toast(\'Call your Tringg number to hear Emma take an order.\')">Place a test call</button></li><li><button onclick="S.route=\'menu\';render()">Check the menu once more</button></li><li><button onclick="JR.outletsOpen()">Set up your other outlets</button></li></ul></div>';}
+function whatNext(){return '<div class="wn"><div><b>What next</b><span>Ordering is set up. Three things left before you go live.</span></div><ul><li><button onclick="goSet(\'phone\')">Phone number</button></li><li><button onclick="goSet(\'hours\')">Outlet hours</button></li><li><button onclick="S.route=\'menu\';S.menu.tab=\'avail\';render()">Availability and out of stock</button></li></ul></div>';}
 function setupPanel(o){const n=o.steps.filter(s=>s[0]==='done').length,t=o.steps.length;
  return withArt('<section class="osp" aria-label="Ordering setup"><div class="osp-h"><div><h1 class="osp-t">'+o.h.replace(/\*/g,'')+'</h1><p>'+o.sub+'</p></div><div class="osp-a">'+o.cta+'</div></div>'+progress(n,t,'steps done')+
   '<ol class="osp-l">'+o.steps.map((x,i)=>'<li class="'+x[0]+'"><button onclick="JR.go(\''+x[2]+'\')"><span class="osp-n">'+(x[0]==='done'?IC_CK:i+1)+'</span><span class="osp-b">'+x[1].replace(/ · .*$/,'')+'</span><span class="osp-s">'+(x[0]==='done'?'Done':x[0]==='on'?'Next':'To do')+'</span></button></li>').join('')+'</ol>'+(n===t?whatNext():'')+'</section>','ord');}
@@ -5227,7 +5227,7 @@ const PG={
   sum:id=>'Auto-accept '+(DB.aaExc[id]?'on':'off'),
   reset:id=>aaUse(id)}
 };
-const ownIds=k=>OUTLETS.filter(o=>PG[k].own(o.id));
+const ownIds=k=>OUTLETS.filter(o=>PG[k].own(o.id));window.PGown=(k,id)=>PG[k]&&PG[k].own(id);window.PGsum=(k,id)=>PG[k].sum(id);
 window.scUse=(k,id)=>PG[k].reset(id);
 window.scOpen=id=>pickOutlet(id);
 window.scAll=()=>pickOutlet('all');
@@ -5252,10 +5252,6 @@ VIEWS.settings=function(){let h=base.apply(this,arguments);
  if(!multi()||S.fxTax||S.fxStripe)return h;
  const i=h.indexOf('<div class="spage">');if(i<0)return h;let head=h.slice(0,i),body=h.slice(i);
  const k=S.set,all=S.outlet==='all';
- if(all){ // menu: how many outlets have their own
-  Object.keys(PG).forEach(key=>{const n=ownIds(key).length;if(!n)return;
-   head=head.replace(new RegExp("(onclick=\"S\\.set='"+key+"';render\\(\\)\">[\\s\\S]*?)(</button>)"),`$1<span class="b own" title="${n} outlet${n>1?'s have':' has'} their own settings">${n} own</span>$2`);});
- }
  if(PG[k]&&k!=='ord-pos'&&k!=='ord-tax'){
   if(!all){
    body=body.replace(/<div class="inh">[\s\S]*?<\/div>/,'').replace(/<p class="os-hint">Changes here apply to <b>[\s\S]*?<\/b> only\.<\/p>/,'');
@@ -5848,7 +5844,7 @@ window.SVul=function(l,mu,pv){const u=S.unlock,f=OUTLETS[0]||{},fs=DB.svc[f.id]|
  if(u.res)cp+=row('Booking rules','Same as the first outlet');
  let td=todo('Phone number')+todo('Outlet hours');if(u.ord){if(fs.del)td+=todo('Delivery area');td+=todo('Availability and out of stock');}
  return '<div class="ul-s"><b>Services</b><p>Chosen like the first outlet. You can change this later in Settings › Services.</p><label class="ul-o on"><input type="checkbox" checked disabled><span><b>Questions & answers</b><i>Always on</i></span></label>'+cb('res','Reservations','Books tables')+cb('ord','Ordering','Takes pickup and delivery orders')+'</div>'+
-  '<div class="ul-s"><b>Copied from All outlets</b>'+cp+'<p>You can change any of these for '+E(l.short||l.name)+' afterwards.</p></div>'+
+  '<div class="ul-s"><b>Copied from All outlets</b>'+cp+'<p>Copied now. If you change one for '+E(l.short||l.name)+', it becomes this outlet’s own setting and later changes in All outlets will not update it. All outlets will list it.</p></div>'+
   '<div class="ul-s"><b>Still to set up for this outlet</b>'+td+'</div></div>';};
 /* ── page ── */
 const SVC_D={res:'Books tables',ord:'Takes pickup and delivery orders'};
@@ -6049,3 +6045,19 @@ window.fxUnp=function(k,v){JR.paySet(k,v==='1');};
 <script>
 if(!DB.payOk&&DB.stripe==='none'&&DB.payPick&&DB.payPick.call&&DB.payPick.store){DB.payPick={call:false,store:true};try{render();}catch(e){}}
 </script>
+<script>
+(function(){
+var NM={'ord-svc':'pickup and delivery','ord-tax':'tax','ord-pay':'payment','ord-pos':'auto-accept'};
+function endOfDiv(h,i){var d=0,re=/<div\b|<\/div>/g,m;re.lastIndex=i;while((m=re.exec(h))){if(m[0]==='</div>'){d--;if(d===0)return re.lastIndex;}else d++;}return -1;}
+var base=VIEWS.settings;
+VIEWS.settings=function(){var h=base.apply(this,arguments);
+ try{var k=S.set;if(S.outlet!=='all'||!NM[k]||S.fxTax||S.fxStripe||OUTLETS.length<2)return h;
+  var ids=OUTLETS.filter(function(o){return window.PGown&&PGown(k,o.id);});if(!ids.length)return h;
+  var i=h.indexOf('<div class="spage-h"');if(i<0)return h;var e=endOfDiv(h,i);if(e<0)return h;
+  var one=ids.length===1,names=ids.map(function(o){return o.short||o.name;});
+  var rows=ids.map(function(o){return '<div class="ow-r"><span><b>'+esc(o.short||o.name)+'</b> · '+PGsum(k,o.id)+'</span><span class="sc-a"><button class="btn btn-line btn-sm" onclick="scOpen(\''+o.id+'\')">Open</button><button class="btn btn-line btn-sm" onclick="scUse(\''+k+'\',\''+o.id+'\')">Use all outlets</button></span></div>';}).join('');
+  var b='<div class="ow-b"><div class="ow-h"><span class="stk part">Own settings</span><b>'+(one?names[0]+' has its own '+NM[k]+' settings.':ids.length+' outlets have their own '+NM[k]+' settings.')+'</b></div><p>Changes you save here do not change '+(one?'it':'them')+'. They keep their own values until you choose Use all outlets.</p>'+rows+'</div>';
+  return h.slice(0,e)+b+h.slice(e);}catch(x){return h;}};
+})();
+</script>
+<style>.ow-b{background:#fff;border-radius:12px;padding:16px 20px;margin:0 0 16px;display:flex;flex-direction:column;gap:8px;border:1px solid #f0d9b5}.ow-h{display:flex;align-items:center;gap:10px;font-size:15px}.ow-b p{margin:0;font-size:13.5px;color:#666}.ow-r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0 0;border-top:1px solid #ebebeb;font-size:14px}.sc-a{display:flex;gap:8px}</style>
