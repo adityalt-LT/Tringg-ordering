@@ -4295,9 +4295,7 @@ function renderUnlock(){let el=document.getElementById('jrunlock');if(!S.unlock)
  if(!el){el=document.createElement('div');el.id='jrunlock';el.style.cssText='position:relative;z-index:160';document.body.appendChild(el);}
  const mu=S.unlock.menu||'use',pv=DB.items.slice(0,6).map(i=>'<span>'+esc(i.n)+'</span>').join('');
  const h='<div class="ch-bk" onmousedown="if(event.target===this)JR.unlockNo()"><div class="ch jr ul" role="dialog" aria-modal="true" aria-label="Set up '+esc(l.name)+'"><div class="ch-h"><div><h3>Set up '+esc(l.name)+'</h3></div><button class="sd-x2" aria-label="Close" onclick="JR.unlockNo()">✕</button></div><div class="ch-b">'+
-  '<div class="ul-s"><b>1 Connect the agent</b><p>Emma, your agent, will answer calls here. <span class="stk ok">Connected</span></p></div>'+
-  '<div class="ul-s"><b>2 Menu</b><label class="ul-o '+(mu==='use'?'on':'')+'"><input type="radio" name="um" '+(mu==='use'?'checked':'')+' onchange="JR.unlockMenu(\'use\')"><span><b>Use the brand menu</b><i>'+DB.items.length+' items in '+DB.cats.length+' categories. You can change what this outlet sells afterwards.</i></span></label>'+(mu==='use'?'<div class="ul-pv">'+pv+'<span>and more</span></div>':'')+'<label class="ul-o '+(mu==='new'?'on':'')+'"><input type="radio" name="um" '+(mu==='new'?'checked':'')+' onchange="JR.unlockMenu(\'new\')"><span><b>Import a new menu</b><i>For an outlet with a different menu.</i></span></label></div>'+
-  '<div class="ul-cp"><div><b>Copied from All outlets</b><ul><li>Menu items, categories and choices</li><li>Pickup and delivery, auto-accept and payment rules</li><li>Taxes. You confirm them before go live</li><li>Another outlet’s own settings are never copied</li></ul></div><div><b>Set up for this outlet</b><ul><li>Phone number</li><li>Opening hours</li><li>Delivery area</li><li>Availability and out of stock</li><li class="ul-ph">Prices per outlet: to be decided</li></ul></div></div></div>'+
+  window.SVul(l,mu,pv)+
   '<div class="ch-ft"><button class="btn btn-line" onclick="JR.unlockNo()">Not now</button><button class="btn btn-dark" onclick="JR.unlockGo()">Set up outlet</button></div></div></div>';
  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}}
 function whatNext(){return '<div class="wn"><div><b>What next</b><span>Ordering is set up. A few things worth doing now.</span></div><ul><li><button onclick="toast(\'Call your Tringg number to hear Emma take an order.\')">Place a test call</button></li><li><button onclick="S.route=\'menu\';render()">Check the menu once more</button></li><li><button onclick="JR.outletsOpen()">Set up your other outlets</button></li></ul></div>';}
@@ -5753,6 +5751,7 @@ function endN(n){if(n.st==='active'){n.st='past';n.end=d().t;}}
 function validate(){const x=d();x.n.forEach(n=>{if(n.st!=='active')return;
  if(n.type==='soon'){n.refs=n.refs.filter(r=>{const p=x.p[r.o]&&x.p[r.o][n.k];return p&&p.until===r.until;});}
  else if(n.type==='still'){n.refs=n.refs.filter(r=>{const p=x.p[r.o]&&x.p[r.o][n.k];return p&&p.until==null&&!p.keepOff;});}
+ else if(n.type==='setup'){n.refs=n.refs.filter(r=>st(r.o,'ord').s==='ready');}
  else if(n.type==='back'){n.refs=n.refs.filter(r=>svcOf(r.o,n.k)&&!(x.p[r.o]&&x.p[r.o][n.k]));}
  if(!n.refs.length)endN(n);});}
 function group(type,k,list,keyf,extra){const x=d();const g={};list.forEach(r=>{(g[keyf(r)]=g[keyf(r)]||[]).push(r);});Object.values(g).forEach(a=>{addN(Object.assign({type,k,refs:a},extra||{}));});}
@@ -5799,13 +5798,17 @@ function nKeepOff(id){const n=d().n.find(x=>x.id===id);if(!n)return;const s0=sna
  validate();done(SVN[n.k]+' stays off at '+jn(nrefs(n).map(nm))+(w==='manager'?' until the following opening.':'. Turn it on when you are ready.'),s0);}
 function nTurnOn(id){const n=d().n.find(x=>x.id===id);if(!n)return;const s0=snap(),x=d();nrefs(n).forEach(o=>{if(x.p[o])delete x.p[o][n.k];});const a=nrefs(n);validate();done(SVN[n.k]+' is back on at '+jn(a.map(nm))+'.',s0);}
 function nPauseAgain(id){const n=d().n.find(x=>x.id===id);if(!n)return;endN(n);requestOff(nrefs(n),n.k);render();}
+function nReview(id){const n=d().n.find(x=>x.id===id);if(!n)return;const o=nrefs(n)[0];if(S.outlet==='all'&&OUTLETS.length>1)pickOutlet(o);S.route='settings';S.set='mods';render();}
+function nGoLive(id){const n=d().n.find(x=>x.id===id);if(!n)return;const o=nrefs(n)[0];goLive(o,'ord');}
 function nDismiss(id){const n=d().n.find(x=>x.id===id);if(n){endN(n);render();}}
 /* ── nudge text ── */
 function ntext(n){const a=jo(nrefs(n)),S_=SVN[n.k];
  if(n.type==='soon')return S_+' at '+a+' comes back on '+bk(nrefs(n)[0],n.refs[0].until)+'.';
- if(n.type==='back')return S_+' is back on at '+a+'.';return S_+' is still off at '+a+'.';}
+ if(n.type==='back')return S_+' is back on at '+a+'.';
+ if(n.type==='setup')return 'Ordering setup is complete at '+a+'. Review what is left, then go live.';return S_+' is still off at '+a+'.';}
 function nacts(n){const id=n.id,b=(l,f,c)=>'<button class="btn '+(c||'btn-line')+' btn-sm" onclick="SV.'+f+'('+id+')">'+l+'</button>';
  if(n.type==='soon')return (n.k==='ord'&&nrefs(n).some(o=>canAdd(o,'ord'))?b('Add 30 min','nAdd'):'')+b('Keep off','nKeepOff');
+ if(n.type==='setup')return b('Review what is left','nReview','btn-line')+b('Go live','nGoLive','btn-dark');
  if(n.type==='back')return b('Pause again','nPauseAgain');return (R()==='owner'?b('Turn on','nTurnOn'):'')+b('Keep off','nKeepOff');}
 function chan(){const c=(S.notif&&S.notif.sv)||{e:true,s:true};return c.s&&c.e?'Also sent by text and email':c.s?'Also sent by text':c.e?'Also sent by email':'';}
 /* ── overlays: pause dialog, new outlet services ── */
@@ -5829,9 +5832,21 @@ function ov(){let el=document.getElementById('sv-ov');if(!el){el=document.create
 function pick(key){const g=SV.dlg;if(!g)return;pauseNow({live:g.live,off:g.off},g.k,key);}
 function close(){SV.dlg=null;ov();}
 /* new outlet: ask services first */
-const uo=window.JR&&JR.unlockGo;
-if(uo){JR.unlockGo=function(){const id=S.unlock&&S.unlock.id;if(!id||d().asked[id]){return uo.apply(this,arguments);}const f=OUTLETS[0]&&DB.om[OUTLETS[0].id]||{res:true,ord:true};SV.nw={id,res:!!f.res,ord:!!f.ord};ov();};}
-function nwGo(){const n=SV.nw;if(!n)return;SV.nw=null;d().asked[n.id]=true;ov();uo();const o=DB.om[n.id]||(DB.om[n.id]={});o.res=n.res;o.ord=n.ord;sync();render();}
+const uo=window.JR&&JR.unlockGo,ua=window.JR&&JR.unlockAsk;
+if(ua){JR.unlockAsk=function(id){ua.apply(this,arguments);const f=OUTLETS[0]&&DB.om[OUTLETS[0].id]||{res:true,ord:true};if(S.unlock){S.unlock.res=!!f.res;S.unlock.ord=!!f.ord;render();}};}
+if(uo){JR.unlockGo=function(){const u=S.unlock,id=u&&u.id,c=u&&{res:u.res,ord:u.ord};uo.apply(this,arguments);if(id&&c&&c.res!=null){d().asked[id]=true;const o=DB.om[id]||(DB.om[id]={});o.res=c.res;o.ord=c.ord;sync();render();}};}
+function ulTog(k){if(S.unlock){S.unlock[k]=!S.unlock[k];render();}}
+window.SVul=function(l,mu,pv){const u=S.unlock,f=OUTLETS[0]||{},fs=DB.svc[f.id]||{},tx=(DB.taxes||[])[0],pp=DB.payPick||{};
+ const row=(a,b)=>'<div class="ul-r"><b>'+a+'</b><span>'+b+'</span></div>',todo=a=>'<div class="ul-r"><b>'+a+'</b><span class="pill p-amber"><span class="d"></span>To do</span></div>';
+ const cb=(k,n,dd)=>'<label class="ul-o '+(u[k]?'on':'')+'"><input type="checkbox" '+(u[k]?'checked':'')+' onchange="SV.ulTog(\''+k+'\')"><span><b>'+n+'</b><i>'+dd+'</i></span></label>';
+ const menu=mu==='new'?'A new menu. Import it after setup':'The brand menu · '+DB.items.length+' items';
+ let cp=row('Menu',menu+' <button class="u-link" onclick="JR.unlockMenu(\''+(mu==='new'?'use':'new')+'\')">'+(mu==='new'?'Use the brand menu':'Import a different menu')+'</button>');
+ if(u.ord){cp+=row('Pickup & delivery',fs.prep?'Ready in '+fs.prep+' min. Delivery '+(fs.del?'on':'off'):'Same as the first outlet');cp+=row('Taxes',(tx?E(tx.n)+' '+tx.v+(tx.vt||'%'):'Same as the first outlet')+'. You confirm it before go live');cp+=row('Payments',pp.call&&!pp.store?'Online, on the call':pp.store&&!pp.call?'At pickup':'On the call or at pickup');}
+ if(u.res)cp+=row('Booking rules','Same as the first outlet');
+ let td=todo('Phone number')+todo('Outlet hours');if(u.ord){if(fs.del)td+=todo('Delivery area');td+=todo('Availability and out of stock');}
+ return '<div class="ul-s"><b>Services</b><p>Chosen like the first outlet. You can change this later in Settings › Services.</p><label class="ul-o on"><input type="checkbox" checked disabled><span><b>Questions & answers</b><i>Always on</i></span></label>'+cb('res','Reservations','Books tables')+cb('ord','Ordering','Takes pickup and delivery orders')+'</div>'+
+  '<div class="ul-s"><b>Copied from All outlets</b>'+cp+'<p>You can change any of these for '+E(l.short||l.name)+' afterwards.</p></div>'+
+  '<div class="ul-s"><b>Still to set up for this outlet</b>'+td+'</div></div>';};
 /* ── page ── */
 const SVC_D={res:'Books tables',ord:'Takes pickup and delivery orders'};
 function pillOf(s,o,k){const x=st(o,k);
@@ -5852,15 +5867,21 @@ function qa(){return '<div class="ts-pk on always" style="cursor:default"><span 
 function aggCard(k){const os=OUTLETS.map(o=>o.id),N=os.length,n=os.filter(o=>svcOf(o,k)).length,sts=os.filter(o=>svcOf(o,k)).map(o=>st(o,k).s),c=s=>sts.filter(x=>x===s).length;
  const parts=[c('live')?c('live')+' live':'',c('paused')?c('paused')+' paused':'',c('ready')?c('ready')+' ready':'',c('needs')?c('needs')+' needs setup':''].filter(Boolean);
  return '<div class="ts-pk '+(n?'on':'')+'"><button class="bx" aria-label="'+SVN[k]+' at every outlet" aria-pressed="'+(n===N)+'" onclick="SV.bulk(\''+k+'\')">'+(n===N?'✓':n?'–':'')+'</button><b>'+SVN[k]+'</b><span class="d">'+SVC_D[k]+'</span><div class="sv-s">'+(n===N?pill('p-green','On at all '+N+' outlets'):n?pill('p-amber','On at '+n+' of '+N+' outlets'):pill('p-grey','Off at all outlets'))+'</div><div class="sv-a"><span class="small muted">'+E(parts.join(' · '))+'</span></div></div>';}
+function review(o){const rd=['ord','res'].filter(k=>st(o,k).s==='ready');if(!rd.length)return '';const x=d(),fwd=!!TS.get().done['go.fwd'],hrs=(hx(o).weekly.sets[0]||{rows:[['11:00','22:00']]}).rows[0];
+ const items=[['Outlet hours',f12(mn(hrs[0]))+' to '+f12(en(hrs[1])),x.seen&&x.seen.hours?'Checked':'Check',"goSet('hours')"],['Phone number',fwd?'Calls are forwarded':'Forward your line',fwd?'Done':'To do',"goSet('phone')"]];
+ if(svcOf(o,'res')&&!TS.ready('res')){const l=TS.stat('res').left;items.push(['Reservations',l+' step'+(l>1?'s':'')+' left','To do',"TS.open('res')"]);}
+ return '<div class="scard sv-rv"><div class="scard-h"><div><div class="h2">Setup is complete. Ready to go live.</div><div class="fh">Review what is left, or go live now and finish these later.</div></div><div class="r"><button class="btn btn-dark" onclick="SV.goLive(\''+o+'\',\''+rd[0]+'\')">Go live</button></div></div>'+
+  items.map(i=>'<div class="sv-rr"><div><b>'+i[0]+'</b><span>'+E(i[1])+'</span></div>'+(i[2]==='Done'||i[2]==='Checked'?'<span class="pill p-green"><span class="d"></span>'+i[2]+'</span>':'<button class="btn btn-line btn-sm" onclick="'+i[3]+'">'+(i[2]==='Check'?'Check':'Open')+'</button>')+'</div>').join('')+'</div>';}
 SET.mods=function(){const all=S.outlet==='all'&&OUTLETS.length>1,o=all?null:(S.outlet==='all'?OUTLETS[0].id:S.outlet);
  if(R()==='staff')return sH('Services','',all?'all':'')+'<div class="banner b-dust">'+I.lock+'<div><b>Staff cannot change services.</b> A Manager or Owner turns services on or off.</div></div>';
  const rl=R()==='manager'?'<div class="banner b-dust">'+I.lock+'<div>You manage '+E(jn(OUTLETS.map(x=>nm(x.id))))+'. You can pause a live service for a set time and turn a pause off early. Only an owner can switch one off for good or turn it back on.</div></div>':'';
- if(!all)return sH('Services','What '+BRAND.agent+' does on calls at '+E(nm(o))+'. Switching a service off keeps its settings.')+rl+'<div class="ts-pick sv-grid">'+qa()+card('res',o)+card('ord',o)+'</div>';
+ if(!all)return sH('Services','What '+BRAND.agent+' does on calls at '+E(nm(o))+'. Switching a service off keeps its settings.')+rl+review(o)+'<div class="ts-pick sv-grid">'+qa()+card('res',o)+card('ord',o)+'</div>';
  return sH('Services','What '+BRAND.agent+' does on calls, for every outlet at once or one at a time. Switching a service off keeps its settings.','all')+rl+'<div class="ts-pick sv-grid">'+qa()+aggCard('res')+aggCard('ord')+'</div>'+
   '<div class="scard"><div class="h3">By outlet</div><div class="tblw"><table class="tbl"><thead><tr><th>Outlet</th><th>Reservations</th><th>Ordering</th></tr></thead><tbody>'+OUTLETS.map(x=>'<tr><td style="font-weight:600;white-space:nowrap">'+E(x.name)+'</td><td>'+cellOf(x.id,'res')+'</td><td>'+cellOf(x.id,'ord')+'</td></tr>').join('')+'</tbody></table></div></div>';};
 /* ── post-render: nudges, bell, clock, nav badges, paused banners ── */
 function scope(k){const os=S.outlet==='all'?OUTLETS.map(o=>o.id):[S.outlet];return os.filter(o=>st(o,k).s==='paused');}
-function post(){validate();
+function post(){const x0=d();x0.sn=x0.sn||{};x0.seen=x0.seen||{};if(S.route==='settings'&&S.set==='hours')x0.seen.hours=true;
+ OUTLETS.forEach(o=>{if(!x0.sn[o.id]&&svcOf(o.id,'ord')&&st(o.id,'ord').s==='ready'){x0.sn[o.id]=1;addN({type:'setup',k:'ord',refs:[{o:o.id}]});}});validate();
  let nd=document.getElementById('sv-nd');if(!nd){nd=document.createElement('div');nd.id='sv-nd';document.body.appendChild(nd);}
  const act=d().n.filter(n=>n.st==='active');
  nd.innerHTML=act.map(n=>'<div class="banner b-dust sv-n" role="status">'+I.bell+'<div><div>'+E(ntext(n))+'</div>'+(chan()?'<div class="small muted">'+chan()+'</div>':'')+'<div class="sv-na">'+nacts(n)+'</div></div><button class="sd-x2" aria-label="Dismiss" onclick="SV.nd('+n.id+')">✕</button></div>').join('');
@@ -5883,7 +5904,7 @@ const r0=render;render=function(){r0();post();};
 window.toggleOrd=function(){goSet('mods');};
 const tt=TS.toggle;TS.toggle=function(k){if(DB.svSaved){SV.bulk(k);return;}return tt.apply(this,arguments);};
 window.addEventListener('message',e=>{if(e.data&&e.data.tringg==='enter')DB.svSaved=true;});
-window.SV={d,st,tog,bulk,on:turnOnNow,a30:add30,goLive,nav,skip,pick,close,ov,bell,nAdd,nKeepOff,nTurnOn,nPauseAgain,nd:nDismiss,undo,nwGo,nwTog:k=>{SV.nw[k]=!SV.nw[k];ov();},fmt:f12,lastOrd,loc,steps,fire,post};
+window.SV={d,st,tog,bulk,on:turnOnNow,a30:add30,goLive,nav,skip,pick,close,ov,bell,nAdd,nKeepOff,nTurnOn,nPauseAgain,nReview,nGoLive,nd:nDismiss,undo,ulTog,fmt:f12,lastOrd,loc,steps,fire,post};
 })();
 </script>
 <style>
@@ -5915,3 +5936,79 @@ window.fullSetup=function(){const id=OUTLETS[0].id;
  jrFull(id);DB.svSaved=true;[SETNAV_ALL,SETNAV_ONE].forEach(n=>n.forEach(g=>{g[1]=g[1].filter(i=>i[0]!=='team');}));applyMods();S.outlet=id;S.route='overview';S.set='mods';render();toast('Setup completed for '+ON(id).short+'. Menu, taxes, payments, delivery and go live are done.');};
 window.addEventListener('message',e=>{if(e.data&&e.data.tringg==='fullsetup')fullSetup();});
 </script>
+
+<script>/* menu import: only a few items to check, so setup moves on quickly */
+(function(){const D={'Funghi':'Tomato, mozzarella, mushrooms, oregano','Avocado Toast':'Sourdough, smashed avocado, chilli flakes, lemon','Kids Cheeseburger':'Beef patty, cheese, bun. Fries on the side'};
+ const T={'Street Tacos (3)':'nv','Burrito Bowl':'nv'};
+ const fix=a=>(a||[]).forEach(i=>{if(D[i.n]&&!i.desc)i.desc=D[i.n];if(T[i.n]&&i.type==='none')i.type=T[i.n];});
+ try{fix(MENU.items);}catch(e){}try{fix(DB.items);}catch(e){}})();
+</script>
+<style>.ul-r{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:9px 0;border-bottom:1px solid #ebebeb;font-size:13.5px}.ul-r span{color:#555;text-align:right}.ul-r b{font-weight:600}.ul-s>.ul-o{margin-top:2px}.ul-o i{font-style:normal;color:#666;font-size:12.5px}.sv-rr{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--border)}.sv-rr div{display:flex;flex-direction:column}.sv-rr span{font-size:13px;color:var(--ink-50)}.sv-rv{margin-bottom:16px}</style>
+
+<script>/* Payments page: layout from the payments reference */
+(function(){
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const OLD=window.fxPayPage,nm=o=>ON(o).short||ON(o).name;
+function eff(){const o=S.outlet,ov=o!=='all'&&OUTLETS.length>1&&DB.payOv[o],pk=DB.payPick;return {mode:ov?ov.pick:(pk.call&&pk.store?'both':pk.call?'online':'store'),cod:ov?ov.cod:DB.cod,ov:!!ov};}
+function delOnScope(){const os=S.outlet==='all'?OUTLETS.map(o=>o.id):[S.outlet];return os.some(id=>(DB.svc[id]||{}).del);}
+function chips(e,st){const c=e.cod,cash=!!(c.capOn||c.repeatOn),card=st==='active';
+ const mk=(t,k)=>'<span class="pill '+k+'"><span class="d"></span>'+t+'</span>';
+ const pickM=[];if(e.mode!=='store'&&card)pickM.push(mk('Card link','p-mint'));if(e.mode!=='online'||!card)pickM.push(mk('Cash at pickup','p-amber'));
+ const groups=[['Pickup','any caller',pickM.join('')]];
+ const noPay=mk('Can’t pay','p-red'),alt=mk('Offered pickup instead','p-grey');
+ const cardChip=card?mk('Card link','p-mint'):'';
+ const first=card?cardChip:(pickM.length?alt:noPay);
+ groups.push(['Delivery','first-time customer',first]);
+ const cashChip=mk('Cash on delivery','p-amber');
+ if(c.repeatOn&&c.capOn){groups.push(['Delivery','repeat, '+money(c.cap)+' or less',cardChip+cashChip]);groups.push(['Delivery','repeat, over '+money(c.cap),card?cardChip:(pickM.length?alt:noPay)]);}
+ else if(c.repeatOn)groups.push(['Delivery','repeat customer',cardChip+cashChip]);
+ else if(c.capOn)groups.push(['Delivery',money(c.cap)+' or less',cardChip+cashChip]);
+ return groups.map(g=>'<div class="py-g"><b>'+g[0]+'</b> <span>· '+g[1]+'</span><div class="py-c">'+g[2]+'</div></div>').join('');}
+window.fxCash=function(on){JR.paySet('repeatOn',on);JR.paySet('capOn',on);};
+window.fxPayPage=function(){if(S.fxStripe)return OLD.apply(this,arguments);
+ const all=S.outlet==='all',multi=OUTLETS.length>1,e=eff(),c=e.cod,st=DB.stripe||'none',card=st==='active',cash=!!(c.capOn||c.repeatOn),del=delOnScope();
+ const blocked=del&&!card&&!cash;
+ const status=blocked?['p-red','Needs attention']:(DB.payOk?['p-mint','Ready']:(card?['p-grey','Ready to confirm']:['p-amber','Live with cash']));
+ const hd='<div class="spage-h"><div><div class="h1-lg">Payments <span class="pill '+status[0]+'" style="font-size:13px;vertical-align:middle"><span class="d"></span>'+status[1]+'</span></div><p class="desc" style="margin-top:6px">How callers pay for voice orders. One setting for the whole brand, unless an outlet has its own.</p></div><div class="scope">'+(all?'All outlets':'Outlet · '+E(ON(S.outlet).name))+'</div></div>';
+ let ban='';
+ if(blocked)ban='<div class="banner b-red"><div><b>Delivery can’t be paid for.</b> Stripe isn’t connected and cash on delivery is off. No delivery caller could finish an order. Pick one fix:<div class="py-fx"><button class="btn btn-line" onclick="fxCash(true)">Allow cash for repeat customers</button><button class="btn btn-line" onclick="fxStripeGo()">Connect Stripe</button><button class="u-link" onclick="goSet(\'ord-svc\')">Turn delivery off</button></div></div></div>';
+ else if(!multi||all||!e.ov){if(!card)ban='<div class="banner b-blue"><div><b>You can go live now.</b> '+(st==='pending'?'Stripe is verifying your details. Nothing to wait for: callers pay cash until it is approved.':'Callers pay cash until Stripe is approved. Connect Stripe any time. Card links turn on by themselves once it is.')+'</div></div>';}
+ const seg=(items,cur,fn,dis)=>'<div class="segp sm">'+items.map(x=>'<button class="'+(cur===x[0]?'on':'')+'" '+((dis||x[2])?'disabled':'')+' onclick="'+fn+'(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
+ const row=(t,d,ctl,last)=>'<div class="py-r'+(last?' last':'')+'"><div><b>'+t+'</b>'+(d?'<span>'+d+'</span>':'')+'</div><div class="py-ctl">'+ctl+'</div></div>';
+ const num=(v,suf,pre,dis,fn,l)=>'<span class="py-n">'+(pre?'<em>'+pre+'</em>':'')+'<input type="number" min="1" value="'+v+'" '+(dis?'disabled':'')+' aria-label="'+l+'" onchange="'+fn+'"><em>'+suf+'</em></span>';
+ const acct=st==='active'?row('Stripe account','ROSSA Pizzeria LLC · payouts to Chase ••6789. Refunds and disputes are on your Stripe dashboard.','<span class="pill p-mint"><span class="d"></span>Connected</span><button class="btn btn-line" onclick="toast(\'Opens your Stripe dashboard\')">Open Stripe dashboard</button>')
+  :st==='pending'?row('Stripe account','Stripe is verifying your details. Approval takes 1 to 3 business days. Callers pay cash until then.','<span class="pill p-grey"><span class="d"></span>Verifying</span><button class="btn btn-proto btn-sm" onclick="fxStripeOk()">Simulate approval</button>')
+  :row('Stripe account','Takes about 10 minutes. Approval takes 1 to 3 business days. Callers pay cash until then.','<span class="pill p-grey"><span class="d"></span>Not connected</span><button class="btn btn-dark" onclick="fxStripeGo()">Connect Stripe</button>');
+ const left=
+  '<div class="scard py-c1"><div class="h2">Card payments</div><div class="fh">Card details go to Stripe. Tringg never sees them.</div>'+acct+'</div>'+
+  '<div class="scard"><div class="h2">Pickup</div><div class="fh">Customers collect at the counter.</div>'+row('How pickup is paid','Card link by text, cash at pickup, or both.',seg([['online','Card link'],['store','At pickup'],['both','Both']],e.mode,'JR.paySet.bind(null,\'mode\')'))+(card?'':'<p class="py-h">Pick Both now and card links start by themselves the moment Stripe is approved.</p>')+'</div>'+
+  '<div class="scard"><div class="py-hd"><div><div class="h2">Delivery</div><div class="fh">Card link by text, plus cash only under the rules below.</div></div>'+(!card&&cash?'<span class="pill p-amber"><span class="d"></span>On until Stripe is live</span>':'')+'</div>'+
+   row('Cash on delivery','Card link is always available. Cash is an extra, with limits.',otog(cash,'Cash on delivery','fxCash('+!cash+')'))+
+   (cash?row('Repeat customers','Cash is allowed once the caller has completed this many orders here.',num(c.repeatN,'orders','',!c.repeatOn,'JR.paySet(\'repeatN\',Math.max(1,+this.value||1))','Orders needed'))+row('Cash up to','Orders above this total pay by card link. Allowed range $5 to $500.',num(c.cap,'','$',!c.capOn,'JR.paySet(\'cap\',Math.min(500,Math.max(5,+this.value||5)))','Cash limit'),true):'<div class="py-off'+(blocked?' bad':'')+'">Off. '+(card?'Delivery is paid by card link only.':'With no cash and no Stripe, delivery has no way to pay.')+'</div>')+'</div>'+
+  '<div class="scard"><div class="h2">Unpaid links</div><div class="fh">What happens when a card link is not paid within 15 minutes. A failed attempt can retry on the same link.</div>'+
+   row('Unpaid pickup','What happens when the link expires.',seg([['0','Cancel order'],['1','Keep, pay at pickup']],DB.payFall.pk&&e.mode==='both'?'1':'0','fxUnp.bind(null,\'pk\')',e.mode!=='both'))+(e.mode==='both'?'':'<p class="py-h">Needs pickup set to Both.</p>')+
+   row('Unpaid delivery','Only callers who already qualify for cash switch. Everyone else is cancelled, so a first-time caller cannot reach cash by letting the link expire.',seg([['0','Cancel order'],['1','Switch to cash']],DB.payFall.dl&&cash?'1':'0','fxUnp.bind(null,\'dl\')',!cash),true)+(cash?'':'<p class="py-h">Needs a cash rule above.</p>')+'</div>'+
+  '<div class="scard"><div class="h2">Refunds</div><p class="py-p">Paid orders the kitchen declines, or that expire unaccepted, are refunded in full and the caller is texted. For a one-off problem, staff refund the whole order or single items from the order.</p></div>';
+ const nOv=Object.keys(DB.payOv||{}).length;
+ const rtl=blocked?'Fix delivery first. Pickup is fine.':DB.payOk?'Every pickup and delivery caller has a way to pay.':(card?'Everyone has a way to pay.':(cash?'Repeat customers can pay cash on delivery. First-time delivery callers are offered pickup until Stripe is approved.':'Pickup is paid in cash until Stripe is approved.'));
+ const okBtn=DB.payOk?'':'<button class="ts-btn" '+(blocked?'disabled':'')+' onclick="fxPayLook()">Payments look right</button>';
+ let right='<div class="scard"><div class="h2">What callers get</div><div class="fh">Live view of your rules. It updates as you change them.</div>'+chips(e,st)+'</div>'+
+  '<div class="scard"><div class="h2">Setup status</div><div><span class="pill '+(blocked?'p-red':DB.payOk?'p-mint':'p-mint')+'"><span class="d"></span>'+(blocked?'Can’t confirm yet':DB.payOk?'Confirmed':'Ready to confirm')+'</span></div><p class="py-p">'+rtl+'</p>'+okBtn+'<p class="py-h">'+(DB.payOk?'Tringg re-checks this every time you change a rule.':'Confirming does not lock anything. Tringg re-checks every time you change a rule.')+'</p></div>';
+ if(all&&multi)right+=(nOv?'<div class="scard"><div class="h2">Outlets that differ</div><div class="fh">As seen from the all-outlets view.</div>'+Object.keys(DB.payOv).map(id=>{const x=DB.payOv[id],cc=x.cod||{};return '<div class="py-g"><b>'+E(ON(id).name)+'</b><div class="small muted">Pickup: '+({online:'card link',store:'at pickup',both:'card link or at pickup'}[x.pick]||x.pick)+' · '+(cc.capOn?'cash up to '+money(cc.cap):'no cash')+'</div><div class="py-fx"><button class="u-link" onclick="pickOutlet(\''+id+'\');goSet(\'ord-pay\')">Open</button><button class="u-link" onclick="JR.osResetPay(\''+id+'\')">Match all outlets</button></div></div>';}).join('')+'<p class="small muted">'+(OUTLETS.length-nOv)+' other outlet'+(OUTLETS.length-nOv===1?'':'s')+' follow these settings.</p></div>':'')+'<div class="scard"><div class="h2">Shared by every outlet</div><p class="py-p">One Stripe account and one set of payouts. Only pickup payment, cash rules and unpaid-link behaviour can differ by outlet.</p></div>';
+ return hd+ban+'<div class="py2"><div class="py-l">'+left+'</div><div class="py-rt">'+right+'</div></div>';};
+window.fxUnp=function(k,v){JR.paySet(k,v==='1');};
+})();
+</script>
+<style>
+.py2{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:1500px){.py2{grid-template-columns:minmax(0,1fr) 330px;align-items:start}}
+.py-l,.py-rt{display:flex;flex-direction:column;gap:16px;min-width:0}
+.py-r{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px 0;border-top:1px solid var(--border)}.py-r.last{padding-bottom:0}.py-r>div:first-child{min-width:0;flex:1}.py-r b{display:block;font-size:15px}.py-r span{display:block;font-size:13px;color:var(--ink-50);margin-top:2px}
+.py-ctl{display:flex;align-items:center;gap:10px;flex:none}.py-ctl>span{margin:0;display:inline-flex}
+.py-c1 .py-r{border-top:0;padding-bottom:0}.py-hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.py-h{font-size:13px;color:var(--ink-50);margin:0}.py-p{font-size:14px;margin:0;line-height:1.55}
+.py-n{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);border-radius:12px;padding:0 12px;height:44px;background:#fff}.py-n input{width:56px;border:0;outline:0;font:inherit;font-weight:600;background:none;text-align:right}.py-n em{font-style:normal;color:var(--ink-50);font-size:13px}
+.py-off{background:var(--sunken,#f3f3f3);border-radius:10px;padding:10px 14px;font-size:13.5px}.py-off.bad{background:#FFA8A3}
+.py-g{background:var(--sunken,#f4f4f4);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.py-g span{color:var(--ink-50);font-size:13px}.py-c{display:flex;gap:6px;flex-wrap:wrap}
+.py-fx .btn{margin-left:0}.py-fx{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.b-red{background:#FFA8A3;color:#111}.b-blue{background:#A9D6FF;color:#111}.b-amber{background:#FFC48D;color:#111}
+</style>
