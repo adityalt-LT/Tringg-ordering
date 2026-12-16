@@ -4300,7 +4300,7 @@ function renderUnlock(){let el=document.getElementById('jrunlock');if(!S.unlock)
   window.SVul(l,mu,pv)+
   '<div class="ch-ft"><button class="btn btn-line" onclick="JR.unlockNo()">Not now</button><button class="btn btn-dark" onclick="JR.unlockGo()">Set up outlet</button></div></div></div>';
  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}}
-function whatNext(){return '<div class="wn"><div><b>What next</b><span>Ordering is set up. Three things left before you go live.</span></div><ul><li><button onclick="goSet(\'phone\')">Phone number</button></li><li><button onclick="goSet(\'hours\')">Outlet hours</button></li><li><button onclick="S.route=\'menu\';S.menu.tab=\'avail\';render()">Availability and out of stock</button></li></ul></div>';}
+function whatNext(){return '<div class="wn"><div><b>What next</b><span>Ordering is set up. Two things left before you go live.</span></div><ul><li><button onclick="goSet(\'hours\')">Outlet hours</button></li><li><button onclick="S.route=\'menu\';S.menu.tab=\'avail\';render()">Availability and out of stock</button></li></ul></div>';}
 function setupPanel(o){const n=o.steps.filter(s=>s[0]==='done').length,t=o.steps.length;
  return withArt('<section class="osp" aria-label="Ordering setup"><div class="osp-h"><div><h1 class="osp-t">'+o.h.replace(/\*/g,'')+'</h1><p>'+o.sub+'</p></div><div class="osp-a">'+o.cta+'</div></div>'+progress(n,t,'steps done')+
   '<ol class="osp-l">'+o.steps.map((x,i)=>'<li class="'+x[0]+'"><button onclick="JR.go(\''+x[2]+'\')"><span class="osp-n">'+(x[0]==='done'?IC_CK:i+1)+'</span><span class="osp-b">'+x[1].replace(/ · .*$/,'')+'</span><span class="osp-s">'+(x[0]==='done'?'Done':x[0]==='on'?'Next':'To do')+'</span></button></li>').join('')+'</ol>'+(n===t?whatNext():'')+'</section>','ord');}
@@ -5257,7 +5257,7 @@ VIEWS.settings=function(){let h=base.apply(this,arguments);
    body=body.replace(/<div class="inh">[\s\S]*?<\/div>/,'').replace(/<p class="os-hint">Changes here apply to <b>[\s\S]*?<\/b> only\.<\/p>/,'');
    body=body.replace(/(<div class="spage-h">[\s\S]*?<div class="scope">[^<]*<\/div><\/div>)/,'$1'+scopeNote(k).replace(/\$/g,'$$$$'));
   }else if(body.endsWith('</div></div></div>')){
-   body=body.slice(0,-18)+(k==='ord-svc'?areaMissing():'')+ownList(k)+'</div></div></div>';
+   body=body.slice(0,-18)+(k==='ord-svc'?areaMissing():'')+'</div></div></div>';
   }
  }
  return head+body;};
@@ -5842,7 +5842,7 @@ window.SVul=function(l,mu,pv){const u=S.unlock,f=OUTLETS[0]||{},fs=DB.svc[f.id]|
  let cp=row('Menu',menu+' <button class="u-link" onclick="JR.unlockMenu(\''+(mu==='new'?'use':'new')+'\')">'+(mu==='new'?'Use the brand menu':'Import a different menu')+'</button>');
  if(u.ord){cp+=row('Pickup & delivery',fs.prep?'Ready in '+fs.prep+' min. Delivery '+(fs.del?'on':'off'):'Same as the first outlet');cp+=row('Taxes',(tx?E(tx.n)+' '+tx.v+(tx.vt||'%'):'Same as the first outlet')+'. You confirm it before go live');cp+=row('Payments',pp.call&&!pp.store?'Online, on the call':pp.store&&!pp.call?'At pickup':'On the call or at pickup');}
  if(u.res)cp+=row('Booking rules','Same as the first outlet');
- let td=todo('Phone number')+todo('Outlet hours');if(u.ord){if(fs.del)td+=todo('Delivery area');td+=todo('Availability and out of stock');}
+ let td=todo('Outlet hours');if(u.ord){if(fs.del)td+=todo('Delivery area');td+=todo('Availability and out of stock');}
  return '<div class="ul-s"><b>Services</b><p>Chosen like the first outlet. You can change this later in Settings › Services.</p><label class="ul-o on"><input type="checkbox" checked disabled><span><b>Questions & answers</b><i>Always on</i></span></label>'+cb('res','Reservations','Books tables')+cb('ord','Ordering','Takes pickup and delivery orders')+'</div>'+
   '<div class="ul-s"><b>Copied from All outlets</b>'+cp+'<p>Copied now. If you change one for '+E(l.short||l.name)+', it becomes this outlet’s own setting and later changes in All outlets will not update it. All outlets will list it.</p></div>'+
   '<div class="ul-s"><b>Still to set up for this outlet</b>'+td+'</div></div>';};
@@ -5992,7 +5992,7 @@ window.fxPayPage=function(){if(S.fxStripe)return OLD.apply(this,arguments);
  const okBtn=DB.payOk?'':'<button class="ts-btn" '+(blocked?'disabled':'')+' onclick="fxPayLook()">Payments look right</button>';
  let right='';
  const stCard='<div class="scard"><div class="h2">Setup status</div><div><span class="pill '+(blocked?'p-red':DB.payOk?'p-mint':'p-mint')+'"><span class="d"></span>'+(blocked?'Can’t confirm yet':DB.payOk?'Confirmed':'Ready to confirm')+'</span></div><p class="py-p">'+rtl+'</p>'+okBtn+'<p class="py-h">'+(DB.payOk?'Tringg re-checks this every time you change a rule.':'Confirming does not lock anything. Tringg re-checks every time you change a rule.')+'</p></div>';
- if(all&&multi)right+=(nOv?'<div class="scard"><div class="h2">Outlets that differ</div><div class="fh">As seen from the all-outlets view.</div>'+Object.keys(DB.payOv).map(id=>{const x=DB.payOv[id],cc=x.cod||{};return '<div class="py-g"><b>'+E(ON(id).name)+'</b><div class="small muted">Pickup: '+({online:'card link',store:'at pickup',both:'card link or at pickup'}[x.pick]||x.pick)+' · '+(cc.capOn?'cash up to '+money(cc.cap):'no cash')+'</div><div class="py-fx"><button class="u-link" onclick="pickOutlet(\''+id+'\');goSet(\'ord-pay\')">Open</button><button class="u-link" onclick="JR.osResetPay(\''+id+'\')">Match all outlets</button></div></div>';}).join('')+'<p class="small muted">'+(OUTLETS.length-nOv)+' other outlet'+(OUTLETS.length-nOv===1?'':'s')+' follow these settings.</p></div>':'')+'<div class="scard"><div class="h2">Shared by every outlet</div><p class="py-p">One Stripe account and one set of payouts. Only pickup payment, cash rules and unpaid-link behaviour can differ by outlet.</p></div>';
+ if(all&&multi)right+='<div class="scard"><div class="h2">Shared by every outlet</div><p class="py-p">One Stripe account and one set of payouts. Only pickup payment, cash rules and unpaid-link behaviour can differ by outlet.</p></div>';
  return hd+ban+'<div class="py-l" style="margin-bottom:16px">'+stCard+'</div><div class="py2"><div class="py-l">'+left+'</div>'+(right?'<div class="py-rt">'+right+'</div>':'')+'</div>';};
 window.fxUnp=function(k,v){JR.paySet(k,v==='1');};
 })();
