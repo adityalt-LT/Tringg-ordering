@@ -6046,3 +6046,6 @@ window.fxUnp=function(k,v){JR.paySet(k,v==='1');};
 (function(){var u=JR.unlockGo;JR.unlockGo=function(){var s=S.unlock,ord=!s||s.ord!==false,res=s&&s.res;var r=u.apply(this,arguments);
  if(s&&s.id&&OUTLETS.some(function(o){return o.id===s.id;})){S.set=null;go(ord?'orders':res?'reservations':'overview');}return r;};})();
 </script>
+<script>
+if(!DB.payOk&&DB.stripe==='none'&&DB.payPick&&DB.payPick.call&&DB.payPick.store){DB.payPick={call:false,store:true};try{render();}catch(e){}}
+</script>
