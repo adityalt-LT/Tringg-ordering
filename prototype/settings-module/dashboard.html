@@ -5963,7 +5963,7 @@ function chips(e,st){const c=e.cod,cash=!!(c.capOn||c.repeatOn),card=st==='activ
  if(c.repeatOn&&c.capOn){groups.push(['Delivery','repeat, '+money(c.cap)+' or less',cardChip+cashChip]);groups.push(['Delivery','repeat, over '+money(c.cap),card?cardChip:(pickM.length?alt:noPay)]);}
  else if(c.repeatOn)groups.push(['Delivery','repeat customer',cardChip+cashChip]);
  else if(c.capOn)groups.push(['Delivery',money(c.cap)+' or less',cardChip+cashChip]);
- return groups.map(g=>'<div class="py-g"><b>'+g[0]+'</b> <span>· '+g[1]+'</span><div class="py-c">'+g[2]+'</div></div>').join('');}
+ return groups.map(g=>'<div class="py-g"><div><b>'+g[0]+'</b> <span>· '+g[1]+'</span></div><div class="py-c">'+g[2]+'</div></div>').join('');}
 window.fxCash=function(on){JR.paySet('repeatOn',on);JR.paySet('capOn',on);};
 window.fxPayPage=function(){if(S.fxStripe)return OLD.apply(this,arguments);
  const all=S.outlet==='all',multi=OUTLETS.length>1,e=eff(),c=e.cod,st=DB.stripe||'none',card=st==='active',cash=!!(c.capOn||c.repeatOn),del=delOnScope();
