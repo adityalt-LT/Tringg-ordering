@@ -6042,3 +6042,7 @@ window.fxUnp=function(k,v){JR.paySet(k,v==='1');};
 <script>
 (function(){var o=TS.outletSet;TS.outletSet=function(id){if(o(id))return true;try{return ['ord','res'].some(function(k){return ['ready','live','paused'].indexOf(SV.st(id,k).s)>=0;});}catch(e){return false;}};})();
 </script>
+<script>
+(function(){var u=JR.unlockGo;JR.unlockGo=function(){var s=S.unlock,ord=!s||s.ord!==false,res=s&&s.res;var r=u.apply(this,arguments);
+ if(s&&s.id&&OUTLETS.some(function(o){return o.id===s.id;})){S.set=null;go(ord?'orders':res?'reservations':'overview');}return r;};})();
+</script>
