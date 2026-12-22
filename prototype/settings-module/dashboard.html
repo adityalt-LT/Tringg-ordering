@@ -4883,7 +4883,7 @@ window.svOn=(i,o,s)=>!((i.svoff||{})[o]||[]).includes(s);
 function chipTxt(i){const g=i.groups.map(x=>(gById(x)||{}).n).filter(Boolean);return g.length?'Choices: '+g.map(esc).join(', '):'';}
 function row(i,ctx){const bl=ctx.draft?itBlockers(i):[],bad=bl.length,sel=S.menu.sel.includes(i.id),tp=ctx.draft?tips(i):[];
   const status=ctx.draft?(bad?`<div class="fx-iss">${bl.map(b=>`<span>${icoS('warn',13)} ${esc(b.t)}</span>`).join('')}</div>`:`<span class="stk ok">Ready</span>${tp.length?`<div class="xs muted fx-tip">${tp.join(' · ')} (optional)</div>`:''}`)
-    :(ctx.brand?`<div class="fx-st">${statusCell(i)}${svcChips(i)}</div>`:`<div class="fx-st">${soldAt(i).includes(ctx.o)?(i.oos[ctx.o]?'<span class="stk out">Out of stock</span>':'<span class="stk ok">In stock</span>')+svcChips(i,ctx.o):'<span class="stk na">Not sold here</span>'}</div>`);
+    :(ctx.brand?`<div class="fx-st">${JR.statusCell(i)}${svcChips(i)}</div>`:`<div class="fx-st">${soldAt(i).includes(ctx.o)?(i.oos[ctx.o]?'<span class="stk out">Out of stock</span>':'<span class="stk ok">In stock</span>')+svcChips(i,ctx.o):'<span class="stk na">Not sold here</span>'}</div>`);
   const confirm=bl.some(b=>b.k==='confirm')&&!bl.some(b=>b.k==='price');
   return `<tr class="${bad?'bad':''} ${sel?'sel':''}">
    <td class="fx-tc">${ctx.brand&&ctx.edit?`<input type="checkbox" aria-label="Select ${esc(i.n)}" ${sel?'checked':''} onchange="toggleSel('${i.id}')">`:''}</td>
