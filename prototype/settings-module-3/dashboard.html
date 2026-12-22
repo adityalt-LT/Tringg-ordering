@@ -3425,14 +3425,14 @@ function schSel(o,key,list,cur,cf){const cust=(S.schCust||{})[o+key]||!list.some
 function schBlock(){const o=S.outlet,c=preOf(o),prep=((DB.svc[o]||{}).prep)||20;
   const row=(t,d,ctl)=>`<div class="sch-r"><div><b>${t}</b><span>${d}</span></div>${ctl}</div>`;
   const first=(()=>{for(const k of schDays(c)){const s=schSlots(o,k,c);if(s.length)return {k,s};}return null;})();
-  const ex=first?`<div class="sch-ex"><b>Example.</b> A customer orders on ${SCH_DN[SCH_NOW.day]} at ${schT(SCH_NOW.min)}. They can pick ${first.k===0?'today':schDayName(first.k)} at <b>${first.s.slice(0,3).map(schT).join(', ')}</b>${first.s.length>3?' …':''}. Each time is ${c.slot} min after the one before.</div>`:'';
+  const ex=first?`<div class="sch-ex"><b>Example.</b> A customer orders on ${SCH_DN[SCH_NOW.day]} at ${schT(SCH_NOW.min)}. They can pick ${first.k===0?'today':schDayName(first.k)} at <b>${first.s.slice(0,3).map(schT).join(', ')}</b>${first.s.length>3?' …':''}. The slot interval is ${c.slot} min, so each time is ${c.slot} min after the one before.</div>`:'';
   const ds=schDays(c);let sel=S.schDay||0;if(sel>ds[ds.length-1])sel=0;const s=schSlots(o,sel,c);
   const prev=`<details class="sch-d" ${S.schOpen?'open':''} ontoggle="S.schOpen=this.open"><summary>See the times customers get, day by day</summary><div class="sch-tabs">${ds.map(k=>`<button class="${k===sel?'on':''}" onclick="S.schDay=${k};render()">${schDayName(k)}</button>`).join('')}</div><div class="sch-slots">${s.length?s.map(t=>`<span>${schT(t)}</span>`).join(''):'<div class="small muted">Closed, or no times left today.</div>'}</div></details>`;
   return `<div class="scard sch"><div class="scard-h"><div><div class="h2">Scheduled orders${tip('Lets callers order now for pickup or delivery at a later day and time. The order lands in Orders marked with that time.')}</div><div class="fh">Let callers order ahead for a later day or time.</div></div><div class="r" style="display:flex;align-items:center;gap:12px"><b class="small">${c.on?'On':'Off'}</b>${otog(c.on,'Take scheduled orders',`schSet('on')`)}</div></div>
    <div class="${c.on?'':'goff'}" ${c.on?'':'inert'}><div class="sep"></div>
    ${row('Order ahead up to','How far in advance a customer can book.',schSel(o,'days',[[0,'Same day'],[1,'1 day'],[3,'3 days'],[7,'7 days'],[14,'14 days'],[30,'30 days']],c.days,['Days ahead',m=>m,'this.value',1,1,'days']))}
    ${row('Minimum notice',`Time we need before an order is due.${c.lead<prep?` Never less than your prep time (${prep} min).`:''}`,schSel(o,'lead',[[0,'None'],[30,'30 min'],[60,'1 hour'],[120,'2 hours'],[240,'4 hours']],c.lead,['Hours of notice',m=>+(m/60).toFixed(2),'this.value*60',0,0.5,'hours']))}
-   ${row('Gap between times','Customers pick from times this far apart, like 4:00, 4:30, 5:00.',schSel(o,'slot',[[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hour']],c.slot,['Minutes between times',m=>m,'this.value',5,5,'min']))}
+   ${row('Slot interval','The gap between the times customers can choose, like 4:00, 4:30, 5:00. A short interval gives more choice. A longer one spaces orders out so the kitchen isn’t hit all at once.',schSel(o,'slot',[[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hour']],c.slot,['Slot interval',m=>m,'this.value',5,5,'min']))}
    ${ex}${prev}</div></div>`;}
 function vSettings(){
   const nav0=roleNav(S.outlet==='all'?SETNAV_ALL:SETNAV_ONE),nav=(S.outlet!=='all'&&OUTLETS.length>1)?nav0.map(g=>[g[0],g[1].filter(i=>!['billing','team'].includes(i[0]))]).filter(g=>g[1].length):nav0;
@@ -5225,7 +5225,7 @@ window.fxMorePage=function(){const A=S.outlet==='all',o=A?null:S.outlet,aaOn=A?D
 </script>
 <style>.proto-tog,.proto,.role-chip,.sn-more{display:none!important}</style><style>/* Scheduled orders */
 .sch-r{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 0;border-top:1px solid var(--border)}.sch-r:first-of-type{border-top:0}
-.sch-r b{display:block;font-size:15px}.sch-r>div>span{display:block;font-size:13px;color:var(--ink-60,#666);margin-top:2px;max-width:46ch}
+.sch-r b{display:block;font-size:15px}.sch-r>div>span{display:block;font-size:13px;color:var(--ink-60,#666);margin-top:2px;max-width:52ch}
 .sch-sel{display:flex;align-items:center;gap:8px}.sch-sel .inp{width:auto;min-width:110px}.sch-sel input.inp{width:76px;min-width:0}.sch-sel em{font-style:normal;font-size:13px;color:var(--ink-60,#666)}
 .sch-ex{margin-top:6px;background:var(--canvas);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5}
 .sch-d{margin-top:14px;font-size:13.5px}.sch-d summary{cursor:pointer;font-weight:600;padding:4px 0}.sch-d .sch-tabs{margin:12px 0}
