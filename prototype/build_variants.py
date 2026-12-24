@@ -424,6 +424,14 @@ def build_dashboard(v, w='1', su='', sd='', dash='', enq='', flow='', jr='', voi
     t = must(t, "b=!DB.mods.res?'<span class=\"bdg off\">Off</span>':!DB.subscribed?'':p?", "b=!DB.mods.res?'<span class=\"bdg off\">Off</span>':!TS.ready('res')?'<span class=\"bdg new\">Set up</span>':!DB.subscribed?'':p?")
     # the Orders header switches belong to the live view only
     t = must(t, "S.route==='orders'&&DB.orderingOn", "S.route==='orders'&&DB.orderingOn&&TS.get().done['go.fwd']", count=3)
+    if sd == 'page':
+        # Payment link becomes its own settings page instead of a preview inside Payments
+        t = must(t, "['ord-pos','POS connection']]]", "['ord-plink','Payment link'],['ord-pos','POS connection']]]", count=2)
+        t = must(t, "'ord-pos':'pos',", "'ord-pos':'pos','ord-plink':'card',")
+        t = must(t, "!['ord-pay','ord-pos'].includes(k)", "!['ord-pay','ord-pos','ord-plink'].includes(k)")
+        t = must(t, " 'ord-pos':()=>S.outlet!=='all'?posOne():SET._posAll(),", " 'ord-plink':()=>sH('Payment link','What callers get after an order: the text messages and the payment page the link opens. The page shows your restaurant’s name, not Tringg’s.','all')+plCard(),\n 'ord-pos':()=>S.outlet!=='all'?posOne():SET._posAll(),")
+        t = must(t, "<button class=\"btn btn-line btn-sm\" onclick=\"S.plOpen=!S.plOpen;render()\">${S.plOpen?'Hide preview':'Preview'}</button>", "<button class=\"btn btn-line btn-sm\" onclick=\"S.set='ord-plink';render()\">Open</button>")
+        t = must(t, " if(S.plOpen)P.pay+=plCard();\n", "\n")
     t = must(t, "function go(r){S.route=r;", "function go(r){if(/^[12]$/.test(window.TS_SD)&&r==='settings'){S.sdlg=true;S.nav=false;S.acct=false;render();return;}S.route=r;")
     t = must(t, "\n ord:()=>ordPage(),", "\n ord:()=>/^[12]$/.test(window.TS_SD)?ordRows():ordPage(),")
     t = must(t, "renderOverlay();if(S.route==='overview')ovEnhance();", "renderOverlay();if(S.route==='overview')ovEnhance();if(/^[12]$/.test(window.TS_SD))sdRender();")
