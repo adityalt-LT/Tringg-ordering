@@ -716,3 +716,12 @@ if __name__ == '__main__':
     out2.mkdir(exist_ok=True)
     (out2 / 'index.html').write_text(om, encoding='utf-8')
     print('wrote orders-module/index.html', len(om) // 1024, 'KB')
+
+    # Payment link page only (shareable)
+    pl = build_dashboard('C', '1', '', 'page', '', '', '', '', '')
+    pl = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Payment link</title>' + pl
+    pl = pl + '<style>' + (here / 'setup' / 'tringg-ds.css').read_text(encoding='utf-8') + '</style><script>' + (here / 'setup' / 'plink-only.js').read_text(encoding='utf-8') + '</script>'
+    out3 = here.parent / 'payment-link'
+    out3.mkdir(exist_ok=True)
+    (out3 / 'index.html').write_text(pl, encoding='utf-8')
+    print('wrote payment-link/index.html', len(pl) // 1024, 'KB')
